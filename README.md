@@ -27,14 +27,19 @@
 You need an RG Rotate with firmware V1.44, a USB cable and a PC with Windows 10
 or 11.
 
-1. Copy your games, saves and photos to another place and take the microSD out.
-2. Download **`GBDroid-Installer.exe`** from [Releases](../../releases/latest).
-3. Open it and follow the screens. It downloads everything and guides you.
-4. Finish the setup on the Rotate, put the microSD back and play.
+**The installation erases everything on the Rotate. Backing up your data is up to
+you.**
 
-**Updating?** On the Rotate, **GBDroid Settings › System update** shows when a new
-version is out and what changed. Install it with the new installer on your PC:
-your games, saves and settings stay.<br>
+1. Download **`GBDroid-Installer.exe`** from [Releases](../../releases/latest).
+2. Open it and follow the screens. It downloads everything and guides you.
+3. Finish the setup on the Rotate and play.
+
+## Update
+
+The Rotate checks for new versions over Wi-Fi: open **GBDroid Settings › System
+update** to see if there is one and what changed. To install it, open the new
+installer on your PC. Your games, saves and settings stay.
+
 **Want the original Android again?** Choose **Back to original** in the installer.
 
 ## Source and credits
