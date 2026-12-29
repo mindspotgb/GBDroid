@@ -1,0 +1,74 @@
+// Orquestra a instalacao pelo navegador, ligando fastboot.js, fdl.js, grava.js e desbloqueio.js.
+// Mesma logica provada no instalador do PC: achar o estado, conferir cada imagem por SHA-256 e gravar.
+// Nenhuma gravacao acontece sem o usuario clicar no botao da acao destrutiva correspondente.
+
+import { Fastboot } from './fastboot.js';
+import { Fdl } from './fdl.js';
+import { instala as gravaImagens } from './grava.js';
+import { spl as corrigeSpl, uboot as corrigeUboot, shaHex } from './desbloqueio.js';
+
+// SHA-256 ja provados do bootloader destravado (iguais aos do instalador do PC).
+const SPL_PRONTO = '8228762b753083f190e73a3e02f02f2ce2d4e3aa7a5ae434863702c1b9d01ad0';
+const UBOOT_PRONTO = '011e3a6e3f88ba9d087b16a8cb378a8203b03858544f75e7effda2e806974a49';
+const SPL_TAM = 4194304, UBOOT_TAM = 3145728;
+
+/**
+ * Grava o GBDroid por fastboot a partir do zip ja aberto (Blob). plano vem de pacote-web.json.
+ * Tudo numa sessao USB so: grava todas as particoes na ordem e reinicia uma vez no fim (sem reiniciar
+ * o bootloader no meio, que derrubaria a conexao da pagina). As imagens sao do lado B.
+ */
+export async function instalaPorFastboot(fb, zip, plano, maxDownload, diz) {
+  const slot = await fb.var('current-slot');
+  if (slot !== 'b') { await fb.setActive('b'); if (await fb.var('current-slot') !== 'b') { await fb.setActive('a'); throw new Error('slot'); } }
+  await gravaImagens(fb, zip, plano.gravar, maxDownload, diz);
+  await fb.reboot();
+}
+
+/**
+ * Desbloqueio (aparelho de fabrica), pelo FDL: le o SPL e o U-Boot DO PROPRIO APARELHO, aplica os
+ * patches ja provados e grava de volta. FDL1/FDL2 vem do firmware oficial (baixados pela pagina).
+ * Guarda no PC do usuario uma copia das partes originais antes de gravar (via onCopia).
+ */
+export async function desbloqueia(fdl, fdl1, fdl2, onCopia, diz) {
+  await fdl.ola(); await fdl.carrega(0x5500, fdl1);
+  fdl.modo(false); await fdl.ola(); await fdl.carrega(0x9EFFFE00, fdl2);
+  diz('desb_grava');
+  const s0 = await fdl.le('splloader', SPL_TAM), u0 = await fdl.le('uboot_b', UBOOT_TAM);
+  const sOk = await shaHex(s0) === SPL_PRONTO, uOk = await shaHex(u0) === UBOOT_PRONTO;
+  const spl = sOk ? s0 : await corrigeSpl(s0), ub = uOk ? u0 : await corrigeUboot(u0);
+  if (await shaHex(spl) !== SPL_PRONTO) throw new Error('spl');
+  if (await shaHex(ub) !== UBOOT_PRONTO) throw new Error('uboot');
+  if (!sOk && onCopia) await onCopia('splloader-' + (await shaHex(s0)).slice(0, 8) + '.img', s0);
+  if (!uOk && onCopia) await onCopia('uboot_b-' + (await shaHex(u0)).slice(0, 8) + '.img', u0);
+  // grava e confere cada peca; o U-Boot so muda com os dois SPL certos
+  const n = ['splloader', 'splloader_bak', 'uboot_b'], d = [spl, spl, ub];
+  for (let i = 0; i < n.length; i++) {
+    await fdl.grava(n[i], d[i]);
+    let v = await fdl.le(n[i], d[i].length);
+    if (!igual(v, d[i])) { await fdl.grava(n[i], d[i]); v = await fdl.le(n[i], d[i].length); if (!igual(v, d[i])) throw new Error('recusou ' + n[i]); }
+    diz('barra', (i + 1) / n.length);
+  }
+  await fdl.reinicia();
+}
+
+function igual(a, b) { if (a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; }
+
+// Firmware oficial da Anbernic (mesmo link e offsets provados no emergencia.py/instalador).
+export const FIRMWARE = {
+  url: 'https://drive.usercontent.google.com/download?export=download&confirm=t&id=1dPmJk1nY9gvTtups1CF1hXQ-WHGoiF3P',
+  fdl1: [185304, 60068, '367f85f177e17b5568677f18da047e6f9bf320804591dd5e5ab32f9bee03ec43'],
+  fdl2: [245372, 895364, '8ee9dde679aeb0e6b3cf065bcc790364aa6b2b53535124716c56a0bef777ce7c'],
+};
+
+// Le FDL1/FDL2 do firmware oficial pela pagina, por Range (sem baixar os 6,6 GB); confere o SHA-256.
+export async function baixaFdl(fw = FIRMWARE) {
+  const trecho = async ([off, len, sha]) => {
+    const r = await fetch(fw.url, { headers: { Range: `bytes=${off}-${off + len - 1}` } });
+    const b = new Uint8Array(await r.arrayBuffer());
+    if (b.length !== len || await shaHex(b) !== sha) throw new Error('firmware');
+    return b;
+  };
+  return { fdl1: await trecho(fw.fdl1), fdl2: await trecho(fw.fdl2) };
+}
+
+export { Fastboot, Fdl };

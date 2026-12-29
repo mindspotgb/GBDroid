@@ -1,0 +1,60 @@
+{
+ "versao": "1.0",
+ "slot": "b",
+ "gravar": [
+  {
+   "particao": "logo",
+   "arquivo": "logo.img",
+   "bytes": 8388608,
+   "sha256": "1a087a36f757077434cf2ed7bedb702a702ad85266b10527a73ebcc16349a59f"
+  },
+  {
+   "particao": "fbootlogo",
+   "arquivo": "fbootlogo.img",
+   "bytes": 8388608,
+   "sha256": "a40a4a62a6efcb8527c37ca651b123e4df58f10ef5515aba3b57dcce78ccb8ec"
+  },
+  {
+   "particao": "super",
+   "arquivo": "super.img",
+   "bytes": 1819046048,
+   "sha256": "21ba4016b55556086c534d2b6c4823870593f7342b7bc61cb30a63ea37719ae2"
+  },
+  {
+   "particao": "vbmeta_b",
+   "arquivo": "vbmeta.img",
+   "bytes": 1048576,
+   "sha256": "bddc3562386de124667a6aadf257e5777a6c3729f32e3dc59a1e26a02c22cc5d"
+  },
+  {
+   "particao": "vbmeta_system_b",
+   "arquivo": "vbmeta_system.img",
+   "bytes": 1048576,
+   "sha256": "439b2ca70827e066fbc8ae2242e848b76e685afff82caff74d117f7269b171b8"
+  },
+  {
+   "particao": "vbmeta_system_ext_b",
+   "arquivo": "vbmeta_system_ext.img",
+   "bytes": 1048576,
+   "sha256": "e7280f7e077028ca35311fe9d22236fa161bbe37143366c3bed6e75841f045db"
+  },
+  {
+   "particao": "vbmeta_vendor_b",
+   "arquivo": "vbmeta_vendor.img",
+   "bytes": 1048576,
+   "sha256": "1111561e3a2bb5fcb9f5e50d0dff73bd99773dc0d426062b3e10f80093585ed8"
+  },
+  {
+   "particao": "vbmeta_product_b",
+   "arquivo": "vbmeta_product.img",
+   "bytes": 1048576,
+   "sha256": "59fad1e46347113919a667b293f23faad4a7407773ccd9686a787bf535ded4bd"
+  },
+  {
+   "particao": "boot_b",
+   "arquivo": "boot.img",
+   "bytes": 67108864,
+   "sha256": "2ca831f4442bd19e28d7df07995747ad8c700eec2892c7ad953181b2d15bf43c"
+  }
+ ]
+}
