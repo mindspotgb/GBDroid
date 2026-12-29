@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Menu do botao Power: so desligar e reiniciar. Original: lockdown, power, restart, logout, bugreport. -->
+<resources>
+    <string-array name="config_globalActionsList" translatable="false">
+        <item>power</item>
+        <item>restart</item>
+    </string-array>
+    <!-- Segurar Power abre o menu de jogo (gbdroid.menu atende VOICE_ASSIST). Original: 1, menu do Android. -->
+    <integer name="config_longPressOnPowerBehavior">4</integer>
+</resources>

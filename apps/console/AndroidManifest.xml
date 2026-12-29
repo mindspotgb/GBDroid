@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Entrada unica do console nas Configuracoes. O app de Configuracoes da Anbernic abre este pacote e esta tela por nome fixo:
+     aqui eles so levam aos ajustes do aparelho. Fica no lugar do RGSettings original. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.anbanic.rgsettings" android:versionCode="2" android:versionName="1.0-gbdroid">
+    <uses-sdk android:minSdkVersion="31" android:targetSdkVersion="31"/>
+    <queries><package android:name="gbdroid.menu"/></queries>
+    <application android:label="GBDroid" android:allowBackup="false">
+        <activity android:name=".ui.activity.SettingsMainActivity" android:exported="true" android:excludeFromRecents="true" android:theme="@android:style/Theme.NoDisplay"/>
+    </application>
+</manifest>

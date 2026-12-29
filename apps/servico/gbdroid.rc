@@ -1,0 +1,116 @@
+# GBDroid: servicos do sistema. Vai em /system/etc/init na imagem; o modulo de teste imita estas entradas.
+on post-fs-data
+    mkdir /data/misc/gbdroid 0700 root root
+    mkdir /dev/gbdroid 0700 root root
+    restorecon_recursive /dev/gbdroid
+
+on zygote-start
+    start gbdroid_inicia
+
+on property:gbdroid.pronto=1
+    start gbdroid_menu
+    start gbdroid_jogo
+    start gbdroid_tampa
+    start gbdroid_repouso
+    start gbdroid_guarda
+    # diagnostico, camera, telefonia de fundo e outros sem uso no Rotate. Sobem e param aqui, como na 0.9.x:
+    # alguns sao esperados pelo Android durante a partida.
+    stop ylog
+    stop slogmodem
+    stop log_service
+    stop vendor.sprd.hardware.cplog_svc@1.0-service
+    stop vendor.sprd.hardware.log@1.0-service
+    stop vendor.face_hal
+    stop vendor.engpcclientlte
+    stop vendor.sprd.hardware.ai_engine@1.0-service
+    stop vendor.camera-provider-2-4
+    stop cameraserver
+    stop vendor.sprd.broadcastradio-hal2
+    stop update_engine
+    stop traced
+    stop traced_probes
+    stop vendor.ril-daemon
+    stop ims_bridged
+    stop vendor.refnotify
+    stop vendor.srtd
+    stop gpsd
+    stop ip_monitor
+    stop linkturbonative
+    stop sprd_networkcontrol
+    stop incidentd
+    stop neuralnetworks_hal_service_xtensa
+
+service gbdroid_inicia /system/bin/sh /system/etc/gbdroid/inicia.sh
+    user root
+    group root system input readproc log
+    seclabel u:r:gbdroid:s0
+    disabled
+    oneshot
+
+service gbdroid_menu /system/bin/sh /system/etc/gbdroid/menu.sh watch
+    user root
+    group root system input readproc log media_rw
+    seclabel u:r:gbdroid:s0
+    disabled
+
+service gbdroid_jogo /system/bin/sh /system/etc/gbdroid/menu.sh jogo
+    user root
+    group root system input readproc log
+    seclabel u:r:gbdroid:s0
+    disabled
+
+service gbdroid_tampa /system/bin/sh /system/etc/gbdroid/menu.sh tampa
+    user root
+    group root system input readproc log
+    seclabel u:r:gbdroid:s0
+    disabled
+
+service gbdroid_repouso /system/bin/sh /system/etc/gbdroid/menu.sh repouso
+    user root
+    group root system input readproc log
+    seclabel u:r:gbdroid:s0
+    disabled
+
+# como usuario shell: e quem o servico de Wi-Fi aceita, igual ao adb. Sempre por /system/bin/sh: o SELinux so aceita ele como entrada
+# Redes por perto, para o assistente (pedido "redes" ao menu.sh)
+service gbdroid_redes /system/bin/sh /system/etc/gbdroid/redes.sh
+    user shell
+    group shell
+    seclabel u:r:shell:s0
+    disabled
+    oneshot
+
+# Sobras do Android original no armazenamento, uma vez por aparelho (inicia.sh). Os grupos sao os do adb: dao acesso a Android/data
+service gbdroid_limpa /system/bin/sh /system/etc/gbdroid/limpa.sh
+    user shell
+    group shell log readproc sdcard_rw sdcard_r ext_data_rw ext_obb_rw
+    seclabel u:r:shell:s0
+    disabled
+    oneshot
+
+service gbdroid_wifi_liga /system/bin/sh /system/bin/svc wifi enable
+    user shell
+    group shell
+    seclabel u:r:shell:s0
+    disabled
+    oneshot
+
+service gbdroid_wifi_desliga /system/bin/sh /system/bin/svc wifi disable
+    user shell
+    group shell
+    seclabel u:r:shell:s0
+    disabled
+    oneshot
+
+service gbdroid_guarda /system/bin/sh /system/etc/gbdroid/guarda.sh watch
+    user root
+    group root system
+    seclabel u:r:gbdroid:s0
+    disabled
+
+service gbdroid_relogio /system/bin/sh /system/bin/am start -n gbdroid.menu/.Relogio
+    user shell
+    group shell
+    seclabel u:r:shell:s0
+    disabled
+    oneshot

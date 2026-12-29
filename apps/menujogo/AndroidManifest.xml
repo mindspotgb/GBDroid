@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="gbdroid.menu" android:versionCode="34" android:versionName="2.23">
+    <uses-sdk android:minSdkVersion="31" android:targetSdkVersion="31"/>
+    <!-- So para procurar atualizacao do GBDroid no GitHub, na pagina System update -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.WRITE_SETTINGS"/>
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"/>
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>
+    <!-- Monitor sobre o jogo; o menu.sh concede quando ele e ligado -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+    <!-- Sons do sistema, pedidos por GBHome, GameBeacon e wizard -->
+    <permission android:name="gbdroid.menu.SOM" android:protectionLevel="signature"/>
+    <application android:label="@string/app_menu" android:allowBackup="false" android:theme="@android:style/Theme.Translucent.NoTitleBar">
+        <activity android:name=".Menu" android:exported="true" android:launchMode="singleInstance" android:taskAffinity=""
+            android:excludeFromRecents="true" android:resizeableActivity="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection">
+            <!-- Aberto pelo Android ao segurar Power (config_longPressOnPowerBehavior = 4) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VOICE_ASSIST"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+        </activity>
+        <!-- Relogio com a tela fechada, aberto pelo menu.sh -->
+        <activity android:name=".Relogio" android:exported="true" android:permission="android.permission.DUMP"
+            android:launchMode="singleInstance" android:taskAffinity="gbdroid.relogio" android:excludeFromRecents="true"
+            android:theme="@style/Relogio"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection"/>
+        <!-- So o root/shell pode avisar (DUMP) -->
+        <receiver android:name=".Som" android:exported="true" android:permission="gbdroid.menu.SOM"/>
+        <receiver android:name=".Aviso" android:exported="true" android:permission="android.permission.DUMP"/>
+        <!-- Aberta pela entrada das Configuracoes do Android (src/console) e ao segurar os botoes da barra -->
+        <activity android:name=".Ajustes" android:exported="true" android:label="@string/ajustes_aparelho" android:icon="@drawable/ic_aparelho" android:theme="@style/Painel"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
+        </activity>
+        <!-- Entra na lista principal das Configuracoes, no lugar do "Sobre" do Android (so vale para app do sistema) -->
+        <activity android:name=".Console" android:exported="true" android:label="@string/mc_titulo" android:icon="@drawable/ic_console" android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation">
+            <intent-filter><action android:name="com.android.settings.action.EXTRA_SETTINGS"/></intent-filter>
+            <meta-data android:name="com.android.settings.category" android:value="com.android.settings.category.ia.homepage"/>
+            <meta-data android:name="com.android.settings.summary" android:resource="@string/mc_resumo"/>
+            <meta-data android:name="com.android.settings.icon" android:resource="@drawable/ic_console"/>
+            <meta-data android:name="com.android.settings.order" android:value="20"/>
+        </activity>
+        <activity android:name=".Atualiza" android:exported="false" android:label="@string/at_titulo" android:theme="@style/Painel"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"/>
+        <activity android:name=".Teste" android:exported="false" android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"/>
+        <!-- Ajustes rapidos do Android (barra de toggles): relogio ao fechar a tela e Wi-Fi em repouso -->
+        <service android:name=".TileRelogio" android:exported="true" android:icon="@drawable/ic_qs_relogio" android:label="@string/tampa_botao" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
+        </service>
+        <service android:name=".TileWifi" android:exported="true" android:icon="@drawable/ic_qs_wifi" android:label="@string/wifi_botao" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
+        </service>
+    </application>
+</manifest>

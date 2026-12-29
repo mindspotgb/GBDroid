@@ -1,0 +1,98 @@
+# Dominio dos servicos do GBDroid. Um comando do magiskpolicy por linha; politica.py converte para CIL na imagem.
+type gbdroid { domain coredomain mlstrustedsubject }
+type gbdroid_data_file { file_type data_file_type core_data_file_type }
+# partida (init na imagem, magisk no modulo de teste)
+allow { init magisk } gbdroid process { transition siginh rlimitinh noatsecure sigkill signal getpgid setpgid }
+allow gbdroid { init magisk } fd use
+allow gbdroid { init magisk } fifo_file { read write getattr ioctl append }
+allow gbdroid init process sigchld
+allow gbdroid shell_exec file { entrypoint read open getattr map execute execute_no_trans }
+# o init cria e rotula as pastas
+allow init gbdroid_data_file dir { create search read open getattr setattr write add_name remove_name relabelfrom relabelto ioctl }
+allow init gbdroid_data_file { file fifo_file } { getattr read open relabelfrom relabelto setattr unlink }
+# dados proprios: /data/misc/gbdroid e /dev/gbdroid
+allow gbdroid_data_file { tmpfs labeledfs } filesystem associate
+allow gbdroid gbdroid_data_file dir { search read open getattr write add_name remove_name create rmdir setattr ioctl }
+allow gbdroid gbdroid_data_file { file fifo_file } { read write open getattr create unlink rename setattr append lock map ioctl }
+allow gbdroid { system_data_file system_data_root_file device tmpfs } dir { search getattr read open }
+# o proprio processo
+allow gbdroid gbdroid process { fork sigchld signal sigkill getsched setsched getpgid setpgid execmem getattr getcap setcap setfscreate }
+allow gbdroid gbdroid dir { search read open getattr }
+allow gbdroid gbdroid { file lnk_file } { read write open getattr }
+allow gbdroid gbdroid fifo_file { read write getattr ioctl append }
+allow gbdroid gbdroid { unix_dgram_socket unix_stream_socket } { create connect read write getattr setopt getopt shutdown ioctl }
+allow gbdroid gbdroid capability { dac_override dac_read_search fowner fsetid chown sys_module sys_nice kill }
+# programas do sistema: toybox, cmd, am, settings, logcat, dumpsys, app_process
+allow gbdroid { system_file toolbox_exec zygote_exec logcat_exec system_linker_exec } file { read open getattr map execute execute_no_trans lock ioctl }
+allow gbdroid { system_file toolbox_exec zygote_exec logcat_exec } lnk_file { read open getattr }
+allow gbdroid system_file dir { read open getattr search }
+allow gbdroid { apex_info_file apex_art_data_file dalvikcache_data_file system_lib_file } file { read open getattr map execute }
+allow gbdroid { apex_art_data_file apex_module_data_file dalvikcache_data_file apex_mnt_dir } dir { search read open getattr }
+allow gbdroid { tmpfs ashmem_device ashmem_libcutils_device } { file chr_file } { read write open getattr map execute ioctl }
+allow gbdroid property_type file { read open getattr map }
+# servicos do Android (o processo e root: quem decide o resto e o proprio Android)
+allow gbdroid binder_device chr_file { read write open getattr map ioctl }
+allow gbdroid service_manager_type service_manager find
+allow gbdroid { servicemanager system_server surfaceflinger mediaserver audioserver appdomain } binder { call transfer }
+allow { servicemanager system_server surfaceflinger mediaserver audioserver appdomain } gbdroid binder { call transfer }
+allow gbdroid { system_server surfaceflinger appdomain } fd use
+allow { system_server surfaceflinger mediaserver audioserver appdomain } gbdroid fd use
+allow { system_server surfaceflinger appdomain } gbdroid { fifo_file unix_stream_socket } { read write getattr }
+allow { system_server surfaceflinger mediaserver servicemanager } gbdroid dir { search getattr read open }
+allow { system_server surfaceflinger mediaserver servicemanager } gbdroid { file lnk_file } { read open getattr }
+allow { system_server servicemanager } gbdroid process { getsched setsched getattr }
+allow gbdroid domain dir { search getattr read open }
+allow gbdroid domain { file lnk_file } { read open getattr }
+# log de eventos: qual app abriu
+allow gbdroid { logdr_socket logd_socket property_socket } sock_file write
+allow gbdroid { logd init } unix_stream_socket connectto
+allow gbdroid { default_prop ctl_start_prop powerctl_prop } property_service set
+# captura de tela
+allow gbdroid hal_graphics_mapper_hwservice hwservice_manager find
+allow gbdroid hwservicemanager binder { call transfer }
+allow hwservicemanager gbdroid binder { call transfer }
+allow hwservicemanager gbdroid dir search
+allow hwservicemanager gbdroid file { read open }
+allow hwservicemanager gbdroid process getattr
+allow gbdroid hwbinder_device chr_file { read write open getattr map ioctl }
+allow gbdroid { same_process_hal_file vndk_sp_file } file { read open getattr map execute }
+allow gbdroid { ion_device gpu_device dmabuf_system_heap_device } chr_file { read write open getattr map ioctl }
+allow gbdroid hal_graphics_allocator_default fd use
+allow gbdroid { mnt_user_file mnt_pass_through_file storage_file fuse sdcardfs media_rw_data_file } dir { search getattr read open write add_name create }
+allow gbdroid { mnt_user_file storage_file } lnk_file { read getattr }
+allow gbdroid { fuse sdcardfs media_rw_data_file } file { create read write open getattr setattr append }
+# pedidos e avisos trocados com os apps do GBDroid
+allow gbdroid app_data_file dir { search getattr read open write add_name remove_name create setattr relabelfrom relabelto watch }
+allow gbdroid app_data_file { file fifo_file } { create read write open getattr setattr unlink rename append relabelfrom relabelto }
+allow gbdroid { file_contexts_file sepolicy_file } file { read open getattr map }
+allow gbdroid selinuxfs file { read write open getattr map }
+allow gbdroid selinuxfs dir { search read open getattr }
+allow gbdroid kernel security check_context
+allow appdomain gbdroid fd use
+# botoes, tampa e controle
+allow gbdroid input_device dir { search read open getattr }
+allow gbdroid input_device chr_file { read write open getattr ioctl }
+# CPU, GPU, painel, temperatura, bateria
+allow gbdroid { sysfs_type debugfs_tracing_instances } dir { search read open getattr }
+allow gbdroid sysfs_type { file lnk_file } { read open getattr }
+allow gbdroid sysfs file write
+allow gbdroid debugfs_tracing_instances dir { write add_name remove_name create rmdir }
+allow gbdroid debugfs_tracing_instances file { read write open getattr append create }
+# add_name/create: o ">" do shell pede criacao na primeira escrita apos ligar
+allow gbdroid { cgroup cgroup_v2 } dir { search read open getattr write add_name }
+allow gbdroid { cgroup cgroup_v2 } file { read write open getattr create }
+allow gbdroid proc_type { file lnk_file } { read open getattr }
+allow gbdroid proc_type dir { search read open getattr }
+allow gbdroid proc file write
+# modulos do painel e do toque
+allow gbdroid { system_file vendor_file } system module_load
+allow gbdroid kernel key search
+allow gbdroid vendor_file file { read open getattr }
+allow gbdroid vendor_file dir { read open getattr search }
+# preferencia do USB apagada no boot; ajustes regravados pelo Google
+allow gbdroid system_data_file dir { search read open getattr write remove_name watch }
+allow gbdroid system_data_file file { getattr unlink }
+# pidof tenta olhar processos alheios; nao precisa
+dontaudit gbdroid gbdroid capability sys_ptrace
+# app_process tenta guardar codigo compilado ao lado do APK
+dontaudit gbdroid system_file dir write

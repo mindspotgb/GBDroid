@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="loja_instalados">Instalados</string>
+    <string name="loja_instalado">Instalado</string>
+    <string name="loja_em_dia">Actualizado</string>
+    <string name="loja_nova">Versión nueva</string>
+    <string name="loja_instalar">Instalar</string>
+    <string name="loja_de_novo">Instalar de nuevo</string>
+    <string name="loja_atualiza">Actualizar</string>
+    <string name="loja_play">Abrir en Play Store</string>
+    <string name="loja_pagina">Abrir la página web</string>
+    <string name="loja_arquivo">Elige el archivo</string>
+    <string name="loja_baixando">Descargando</string>
+    <string name="loja_preparando">Preparando…</string>
+    <string name="loja_permite">Permite la instalación</string>
+    <string name="loja_permite_det">Activa la opción para GameBeacon y vuelve.</string>
+    <string name="loja_abrir_ajuste">Abrir el ajuste</string>
+    <string name="loja_nao_baixou">La descarga falló</string>
+    <string name="loja_nao_instalou">No se instaló</string>
+    <string name="loja_antigo">Necesita un Android más nuevo.</string>
+    <string name="loja_espaco">No hay espacio libre suficiente.</string>
+    <string name="loja_conflito">Desinstala antes la otra versión.</string>
+    <string name="loja_feito">%1$s se ha instalado</string>
+    <string name="loja_todos">Todos</string>
+    <string name="loja_buscando">Actualizando…</string>
+    <string name="loja_falhou">Sin conexión</string>
+    <string name="loja_sem">Conéctate al Wi-Fi y pulsa Y</string>
+    <string name="loja_atualizar">Actualizar</string>
+    <string name="entendi">Entendido</string>
+    <string name="nao_abriu">No se pudo abrir %1$s</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="voltar">Volver</string>
+    <string name="n_de_n">%1$d de %2$d</string>
+    <string name="abrir">Abrir</string>
+    <string name="selecionar">Seleccionar</string>
+</resources>

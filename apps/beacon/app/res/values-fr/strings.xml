@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="loja_instalados">Installés</string>
+    <string name="loja_instalado">Installé</string>
+    <string name="loja_em_dia">À jour</string>
+    <string name="loja_nova">Nouvelle version</string>
+    <string name="loja_instalar">Installer</string>
+    <string name="loja_de_novo">Réinstaller</string>
+    <string name="loja_atualiza">Mettre à jour</string>
+    <string name="loja_play">Ouvrir dans le Play Store</string>
+    <string name="loja_pagina">Ouvrir la page web</string>
+    <string name="loja_arquivo">Choisissez le fichier</string>
+    <string name="loja_baixando">Téléchargement</string>
+    <string name="loja_preparando">Préparation…</string>
+    <string name="loja_permite">Autorisez l’installation</string>
+    <string name="loja_permite_det">Activez l’option pour GameBeacon et revenez.</string>
+    <string name="loja_abrir_ajuste">Ouvrir le réglage</string>
+    <string name="loja_nao_baixou">Le téléchargement a échoué</string>
+    <string name="loja_nao_instalou">Non installé</string>
+    <string name="loja_antigo">Il faut un Android plus récent.</string>
+    <string name="loja_espaco">Espace libre insuffisant.</string>
+    <string name="loja_conflito">Désinstallez d’abord l’autre version.</string>
+    <string name="loja_feito">%1$s est installé</string>
+    <string name="loja_todos">Tous</string>
+    <string name="loja_buscando">Mise à jour…</string>
+    <string name="loja_falhou">Pas de connexion</string>
+    <string name="loja_sem">Connectez le Wi-Fi et appuyez sur Y</string>
+    <string name="loja_atualizar">Actualiser</string>
+    <string name="entendi">OK</string>
+    <string name="nao_abriu">Impossible d’ouvrir %1$s</string>
+    <string name="cancelar">Annuler</string>
+    <string name="voltar">Retour</string>
+    <string name="n_de_n">%1$d sur %2$d</string>
+    <string name="abrir">Ouvrir</string>
+    <string name="selecionar">Choisir</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sem relogio no 1o boot: o Android desligava a tela de bloqueio e o protetor (dream/relogio de carga) so depois que o padroes.sh rodava.
+     Aqui os padroes do framework ja nascem assim, desde o boot zero -->
+<resources>
+    <bool name="config_disableLockscreenByDefault">true</bool>
+    <bool name="config_dreamsEnabledByDefault">false</bool>
+    <bool name="config_dreamsActivatedOnDockByDefault">false</bool>
+    <bool name="config_dreamsActivatedOnSleepByDefault">false</bool>
+</resources>

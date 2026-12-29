@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icones que o inicializador nao mostra. Os apps seguem ativos: Configuracoes > Apps > (app) > Abrir. -->
+<resources>
+    <string-array name="filtered_components" translatable="false">
+        <item>com.topjohnwu.magisk/com.topjohnwu.magisk.ui.MainActivity</item>
+        <item>helium314.keyboard.gbdroid/helium314.keyboard.settings.SettingsActivity</item>
+    </string-array>
+</resources>

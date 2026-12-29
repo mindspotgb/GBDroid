@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Botoes do painel rapido: padrao (1 pagina) e os oferecidos em "editar". Fora: game (launcher Anbernic removido), screenrotation e rotation (giro fixo pela dobradica). -->
+<resources>
+    <string name="quick_settings_tiles_default" translatable="false">internet,bt,airplane,jokstick,keymap,dpadtojoystick,night,screenrecord</string>
+    <string name="quick_settings_tiles_stock" translatable="false">internet,bt,airplane,jokstick,keymap,dpadtojoystick,night,screenrecord,cast,dark</string>
+</resources>

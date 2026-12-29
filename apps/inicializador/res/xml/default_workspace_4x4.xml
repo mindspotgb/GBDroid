@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ordem inicial dos icones na tela do Android. So vale quando o Launcher ainda nao tem a organizacao da pessoa. -->
+<favorites>
+    <favorite packageName="gbdroid.beacon" className="gbdroid.beacon.Loja" screen="0" x="3" y="2"/>
+    <favorite packageName="net.slions.fulguris.full.fdroid" className="fulguris.activity.SplashActivity" screen="0" x="0" y="2"/>
+    <favorite packageName="com.android.vending" className="com.android.vending.AssetBrowserActivity" screen="0" x="0" y="3"/>
+    <favorite packageName="com.android.documentsui" className="com.android.documentsui.LauncherActivity" screen="0" x="1" y="3"/>
+    <favorite packageName="com.android.gallery3d" className="com.android.gallery3d.app.GalleryActivity" screen="0" x="2" y="3"/>
+    <favorite packageName="com.android.settings" className="com.android.settings.Settings" screen="0" x="3" y="3"/>
+    <favorite packageName="com.retroarch" className="com.retroarch.browser.mainmenu.MainMenuActivity" screen="1" x="0" y="0"/>
+</favorites>

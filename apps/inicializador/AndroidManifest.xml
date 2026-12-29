@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="gbdroid.overlay.launcher" android:versionCode="2" android:versionName="1.1">
+    <uses-sdk android:minSdkVersion="31" android:targetSdkVersion="31"/>
+    <overlay android:targetPackage="com.android.launcher3" android:isStatic="true" android:priority="50"/>
+    <application android:hasCode="false"/>
+</manifest>

@@ -1,0 +1,47 @@
+; INF proprio do GBDroid: liga o modo FDL do Rotate ao WinUSB, o driver USB generico
+; que ja vem no Windows (winusb.sys, assinado pela Microsoft). Nao copia e nao redistribui nenhum
+; binario de terceiros, dispensando o driver serial proprio da Unisoc (sprdvcom.sys).
+;   1782:4D00  BROM/FDL (desbloqueio e resgate) -- dispositivo de classe FF (vendor), servido pelo WinUSB
+; O fastboot (18D1:4EE0) continua pelo Google USB Driver, ja compativel com o fastboot.exe.
+[Version]
+Signature   = "$Windows NT$"
+Class       = USBDevice
+ClassGuid   = {88BAE032-5A81-49F0-BC3D-A4FF138216D6}
+Provider    = %FORNEC%
+DriverVer   = 01/01/2026,1.0.0.0
+CatalogFile = gbdroid_winusb.cat
+PnpLockdown = 1
+
+[Manufacturer]
+%FORNEC% = GBDroid,NTamd64,NTx86
+
+[GBDroid.NTamd64]
+%FDL% = USB_Install, USB\VID_1782&PID_4D00
+
+[GBDroid.NTx86]
+%FDL% = USB_Install, USB\VID_1782&PID_4D00
+
+; ---- liga ao WinUSB embutido (nada e copiado; so "Needs" das secoes do winusb.inf do Windows) ----
+[USB_Install]
+Include = winusb.inf
+Needs   = WINUSB.NT
+
+[USB_Install.Services]
+Include = winusb.inf
+Needs   = WINUSB.NT.Services
+
+[USB_Install.Wdf]
+KmdfService = WINUSB, WinUSB_Install
+
+[WinUSB_Install]
+KmdfLibraryVersion = 1.9
+
+[USB_Install.HW]
+AddReg = Dev_AddReg
+
+[Dev_AddReg]
+HKR,,DeviceInterfaceGUIDs,0x00010000,"{B9E0A1C4-7F3D-45A6-9C21-6E8D4F2B1A70}"
+
+[Strings]
+FORNEC = "GBDroid"
+FDL    = "GBDroid Rotate (modo de atualizacao)"
