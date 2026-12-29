@@ -32,7 +32,9 @@ or 11.
 3. Open it and follow the screens. It downloads everything and guides you.
 4. Finish the setup on the Rotate, put the microSD back and play.
 
-**Updating?** Open the new installer: your games, saves and settings stay.<br>
+**Updating?** On the Rotate, **GBDroid Settings › System update** shows when a new
+version is out and what changed. Install it with the new installer on your PC:
+your games, saves and settings stay.<br>
 **Want the original Android again?** Choose **Back to original** in the installer.
 
 ## Source and credits
