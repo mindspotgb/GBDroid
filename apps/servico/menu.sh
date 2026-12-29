@@ -339,6 +339,9 @@ case "$CMD" in
     case "$ARG" in ""|*[!A-Za-z0-9_+/-]*) exit 0;; esac
     settings put global auto_time_zone 0; cmd alarm set-timezone "$ARG" >/dev/null 2>&1;;
   ota) printf '%s\n' "$ARG" > /data/misc/gbdroid/ota-pedido; setprop ctl.start gbdroid_ota;;   # ota.sh confere o pedido; o pacote so vale com a nossa assinatura
+  zera) # nova instalacao pelo PC: o proprio Android apaga os dados e reinicia limpo
+    [ -n "$ARG" ] && [ "$ARG" = "$(getprop ro.gbdroid.version)" ] || exit 0
+    cmd activity broadcast --receiver-foreground -a android.intent.action.MASTER_CLEAR -p android --es android.intent.extra.REASON GBDroid </dev/null >/dev/null 2>&1;;
   otapara) : > $R/ota-para;;
   redes) setprop ctl.start gbdroid_redes;;   # redes.sh responde direto ao assistente
   infantil) trava >/dev/null 2>&1;;

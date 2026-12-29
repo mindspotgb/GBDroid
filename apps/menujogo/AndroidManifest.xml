@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="gbdroid.menu" android:versionCode="35" android:versionName="2.24">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="gbdroid.menu" android:versionCode="36" android:versionName="2.25">
     <uses-sdk android:minSdkVersion="31" android:targetSdkVersion="31"/>
     <!-- So para procurar atualizacao do GBDroid no GitHub, na pagina System update -->
     <uses-permission android:name="android.permission.INTERNET"/>

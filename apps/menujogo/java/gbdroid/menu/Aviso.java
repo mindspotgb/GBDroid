@@ -13,7 +13,7 @@ public class Aviso extends BroadcastReceiver {
         if (i.getBooleanExtra("monitor", false)) { Monitor.liga(c); return; }
         if (i.hasExtra("filtro")) { Filtro.mostra(c, i.getIntExtra("filtro", 0), i.getIntExtra("tam", 3)); return; }
         if (i.hasExtra("zera")) {   // nova instalacao pelo PC (so o adb tem a permissao DUMP); a versao tem de bater
-            if (Atualiza.instalada().equals(i.getStringExtra("zera"))) try { android.os.RecoverySystem.rebootWipeUserData(c); } catch (Exception x) { android.util.Log.w("GBDAviso", "zera: " + x); }
+            String v = i.getStringExtra("zera"); if (v != null && v.matches("[0-9.]{1,20}") && v.equals(Atualiza.instalada())) Perfil.pede(c, "zera " + v);   // quem apaga e o menu.sh: o app nao tem essa permissao
             return;
         }
         if (i.hasExtra("ota")) { Atualiza.pedeOta(c, i.getStringExtra("ota")); return; }   // instalador do PC
