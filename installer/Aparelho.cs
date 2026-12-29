@@ -11,6 +11,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 
 /// Grave: ja comecou a gravar, entao o aparelho pode nao ligar.
+class SemVersao : Falha { public SemVersao() : base(Textos.T("x_semversao")) { } }   // o arquivo nao esta na release
 class Falha : Exception { public readonly bool Grave; public Falha(string m, bool grave = false) : base(m) { Grave = grave; } }
 
 class Aparelho {
@@ -74,7 +75,7 @@ class Aparelho {
     public static string Recusa(Func<string, string> prop) {
         if (prop("ro.product.board") != Placa) return Textos.T("x_sumiu");
         if (!prop("ro.build.fingerprint").Contains(Firmware)) { string v = prop("ro.build.display.id"); return Textos.T("x_versao", v == "" ? "?" : v); }
-        if (prop("ro.boot.slot_suffix") != "_b") return Textos.T("x_slot");   // antes do bloqueio: no lado A nem o desbloqueio serve
+        if (prop("ro.boot.slot_suffix") != "_b" && prop("ro.gbdroid.version") == "") return Textos.T("x_slot");   // o desbloqueio e a primeira instalacao sao do lado B; a atualizacao troca de lado
         return prop("ro.boot.vbmeta.device_state") != "unlocked" ? Textos.T("x_trancado") : null;
     }
     /// O Windows traz o driver do adb, mas nao o do fastboot: aparelho visto na USB, sem driver que funcione.

@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Gerado por src/idiomas/gera.py: nao editar aqui -->
 <resources>
     <string name="ajustes_aparelho">Ajustes de GBDroid</string>
     <string name="ao_fechar">Al cerrar la tapa</string>
     <string name="f_relogio">Mostrar el reloj y luego apagar</string>
     <string name="f_carga">Al cargar, el reloj sigue encendido</string>
     <string name="f_tempo">Se apaga igualmente por el tiempo de espera</string>
+    <string name="f_apaga">Apagar la pantalla</string>
+    <string name="f_acesa">Mantener la pantalla encendida</string>
     <string name="wifi_repouso">Mantener el Wi-Fi al dormir</string>
     <string name="wifi_det">Apagado ahorra batería: el Wi-Fi vuelve al activar la consola</string>
     <string name="tampa_botao">Tapa cerrada</string>
@@ -18,6 +21,7 @@
     <string name="sons_nao">Desactivados</string>
     <string name="wifi_fica">Sigue activo</string>
     <string name="wifi_sai">Se apaga</string>
+    <string name="aparelho_det">Pantalla de inicio, tapa, Wi-Fi, botones, restablecer</string>
     <string name="casa">Pantalla de inicio</string>
     <string name="casa_det">Lo que se abre al encender o pulsar Home</string>
     <string name="f_apaga_det">La pantalla se apaga al instante</string>
@@ -51,8 +55,26 @@
     <string name="at_falhou_det">Conéctate al Wi-Fi e inténtalo de nuevo</string>
     <string name="at_em_dia_det">Tienes la versión más reciente</string>
     <string name="at_novidades">Novedades</string>
-    <string name="at_como">Página de descarga</string>
-    <string name="at_como_det">Instálala con el instalador de GBDroid en un ordenador</string>
+    <string name="at_atualizar">Actualizar ahora</string>
+    <string name="at_atualizar_det">Descarga de %1$s. Juegos, partidas y ajustes se conservan.</string>
+    <string name="at_pagina">Página de descarga</string>
+    <string name="at_pagina_det">Actualiza con el instalador de GBDroid en un ordenador</string>
+    <string name="at_prepara">Preparando…</string>
+    <string name="at_baixa">Instalando la %1$s</string>
+    <string name="at_baixa_det">Puedes seguir usando el Rotate. Se pausa mientras juegas.</string>
+    <string name="at_confere">Comprobando…</string>
+    <string name="at_cancelar">Cancelar</string>
+    <string name="at_pronto">Listo para reiniciar</string>
+    <string name="at_pronto_det">GBDroid %1$s entra al reiniciar. Si no arranca, vuelve la versión actual.</string>
+    <string name="at_reiniciar">Reiniciar ahora</string>
+    <string name="at_junta">Terminando la actualización</string>
+    <string name="at_junta_det">Tarda unos minutos. Puedes seguir usando el Rotate.</string>
+    <string name="at_voltou">La actualización se deshizo</string>
+    <string name="at_voltou_det">GBDroid %1$s no arrancó y volvió esta versión. No se perdió nada.</string>
+    <string name="at_erro">La actualización se detuvo</string>
+    <string name="at_erro_det">Esta versión no cambió. Inténtalo de nuevo. (%1$s)</string>
+    <string name="at_erro_rede">Revisa el Wi-Fi e inténtalo de nuevo. Continúa desde el mismo punto.</string>
+    <string name="at_erro_bateria">Carga la batería al 30% o conecta el cargador.</string>
     <string name="restaurar">Restablecer</string>
     <string name="padrao">Volver a los ajustes de GBDroid</string>
     <string name="padrao_det">Repite la configuración inicial. Juegos, partidas y apps se conservan</string>

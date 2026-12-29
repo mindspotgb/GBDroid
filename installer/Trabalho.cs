@@ -29,10 +29,16 @@ class Trabalho {
     static string T(string k, params object[] v) { return Textos.T(k, v); }
 
     static bool Grava(string pasta) { try { using (File.Create(Path.Combine(pasta, Path.GetRandomFileName()), 1, FileOptions.DeleteOnClose)) return true; } catch (UnauthorizedAccessException) { return false; } catch (IOException) { return false; } }
-    class Peca { public string Particao, Nome, Sha; public long Bytes; public FileInfo Arq; }
+    class Peca { public string Particao, Nome, Sha, Hash, MetaHash; public long Bytes, MetaBytes; public FileInfo Arq; }   // Hash e Meta*: so no pacote de atualizacao
+    static long Tam(string f, long max) { FileInfo i = new FileInfo(f); return i.Exists ? Math.Min(i.Length, max) : 0; }
+    IEnumerable<Dictionary<string, object>> Lista(string n) { return pacote.ContainsKey(n) ? ((System.Collections.ArrayList)pacote[n]).Cast<Dictionary<string, object>>() : new Dictionary<string, object>[0]; }
+    Peca Le(Dictionary<string, object> x) { return new Peca { Nome = (string)x["arquivo"], Bytes = Convert.ToInt64(x["bytes"]), Sha = (string)x["sha256"], Arq = new FileInfo(Path.Combine(Imagem, (string)x["arquivo"])) }; }
     /// O que gravar, na ordem; a lista vai dentro do .exe.
-    List<Peca> Pecas() {
-        return ((System.Collections.ArrayList)pacote["gravar"]).Cast<Dictionary<string, object>>().Select(x => new Peca { Particao = (string)x["particao"], Nome = (string)x["arquivo"], Bytes = Convert.ToInt64(x["bytes"]), Sha = (string)x["sha256"], Arq = new FileInfo(Path.Combine(Imagem, (string)x["arquivo"])) }).ToList();
+    List<Peca> Pecas() { return Lista("gravar").Select(x => { Peca p = Le(x); p.Particao = (string)x["particao"]; return p; }).ToList(); }
+    /// O pacote para a versao que esta no Rotate: so o que mudou desde ela ou, sem isso, o completo. Nulo: ele ainda nao se atualiza sozinho.
+    Peca Pacote() {
+        if (!temOta) return null; List<Dictionary<string, object>> l = Lista("ota").ToList(); Dictionary<string, object> x = l.FirstOrDefault(d => (string)d["de"] == instalada) ?? l.FirstOrDefault(d => (string)d["de"] == ""); if (x == null) return null;
+        Peca p = Le(x); p.Hash = (string)x["hash"]; p.MetaHash = (string)x["meta_hash"]; p.MetaBytes = Convert.ToInt64(x["meta_bytes"]); return p;
     }
     static bool Confere(string f, string certo, Action<long> anda = null) {
         using (FileStream s = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20, FileOptions.SequentialScan)) using (SHA256 h = new SHA256Cng()) {
@@ -42,29 +48,27 @@ class Trabalho {
         }
     }
     static bool Vale(Peca p) { p.Arq.Refresh(); return p.Arq.Exists && p.Arq.Length == p.Bytes && Confere(p.Arq.FullName, p.Sha); }
-    static long Parte(Peca p) { FileInfo f = new FileInfo(p.Arq.FullName + ".parte"); return f.Exists ? Math.Min(f.Length, p.Bytes) : 0; }
-    List<Peca> faltam = new List<Peca>();
+    static long Parte(Peca p) { return Tam(p.Arq.FullName + ".parte", p.Bytes); }
+    List<Peca> faltam = new List<Peca>(); string instalada = ""; bool temOta, nova; Peca ota;   // instalada: versao do GBDroid no Rotate, vazia sem ele, nula se ele ja esta no fastboot
+    public bool Nova { get { return nova; } } public bool Leve { get { return ota != null; } }
     public void BaixaTudo() {
         SetThreadExecutionState(0x80000001); Diz("baixando"); Directory.CreateDirectory(Imagem);
-        long tudo = faltam.Sum(p => p.Bytes), ja = 0, livre = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(Imagem))).AvailableFreeSpace, precisa = tudo - faltam.Sum(p => Parte(p)) + (200L << 20);
-        if (livre < precisa) throw new Falha(T("x_espaco", Baixa.Tamanho(precisa - livre)));
+        long tudo = faltam.Sum(p => p.Bytes), ja = 0, inicio = faltam.Sum(p => Parte(p)); Espaco(tudo - inicio + (ota == null ? Pecas().Sum(p => p.Bytes) : 0));   // e o lugar das imagens depois de abertas
         string origem = Programa.Valor("--origem"); if (origem == null || !origem.StartsWith("http://127.0.0.1:")) origem = Baixa.Origem + pacote["versao"];   // outra origem, so deste PC, para testes
-        long inicio = faltam.Sum(p => Parte(p)); Diz("anda", inicio, tudo, inicio);
+        Diz("anda", inicio, tudo, inicio);
         foreach (Peca p in faltam) {
             DateTime ult = DateTime.MinValue; long antes = ja;
             Baixa.Arquivo(origem + "/" + p.Nome, p.Arq, p.Bytes, n => { if ((DateTime.Now - ult).TotalMilliseconds > 200) { ult = DateTime.Now; Diz("anda", antes + n, tudo, inicio); } });
             string parte = p.Arq.FullName + ".parte"; Diz("anda", ja + p.Bytes, tudo, inicio); bool grande = p.Bytes > 200 << 20; if (grande) Diz("titulo", "conferindo"); bool certo = Confere(parte, p.Sha); if (grande) Diz("titulo", "baixando"); if (!certo) { File.Delete(parte); throw new Falha(T("x_arquivo", p.Nome)); }
             if (p.Arq.Exists) p.Arq.Delete(); File.Move(parte, p.Arq.FullName); ja += p.Bytes; Diz("anda", ja, tudo, inicio);
         }
-        Prepara();
+        Segue();
     }
-    public void PoeDriver(string zip) { Diz("instdriver"); if (!Driver.Instala(zip)) throw new Falha(T("x_instdriver")); Prepara(); }
+    public void PoeDriver(string zip) { Diz("instdriver"); if (!Driver.Instala(zip)) throw new Falha(Textos.T("x_instdriver")); Segue(); }
+    /// Acha o Rotate, ve o que ha nele e pergunta o que fazer.
     public void Prepara() {
-        Diz("passo", 0); if (a == null) a = new Aparelho(); List<Peca> l0 = Pecas(); faltam = l0.Where(p => !Vale(p)).ToList();
-        if (faltam.Count > 0) { Diz("baixar", Baixa.Tamanho(faltam.Sum(p => p.Bytes - Parte(p)))); return; }
-        plano = l0.Select(p => new KeyValuePair<string, FileInfo>(p.Particao, p.Arq)).ToList(); total = plano.Sum(x => x.Value.Length);
-        if (!Driver.Tem()) { Diz("driver"); return; }
-        Diz("passo", 1); int dica = desbloqueou ? 4 : 0, semAdb = 0; if (dica == 4) Diz("depura", "desb_ok", "desb_ok_d"); Stopwatch t = Stopwatch.StartNew();   // dica: 0 procura, 1 falta autorizar, 2 na USB sem depuracao, 3 nem na USB, 4 acabou de desbloquear
+        if (a == null) a = new Aparelho(); instalada = null; temOta = nova = false; ota = null;
+        Diz("passo", 0); int dica = desbloqueou ? 4 : 0, semAdb = 0; if (dica == 4) Diz("depura", "desb_ok", "desb_ok_d"); Stopwatch t = Stopwatch.StartNew();   // dica: 0 procura, 1 falta autorizar, 2 na USB sem depuracao, 3 nem na USB, 4 acabou de desbloquear
         while (true) {
             if (t.Elapsed.TotalMinutes > (desbloqueou ? 30 : 10)) throw new Falha(T("x_sumiu"));
             Dictionary<string, string> l = a.Rotates(); if (l.Count > 1) throw new Falha(T("x_varios"));
@@ -75,16 +79,78 @@ class Trabalho {
                     string m = Aparelho.Recusa(a.Prop); bool trancado = m == T("x_trancado"); if (m != null && !trancado) throw new Falha(m);
                     Match n = Regex.Match(a.NoAdb("shell dumpsys battery"), @"level: (\d+)"); if (n.Success && int.Parse(n.Groups[1].Value) < 40) throw new Falha(T("x_bateria", n.Groups[1].Value));
                     if (trancado && desbloqueou) { Desbloqueando = true; throw new Falha(T("x_aindatrancado")); } if (trancado) { Diz("desbloquear"); return; }
-                    desbloqueou = false;
-                    break;
+                    desbloqueou = false; string e = a.Prop("debug.gbdroid.ota").Split(' ')[0]; if (Regex.IsMatch(e, "^(prepara|baixa|espera|confere|pronto|junta)$")) throw new Falha(T(e == "pronto" ? "x_reinicie" : "x_andamento"));   // uma atualizacao em curso usa os dois lados do sistema
+                    instalada = a.Prop("ro.gbdroid.version"); temOta = a.Prop("ro.gbdroid.ota") == "1"; break;
                 }
             } else if (a.EmFastboot()) break;
             semAdb = l.Count == 0 ? semAdb + 1 : 0;   // o adb demora um pouco a ver o aparelho: so avisa depois de 4 vezes seguidas
-            int nova = l.ContainsValue("unauthorized") ? 1 : desbloqueou ? 4 : semAdb >= 4 ? (Aparelho.NaUsb() ? 2 : 3) : semAdb > 0 ? dica : 0;
-            if (nova != dica) { if (dica < 2 || nova < 2) t.Restart(); dica = nova; if (dica == 4) Diz("depura", "desb_ok", "desb_ok_d"); else if (dica >= 2) Diz("depura", dica == 2 ? "depura" : "procura", dica == 2 ? "depura_d" : "depura_x"); else { Diz("passo", 1); Diz("dica", T(dica == 1 ? "autoriza" : "procura_d")); } }
+            int ve = l.ContainsValue("unauthorized") ? 1 : desbloqueou ? 4 : semAdb >= 4 ? (Aparelho.NaUsb() ? 2 : 3) : semAdb > 0 ? dica : 0;
+            if (ve != dica) { if (dica < 2 || ve < 2) t.Restart(); dica = ve; if (dica == 4) Diz("depura", "desb_ok", "desb_ok_d"); else if (dica >= 2) Diz("depura", dica == 2 ? "depura" : "procura", dica == 2 ? "depura_d" : "depura_x"); else { Diz("passo", 0); Diz("dica", T(dica == 1 ? "autoriza" : "procura_d")); } }
             Thread.Sleep(1000);
         }
-        Diz("pronto");
+        Pergunta();
+    }
+    /// O que faz sentido para o que esta no Rotate: atualizar so de uma versao anterior; sem o GBDroid, so instalar.
+    void Pergunta() {
+        string v = (string)pacote["versao"]; int c = string.IsNullOrEmpty(instalada) ? 0 : Compara(instalada, v);
+        Diz("escolha", instalada == null ? T("e_fast") : instalada == "" ? T("e_nada", v) : T(c < 0 ? "e_antes" : c == 0 ? "e_igual" : "e_depois", instalada, v), instalada == null || instalada != "" && c < 0, instalada != "");
+    }
+    internal static int Compara(string a, string b) { Version x, y; return Version.TryParse(a, out x) && Version.TryParse(b, out y) ? x.CompareTo(y) : -1; }
+    /// So para --prova, que nunca grava: um Rotate de mentira.
+    public void Finge(string v, bool sabe) { instalada = v; temOta = sabe; Pergunta(); }
+    /// Depois da escolha: baixa o que falta e pede a confirmacao final.
+    public void Escolhe(bool zerado) { nova = zerado; ota = nova ? null : Pacote(); Segue(); }
+    void Segue() {
+        Diz("passo", 1); List<Peca> l = ota != null ? new List<Peca> { ota } : Pecas();
+        if (ota == null && !Driver.Tem()) { Diz("driver"); return; }   // so o fastboot precisa dele
+        faltam = l.Where(p => !Vale(p)).ToList();
+        if (ota == null && faltam.Count > 0) { Peca z = Le((Dictionary<string, object>)pacote["junto"]); if (Vale(z)) { Abre(z, faltam); faltam.Clear(); } else faltam = new List<Peca> { z }; }   // as imagens vem num arquivo so
+        if (faltam.Count > 0) { Diz("baixar", Baixa.Tamanho(faltam.Sum(p => p.Bytes - Parte(p)))); return; }
+        plano = l.Select(p => new KeyValuePair<string, FileInfo>(p.Particao, p.Arq)).ToList(); total = plano.Sum(x => x.Value.Length); Diz("pronto", nova ? "pronto_nova" : ota != null ? "pronto_ota" : "pronto_d", nova ? "b_apagar" : instalada == "" ? "b_instalar" : "b_atualizar");
+    }
+    /// Tira do arquivo unico as imagens da lista; cada uma so vale depois de conferida. No fim ele sai: ja nao serve.
+    void Abre(Peca z, List<Peca> l) {
+        long tudo = l.Sum(p => p.Bytes), ja = 0; Diz("baixando"); Diz("titulo", "abrindo"); Diz("anda", 0L, tudo, 0L); DateTime ult = DateTime.MinValue; Espaco(tudo);
+        using (System.IO.Compression.ZipArchive q = System.IO.Compression.ZipFile.OpenRead(z.Arq.FullName)) foreach (Peca p in l) {
+            string novo = p.Arq.FullName + ".novo"; System.IO.Compression.ZipArchiveEntry e = q.GetEntry(p.Nome); if (e == null || e.Length != p.Bytes) throw new Falha(T("x_arquivo", p.Nome));
+            try {
+                using (Stream s = e.Open()) using (FileStream o = new FileStream(novo, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 20)) { byte[] b = new byte[1 << 20]; for (int n; (n = s.Read(b, 0, b.Length)) > 0; ) { o.Write(b, 0, n); ja += n; if ((DateTime.Now - ult).TotalMilliseconds > 200) { ult = DateTime.Now; Diz("anda", ja, tudo, 0L); } } }
+                if (!Confere(novo, p.Sha)) throw new Falha(T("x_arquivo", p.Nome)); if (p.Arq.Exists) p.Arq.Delete(); File.Move(novo, p.Arq.FullName); p.Arq.Refresh();
+            } finally { File.Delete(novo); }
+        }
+        z.Arq.Delete(); Diz("passo", 1);
+    }
+    void Espaco(long precisa) { long livre = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(Imagem))).AvailableFreeSpace; precisa += 200L << 20; if (livre < precisa) throw new Falha(T("x_espaco", Baixa.Tamanho(precisa - livre))); }
+    /// O Android grava no lado que nao esta em uso: o Rotate continua funcionando, e se a versao nova nao ligar, a atual volta.
+    void Atualiza() {
+        SetThreadExecutionState(0x80000001); Diz("passo", 2); Diz("relogio"); string v = (string)pacote["versao"];
+        using (Servidor s = new Servidor(ota.Arq.FullName)) {
+            string porta = "tcp:" + s.Porta, pedido = v + " http://127.0.0.1:" + s.Porta + "/" + ota.Nome + " " + ota.Bytes + " " + ota.MetaHash + " " + ota.MetaBytes + " " + ota.Hash;
+            a.NoAdb("reverse " + porta + " " + porta); a.NoAdb("shell \"am broadcast -n gbdroid.menu/.Aviso --es ota '" + pedido + "'\"", 20); bool comecou = false; int k = 2; Stopwatch t = Stopwatch.StartNew(), sumiu = null;
+            while (true) {
+                Thread.Sleep(1000); string[] e = (a.Prop("debug.gbdroid.ota") + "   ").Split(' ');
+                if (!a.Rotates().ContainsKey(a.Serie)) { if (sumiu == null) sumiu = Stopwatch.StartNew(); if (sumiu.Elapsed.TotalMinutes > 5) throw new Falha(T("x_sumiu")); continue; }
+                if (sumiu != null) { sumiu = null; a.NoAdb("reverse " + porta + " " + porta); }   // o cabo saiu e voltou
+                bool minha = e[2] == v; if (minha && Regex.IsMatch(e[0], "^(prepara|baixa|espera|confere)$")) comecou = true;
+                if (!comecou && t.Elapsed.TotalSeconds > 40) throw new Falha(T("x_ota", "0"));
+                if (e[0] == "pronto" && minha) break; if (comecou && e[0] == "erro") throw new Falha(T("x_ota", e[3])); if (comecou && e[0] == "nada") throw new Falha(T("x_ota", "-"));
+                int p; if (comecou && int.TryParse(e[1], out p)) Diz("barra", p / 100.0); if (e[0] == "confere" && k == 2) { k = 3; Diz("passo", 3); }
+            }
+            a.NoAdb("reverse --remove " + porta);
+        }
+        a.NoAdb("reboot"); Liga(v, false); try { ota.Arq.Delete(); } catch (IOException) { }
+        Diz("fim", Versao, "solte");
+    }
+    /// Espera o Android abrir com a versao certa.
+    void Liga(string v, bool grave) {
+        Diz("passo", 4); Thread.Sleep(8000); Stopwatch t = Stopwatch.StartNew();
+        while (t.Elapsed.TotalMinutes < 5) { if (a.Prop("sys.boot_completed") == "1") { string q = a.Prop("ro.gbdroid.version"); if (q == v) return; if (q != "") throw new Falha(T("x_desfeita", q)); } Thread.Sleep(2000); }
+        throw new Falha(T("x_naoligou"), grave);
+    }
+    /// Nova instalacao: com o sistema novo ligado, o proprio Android apaga os dados e reinicia limpo.
+    void Zera(string v) {
+        Thread.Sleep(5000); a.NoAdb("shell am broadcast -n gbdroid.menu/.Aviso --es zera " + v, 20); Stopwatch t = Stopwatch.StartNew();
+        while (a.Rotates().ContainsKey(a.Serie)) { if (t.Elapsed.TotalSeconds > 60) throw new Falha(T("x_zera")); Thread.Sleep(1000); }
     }
     void Espera(bool volta) { Stopwatch t = Stopwatch.StartNew(); while (!a.EmFastboot()) { if (t.Elapsed.TotalSeconds > 45) throw new Falha(T(Aparelho.FaltaDriver() ? "x_driver" : volta ? "x_voltou" : "x_entrou")); Thread.Sleep(1000); } }
     /// Acompanha a saida do fastboot; super vai em partes ("sparse i/n").
@@ -107,18 +173,20 @@ class Trabalho {
         Diz("barra", (double)(feito + f.Length) / total);
     }
     public void Instala() {
+        if (ota != null) { Atualiza(); return; }
         SetThreadExecutionState(0x80000001);   // o PC nao suspende durante a gravacao
         Diz("passo", 1); if (!a.EmFastboot()) { a.NoAdb("reboot bootloader"); Espera(false); }
-        if (a.Var("current-slot") != "b") throw new Falha(T("x_slot"));
+        if (a.Var("current-slot") != "b") {   // as imagens sao do lado B; nada foi gravado ainda
+            a.NoFastboot("set_active b"); if (a.Var("current-slot") != "b") { a.NoFastboot("set_active a"); throw new Falha(T("x_slot")); }
+        }
         Diz("passo", 2); Diz("relogio"); long feito = 0; Gravou = true;
         foreach (KeyValuePair<string, FileInfo> x in plano) {
             if (x.Key.Contains("vbmeta") || x.Key == "boot_b") Diz("passo", 3);
             Grava(x.Key, x.Value, feito); feito += x.Value.Length;
             if (x.Key == "fbootlogo") { a.NoFastboot("reboot-bootloader"); Thread.Sleep(6000); Espera(true); }   // volta ao fastboot ja com a tela nova
         }
-        Diz("passo", 4); a.NoFastboot("reboot"); Thread.Sleep(8000); Stopwatch t = Stopwatch.StartNew();
-        while (t.Elapsed.TotalMinutes < 5) { if (a.Prop("sys.boot_completed") == "1") { Diz("fim", a.Prop("ro.build.display.id")); return; } Thread.Sleep(2000); }
-        throw new Falha(T("x_naoligou"), true);
+        string v = (string)pacote["versao"]; a.NoFastboot("reboot"); Liga(v, true); Gravou = false; if (nova) Zera(v);
+        Diz("fim", Versao, nova ? "solte_nova" : "solte");
     }
     /// Emergencia (FDL), so neste PC: volta ao conjunto guardado em recuperacao.
     public void Restaura() {
@@ -134,7 +202,7 @@ class Trabalho {
             }
             p.WaitForExit(); if (p.ExitCode != 0) throw new Falha(T("x_restaura", ult.Substring(Math.Max(0, ult.Length - 160))), true);
         }
-        Diz("fim", T("r_fim"));
+        Diz("fim", T("r_fim"), "solte");
     }
 
     const int SPL = 4194304, UBOOT = 3145728;
@@ -229,7 +297,7 @@ class Trabalho {
             try { GravaStock(f, pac.FullName, itens, x => Diz("barra", x)); }
             catch (Falha x) { throw new Falha(x.Message, true); }   // no meio da gravacao: o aparelho pode nao ligar
         }
-        Diz("barra", 1); Diz("fim", T("stock"));
+        Diz("barra", 1); Diz("fim", T("stock"), "solte");
     }
     /// Grava e confere o conjunto do stock; por ultimo pede ao recovery para apagar os dados e reinicia.
     internal static void GravaStock(Fdl f, string pac, List<Pac.Item> itens, Action<double> anda) {
@@ -264,12 +332,16 @@ class Trabalho {
         if (Gravou) return;
         if (Programa.Tem("--desbloquear") && !demoDesb) { demoDesb = true; Thread.Sleep(400); Diz("desbloquear"); return; }
         if (Programa.Tem("--stock") && !demoDesb) { demoDesb = true; Thread.Sleep(400); Diz("stock"); return; }
-        if (Programa.Tem("--baixar") && !demoBaixou) { Diz("passo", 0); Thread.Sleep(500); Diz("baixar", Baixa.Tamanho(1927471264)); return; } if (Programa.Tem("--driver") && !demoDriver) { Diz("passo", 0); demoDriver = true; Thread.Sleep(500); Diz("driver"); return; } for (int k = 0; k < 2; k++) { Diz("passo", k); Thread.Sleep(800); } if (Programa.Tem("--desbloqueado")) { Diz("relogio"); Diz("texto", T("desb_grava"), T("r_achou_d")); Diz("barra", .6); Thread.Sleep(1500); Diz("depura", "desb_ok", "desb_ok_d"); Thread.Sleep(1500); } if (Programa.Tem("--depurar")) { Diz("depura", "procura", "depura_x"); Thread.Sleep(1500); Diz("depura", "depura", "depura_d"); Thread.Sleep(1500); Diz("passo", 1); Diz("dica", T("autoriza")); Thread.Sleep(800); } Diz("pronto"); }
+        Diz("passo", 0); Thread.Sleep(800); if (Programa.Tem("--desbloqueado")) { Diz("relogio"); Diz("texto", T("desb_grava"), T("r_achou_d")); Diz("barra", .6); Thread.Sleep(1500); Diz("depura", "desb_ok", "desb_ok_d"); Thread.Sleep(1500); } if (Programa.Tem("--depurar")) { Diz("depura", "procura", "depura_x"); Thread.Sleep(1500); Diz("depura", "depura", "depura_d"); Thread.Sleep(1500); Diz("passo", 0); Diz("dica", T("autoriza")); Thread.Sleep(800); } Finge(Programa.Valor("--aparelho") ?? "1.0", Programa.Tem("--sabe")); }
+    public void DemoEscolhe(bool zerado) {
+        nova = zerado; ota = nova ? null : Pacote(); Diz("passo", 1); Thread.Sleep(400); if (Programa.Tem("--driver") && !demoDriver) { demoDriver = true; Diz("driver"); return; }
+        if (Programa.Tem("--baixar") && !demoBaixou) { Diz("baixar", Baixa.Tamanho(ota != null ? ota.Bytes : 1927471264)); return; } Diz("pronto", nova ? "pronto_nova" : ota != null ? "pronto_ota" : "pronto_d", nova ? "b_apagar" : instalada == "" ? "b_instalar" : "b_atualizar");
+    }
     bool demoBaixou, demoDriver, demoDesb;
-    public void DemoBaixar() { demoBaixou = true; Diz("baixando"); for (long i = 0; i <= 60; i++) { Diz("anda", i * 32000000, 1927471264L, 0L); Thread.Sleep(70); } Demo(); }
+    public void DemoBaixar() { demoBaixou = true; Diz("baixando"); for (long i = 0; i <= 60; i++) { Diz("anda", i * 32000000, 1927471264L, 0L); Thread.Sleep(70); } DemoEscolhe(nova); }
     public void DemoInstala() {
-        Gravou = true; Diz("passo", 2); Diz("relogio"); for (int i = 0; i <= 100; i++) { Diz("barra", i / 100.0); Diz("passo", i < 95 ? 2 : 3); Thread.Sleep(70); }
-        Diz("passo", 4); Thread.Sleep(2000); if (Programa.Tem("--falha")) throw new Falha(T("x_naoligou"), true); Diz("fim", "GBDroid (demo)");
+        Gravou = ota == null; Diz("passo", 2); Diz("relogio"); for (int i = 0; i <= 100; i++) { Diz("barra", i / 100.0); Diz("passo", i < 95 ? 2 : 3); Thread.Sleep(70); }
+        Diz("passo", 4); Thread.Sleep(2000); if (Programa.Tem("--falha")) throw new Falha(T("x_naoligou"), true); Diz("fim", "GBDroid (demo)", nova ? "solte_nova" : "solte");
     }
     public void Fecha() { if (a != null) a.Fecha(); }
 }

@@ -223,6 +223,7 @@ wifi_liga() { # so religa o que este servico desligou; a marca sobrevive a uma q
 }
 wifi_desliga() {
   [ -e $D/wifisempre ] && return
+  [ "$(getprop init.svc.gbdroid_ota)" = running ] && return   # baixando uma atualizacao
   [ "$(settings get global wifi_on)" = 1 ] || return   # desligado pelo usuario: fica como esta
   touch $SEMWIFI; setprop ctl.start gbdroid_wifi_desliga
 }
@@ -337,6 +338,8 @@ case "$CMD" in
   fuso) # assistente inicial: o fuso escolhido vale sobre o automatico, como nas Configuracoes
     case "$ARG" in ""|*[!A-Za-z0-9_+/-]*) exit 0;; esac
     settings put global auto_time_zone 0; cmd alarm set-timezone "$ARG" >/dev/null 2>&1;;
+  ota) printf '%s\n' "$ARG" > /data/misc/gbdroid/ota-pedido; setprop ctl.start gbdroid_ota;;   # ota.sh confere o pedido; o pacote so vale com a nossa assinatura
+  otapara) : > $R/ota-para;;
   redes) setprop ctl.start gbdroid_redes;;   # redes.sh responde direto ao assistente
   infantil) trava >/dev/null 2>&1;;
   nucleos) # a tela inicial quer saber quais nucleos do RetroArch existem: a pasta deles so o proprio RetroArch le

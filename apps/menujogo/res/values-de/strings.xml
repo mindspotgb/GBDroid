@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Gerado por src/idiomas/gera.py: nao editar aqui -->
 <resources>
     <string name="ajustes_aparelho">GBDroid-Einstellungen</string>
     <string name="ao_fechar">Beim Zuklappen</string>
     <string name="f_relogio">Uhr zeigen, dann ausschalten</string>
     <string name="f_carga">Beim Laden bleibt die Uhr an</string>
     <string name="f_tempo">Geht trotzdem nach dem Display-Timeout aus</string>
+    <string name="f_apaga">Bildschirm ausschalten</string>
+    <string name="f_acesa">Bildschirm anlassen</string>
     <string name="wifi_repouso">WLAN im Standby anlassen</string>
     <string name="wifi_det">Aus spart Akku: WLAN kommt beim Aufwecken zurück</string>
     <string name="tampa_botao">Deckel zu</string>
@@ -18,6 +21,7 @@
     <string name="sons_nao">Aus</string>
     <string name="wifi_fica">Bleibt an</string>
     <string name="wifi_sai">Geht aus</string>
+    <string name="aparelho_det">Startbildschirm, Deckel, WLAN, Tasten, Zurücksetzen</string>
     <string name="casa">Startbildschirm</string>
     <string name="casa_det">Öffnet sich beim Start und mit Home</string>
     <string name="f_apaga_det">Der Bildschirm geht sofort aus</string>
@@ -51,8 +55,26 @@
     <string name="at_falhou_det">Mit WLAN verbinden und erneut versuchen</string>
     <string name="at_em_dia_det">Du hast die neueste Version</string>
     <string name="at_novidades">Neuerungen</string>
-    <string name="at_como">Downloadseite</string>
-    <string name="at_como_det">Mit dem GBDroid-Installer am Computer installieren</string>
+    <string name="at_atualizar">Jetzt aktualisieren</string>
+    <string name="at_atualizar_det">%1$s Download. Spiele, Spielstände und Einstellungen bleiben.</string>
+    <string name="at_pagina">Downloadseite</string>
+    <string name="at_pagina_det">Mit dem GBDroid-Installer am Computer aktualisieren</string>
+    <string name="at_prepara">Wird vorbereitet…</string>
+    <string name="at_baixa">%1$s wird installiert</string>
+    <string name="at_baixa_det">Du kannst den Rotate weiter benutzen. Beim Spielen wird pausiert.</string>
+    <string name="at_confere">Wird geprüft…</string>
+    <string name="at_cancelar">Abbrechen</string>
+    <string name="at_pronto">Bereit zum Neustart</string>
+    <string name="at_pronto_det">GBDroid %1$s startet beim nächsten Neustart. Klappt das nicht, kehrt die jetzige Version zurück.</string>
+    <string name="at_reiniciar">Jetzt neu starten</string>
+    <string name="at_junta">Update wird abgeschlossen</string>
+    <string name="at_junta_det">Dauert ein paar Minuten. Du kannst den Rotate weiter benutzen.</string>
+    <string name="at_voltou">Update zurückgenommen</string>
+    <string name="at_voltou_det">GBDroid %1$s startete nicht, diese Version ist zurück. Nichts ging verloren.</string>
+    <string name="at_erro">Update angehalten</string>
+    <string name="at_erro_det">Diese Version ist unverändert. Versuche es erneut. (%1$s)</string>
+    <string name="at_erro_rede">WLAN prüfen und erneut versuchen. Es geht an derselben Stelle weiter.</string>
+    <string name="at_erro_bateria">Akku auf 30 % laden oder Ladegerät anschließen.</string>
     <string name="restaurar">Zurücksetzen</string>
     <string name="padrao">GBDroid-Standard wiederherstellen</string>
     <string name="padrao_det">Startet die Einrichtung neu. Spiele, Spielstände und Apps bleiben</string>

@@ -96,3 +96,14 @@ allow gbdroid system_data_file file { getattr unlink }
 dontaudit gbdroid gbdroid capability sys_ptrace
 # app_process tenta guardar codigo compilado ao lado do APK
 dontaudit gbdroid system_file dir write
+# atualizacao (ota.sh e gbdroid.menu.Ota): conversa com o update_engine do Android e leva o que o GBDroid nao muda (bootloader, modem) ao outro lado
+allow gbdroid update_engine binder { call transfer }
+allow update_engine gbdroid binder { call transfer }
+allow gbdroid update_engine fd use
+allow update_engine gbdroid fd use
+allow gbdroid block_device dir { search read open getattr }
+allow gbdroid block_device lnk_file { read getattr }
+allow gbdroid mmcblk_device blk_file { read write open getattr ioctl }
+allow gbdroid { ctl_stop_prop debug_prop } property_service set
+allow gbdroid sysfs_wake_lock file { read write open getattr }
+allow gbdroid gbdroid capability2 block_suspend

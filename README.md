@@ -30,15 +30,21 @@ or 11.
 **The installation erases everything on the Rotate. Backing up your data is up to
 you.**
 
-1. Download **`GBDroid-Installer.exe`** from [Releases](../../releases/latest).
+1. Download the **GBDroid Installer** from [Releases](../../releases/latest).
 2. Open it and follow the screens. It downloads everything and guides you.
 3. Finish the setup on the Rotate and play.
 
 ## Update
 
-The Rotate checks for new versions over Wi-Fi: open **GBDroid Settings › System
-update** to see if there is one and what changed. To install it, open the new
-installer on your PC. Your games, saves and settings stay.
+**On the Rotate:** open **GBDroid Settings › System update**. It downloads the new
+version over Wi-Fi and installs it while you use the device, pausing during games.
+Restart when it is ready.
+
+**On a PC:** open the new installer and connect the Rotate. It reads the installed
+version and offers **Update** or **New installation**.
+
+An update keeps your games, saves and settings. A new installation erases
+everything.
 
 **Want the original Android again?** Choose **Back to original** in the installer.
 

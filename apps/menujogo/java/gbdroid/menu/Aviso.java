@@ -12,6 +12,11 @@ public class Aviso extends BroadcastReceiver {
         if (i.hasExtra("som")) { Som.toca(c, i.getStringExtra("som")); return; }
         if (i.getBooleanExtra("monitor", false)) { Monitor.liga(c); return; }
         if (i.hasExtra("filtro")) { Filtro.mostra(c, i.getIntExtra("filtro", 0), i.getIntExtra("tam", 3)); return; }
+        if (i.hasExtra("zera")) {   // nova instalacao pelo PC (so o adb tem a permissao DUMP); a versao tem de bater
+            if (Atualiza.instalada().equals(i.getStringExtra("zera"))) try { android.os.RecoverySystem.rebootWipeUserData(c); } catch (Exception x) { android.util.Log.w("GBDAviso", "zera: " + x); }
+            return;
+        }
+        if (i.hasExtra("ota")) { Atualiza.pedeOta(c, i.getStringExtra("ota")); return; }   // instalador do PC
         String p = i.getStringExtra("avalia");
         if (p != null) { if (p.matches("[A-Za-z0-9._]+") && !p.startsWith(".")) Perfil.publica(c, p); return; }
         if (i.getBooleanExtra("ok", false)) Som.toca(c, "foto");

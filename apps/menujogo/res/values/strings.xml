@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Gerado por src/idiomas/gera.py: nao editar aqui -->
 <resources>
     <string name="ajustes_aparelho">GBDroid Settings</string>
     <string name="ao_fechar">When you close the lid</string>
     <string name="f_relogio">Show the clock, then turn off</string>
     <string name="f_carga">While charging, the clock stays on</string>
     <string name="f_tempo">It still turns off after the screen timeout</string>
+    <string name="f_apaga">Turn off the screen</string>
+    <string name="f_acesa">Keep the screen on</string>
     <string name="wifi_repouso">Keep Wi-Fi on while asleep</string>
     <string name="wifi_det">Off saves battery: Wi-Fi comes back when you wake the console</string>
     <string name="tampa_botao">Lid closed</string>
@@ -18,6 +21,7 @@
     <string name="sons_nao">Off</string>
     <string name="wifi_fica">Stays on</string>
     <string name="wifi_sai">Turns off</string>
+    <string name="aparelho_det">Home screen, lid, Wi-Fi, buttons, reset</string>
     <string name="casa">Home screen</string>
     <string name="casa_det">What opens when you turn on or press Home</string>
     <string name="f_apaga_det">The screen turns off right away</string>
@@ -51,8 +55,26 @@
     <string name="at_falhou_det">Connect to Wi-Fi and try again</string>
     <string name="at_em_dia_det">You have the latest version</string>
     <string name="at_novidades">What’s new</string>
-    <string name="at_como">Download page</string>
-    <string name="at_como_det">Install it with the GBDroid installer on a computer</string>
+    <string name="at_atualizar">Update now</string>
+    <string name="at_atualizar_det">%1$s to download. Games, saves and settings stay.</string>
+    <string name="at_pagina">Download page</string>
+    <string name="at_pagina_det">Update with the GBDroid installer on a computer</string>
+    <string name="at_prepara">Preparing…</string>
+    <string name="at_baixa">Installing %1$s</string>
+    <string name="at_baixa_det">You can keep using the Rotate. It pauses while you play.</string>
+    <string name="at_confere">Checking…</string>
+    <string name="at_cancelar">Cancel</string>
+    <string name="at_pronto">Ready to restart</string>
+    <string name="at_pronto_det">GBDroid %1$s starts on the next restart. If it does not start, the current version comes back.</string>
+    <string name="at_reiniciar">Restart now</string>
+    <string name="at_junta">Finishing the update</string>
+    <string name="at_junta_det">It takes a few minutes. You can keep using the Rotate.</string>
+    <string name="at_voltou">The update was undone</string>
+    <string name="at_voltou_det">GBDroid %1$s did not start, so this version came back. Nothing was lost.</string>
+    <string name="at_erro">The update stopped</string>
+    <string name="at_erro_det">This version was not changed. Try again. (%1$s)</string>
+    <string name="at_erro_rede">Check the Wi-Fi and try again. It continues from the same point.</string>
+    <string name="at_erro_bateria">Charge the battery to 30% or plug in the charger.</string>
     <string name="restaurar">Reset</string>
     <string name="padrao">Restore GBDroid defaults</string>
     <string name="padrao_det">Runs the setup again. Games, saves and apps stay</string>

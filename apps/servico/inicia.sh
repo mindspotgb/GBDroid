@@ -40,6 +40,8 @@ if [ ! -f $D/inicio ]; then NOVO=1
   cmd package set-home-activity gbdroid.inicio/.Inicio >/dev/null 2>&1 && touch $D/inicio && am start -a android.intent.action.MAIN -c android.intent.category.HOME >/dev/null 2>&1
 fi
 setprop gbdroid.pronto 1   # libera menu, jogo, tampa e guarda
+# Atualizacao recem-instalada (ou ainda sendo juntada: ha camadas "-base" no sistema): ota.sh termina. Sem nenhuma, o update_engine so ocuparia memoria
+if [ -f $D/ota ] || grep -q -e '-base$' /sys/block/dm-*/dm/name 2>/dev/null; then rm -f $D/ota-pedido; setprop ctl.start gbdroid_ota; else setprop ctl.stop update_engine; fi
 [ "$(settings get global power_sounds_enabled)" = 0 ] || settings put global power_sounds_enabled 0   # bateria fraca: o som e o nosso (menu.sh)
 am broadcast -n gbdroid.menu/.Aviso --es som partida </dev/null >/dev/null 2>&1 &   # som de partida, no volume de midia
 # Gasta a primeira tecla do boot, que o Android recebe com horario antigo e ignoraria no Power.

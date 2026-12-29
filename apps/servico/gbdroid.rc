@@ -26,7 +26,6 @@ on property:gbdroid.pronto=1
     stop vendor.camera-provider-2-4
     stop cameraserver
     stop vendor.sprd.broadcastradio-hal2
-    stop update_engine
     stop traced
     stop traced_probes
     stop vendor.ril-daemon
@@ -85,6 +84,14 @@ service gbdroid_limpa /system/bin/sh /system/etc/gbdroid/limpa.sh
     user shell
     group shell log readproc sdcard_rw sdcard_r ext_data_rw ext_obb_rw
     seclabel u:r:shell:s0
+    disabled
+    oneshot
+
+# Atualizacao pelo proprio aparelho; o inicia.sh para o update_engine quando nao ha nenhuma em andamento
+service gbdroid_ota /system/bin/sh /system/etc/gbdroid/ota.sh
+    user root
+    group root system readproc log wakelock
+    seclabel u:r:gbdroid:s0
     disabled
     oneshot
 

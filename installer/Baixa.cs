@@ -32,15 +32,15 @@ static class Baixa {
                 HttpWebRequest q = (HttpWebRequest)WebRequest.Create(url); q.UserAgent = "GBDroid-Installer"; q.Timeout = 20000; q.ReadWriteTimeout = 30000; q.AutomaticDecompression = DecompressionMethods.None; if (tem > 0) q.AddRange(tem);
                 using (HttpWebResponse r = (HttpWebResponse)q.GetResponse()) {
                     string faixa = r.Headers["Content-Range"] ?? ""; bool segue = tem > 0 && r.StatusCode == HttpStatusCode.PartialContent && faixa.StartsWith("bytes " + tem + "-"); long vem = segue ? tam - tem : tam;
-                    bool pagina = (r.ContentType ?? "").StartsWith("text/html", StringComparison.OrdinalIgnoreCase); if (!pagina && r.ContentLength > vem) throw new Falha(Textos.T("x_semversao"));
+                    bool pagina = (r.ContentType ?? "").StartsWith("text/html", StringComparison.OrdinalIgnoreCase); if (!pagina && r.ContentLength > vem) throw new SemVersao();
                     if (pagina || r.ContentLength >= 0 && r.ContentLength != vem) throw new WebException("resposta");   // pagina de erro (cota do Drive): nao encosta no que ja foi baixado
                     if (!segue) tem = 0;   // o servidor recomecou do zero
                     using (Stream e = r.GetResponseStream()) using (FileStream s = new FileStream(parte, segue ? FileMode.Append : FileMode.Create, FileAccess.Write, FileShare.Read, 1 << 20)) {
-                        byte[] b = new byte[1 << 17]; for (int n; (n = e.Read(b, 0, b.Length)) > 0; ) { if (tem + n > tam) throw new Falha(Textos.T("x_semversao")); s.Write(b, 0, n); tem += n; anda(tem); }
+                        byte[] b = new byte[1 << 17]; for (int n; (n = e.Read(b, 0, b.Length)) > 0; ) { if (tem + n > tam) throw new SemVersao(); s.Write(b, 0, n); tem += n; anda(tem); }
                     }
                 }
             } catch (WebException x) {
-                HttpWebResponse r = x.Response as HttpWebResponse; if (r != null && r.StatusCode == HttpStatusCode.NotFound) throw new Falha(Textos.T("x_semversao"));
+                HttpWebResponse r = x.Response as HttpWebResponse; if (r != null && r.StatusCode == HttpStatusCode.NotFound) throw new SemVersao();
             } catch (IOException) { if (!File.Exists(parte)) throw; }   // rede caiu no meio
             tem = File.Exists(parte) ? new FileInfo(parte).Length : 0; falhas = tem > antes ? 0 : falhas + 1;
             if (tem < tam) { if (falhas >= 4) throw new Falha(Textos.T("x_baixa")); Thread.Sleep(1500 * (falhas + 1)); }

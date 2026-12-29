@@ -21,7 +21,7 @@ static class Programa {
     public static string Valor(string n) { int i = Array.IndexOf(args, n); return i >= 0 && i + 1 < args.Length ? args[i + 1] : null; }
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int SetCurrentProcessExplicitAppUserModelID(string s);
     /// --demo: telas sem tocar em aparelho (--falha: erro no fim). --fotos PASTA: sem janela, uma foto por tela. --idioma en|pt|es|fr|de|it.
-    /// --prova ARQUIVO: confere arquivos e aparelho, escreve o resultado e sai; nunca grava.
+    /// --prova ARQUIVO: confere aparelho e arquivos, escreve o resultado e sai; nunca grava. --aparelho VERSAO|nada (--sabe: atualiza-se sozinho) finge um Rotate; --escolhe e --nova respondem a pergunta; --baixar baixa.
     [STAThread] static void Main(string[] a) {
         args = a; Textos.Escolhe(Valor("--idioma"));
         if (Valor("--prova") != null) { Prova(Valor("--prova")); return; }
@@ -29,11 +29,11 @@ static class Programa {
         Janela j = new Janela(Tem("--demo"), Valor("--fotos")); if (Valor("--fotos") == null) Application.Run(j); else { j.Comeca(); Application.Run(); }
     }
     static void Prova(string arq) {
-        Trabalho t = new Trabalho(); List<string> o = new List<string>(); try { t.Prepara(); if (Tem("--baixar")) t.BaixaTudo(); } catch (Falha x) { o.Add("FALHA " + x.Message); }
+        Trabalho t = new Trabalho(); List<string> o = new List<string>(); try { if (Valor("--aparelho") != null) t.Finge(Valor("--aparelho") == "nada" ? "" : Valor("--aparelho"), Tem("--sabe")); else t.Prepara(); if (Tem("--escolhe") || Tem("--baixar")) t.Escolhe(Tem("--nova")); if (Tem("--baixar")) t.BaixaTudo(); } catch (Falha x) { o.Add("FALHA " + x.Message); }
         object[] ant = null; foreach (object[] m in t.Fila) { if ((string)m[0] != "anda") { if (ant != null) o.Add(string.Join(" ", ant)); ant = null; o.Add(string.Join(" ", m)); } else ant = m; } o.Add("gravou " + t.Gravou + " | volta neste PC " + (t.Emergencia != null) + " | " + t.Versao);
         string s = "List of devices attached\nfabfe574 device product:kalama model:AYN_Thor\nROTATE1 unauthorized transport_id:3\nROTATE2 device product:x model:RG_Rotate\nabc unauthorized\n";
         o.Add("lista " + string.Join(",", Aparelho.Lista(s).Select(x => x.Key + "=" + x.Value)));
-        Dictionary<string, string> bom = new Dictionary<string, string> { { "ro.product.board", "ums512_1h10" }, { "ro.build.fingerprint", "UNISOC/x/x:12/SP1A.210812.016/24010:user/release-keys" }, { "ro.build.display.id", "V1.44" }, { "ro.boot.vbmeta.device_state", "unlocked" }, { "ro.boot.slot_suffix", "_b" } };
+        Dictionary<string, string> bom = new Dictionary<string, string> { { "ro.gbdroid.version", "" }, { "ro.product.board", "ums512_1h10" }, { "ro.build.fingerprint", "UNISOC/x/x:12/SP1A.210812.016/24010:user/release-keys" }, { "ro.build.display.id", "V1.44" }, { "ro.boot.vbmeta.device_state", "unlocked" }, { "ro.boot.slot_suffix", "_b" } };
         o.Add("aceita -> " + (Aparelho.Recusa(k => bom[k]) ?? "sim"));
         foreach (string[] q in new[] { new[] { "ro.boot.vbmeta.device_state", "locked" }, new[] { "ro.boot.slot_suffix", "_a" }, new[] { "ro.build.fingerprint", "outra" }, new[] { "ro.product.board", "kalama" } }) o.Add(q[1] + " -> " + (Aparelho.Recusa(k => k == q[0] ? q[1] : bom[k]) ?? "ACEITO"));
         o.Add("falta driver -> " + Aparelho.FaltaDriver() + " | driver do fastboot instalado: " + Driver.Tem() + " | id inventado: " + Driver.Tem("VID_FFFF&PID_0001")); t.Fecha(); File.WriteAllLines(arq, o);
@@ -46,7 +46,7 @@ class Janela : Form {
     class Botao { public string T; public Action F; public RectangleF R; }
     bool verifica; double veloc; long marca; DateTime marcaEm; readonly bool demo; readonly string fotos; readonly float u; readonly Trabalho t = new Trabalho(); readonly System.Windows.Forms.Timer relogio = new System.Windows.Forms.Timer { Interval = 33 };
     readonly Dictionary<string, Font> fontes = new Dictionary<string, Font>(); readonly Bitmap fundo, logo; readonly string[] passos = Enumerable.Range(0, 5).Select(i => Textos.T("p" + i)).ToArray();
-    Bitmap ultima, velha; Graphics g; string fase = "confere", tit = Textos.T("confere"), sub = Textos.T("confere_d"), aviso = "", chave = "", foto = "", basee = ""; double frac, mostra, barra, troca; long baixado, tudo, retomou; int k = -1, foco; bool ocupado, mudou = true, nossa; DateTime? inicio; DateTime avisoAte; List<Botao> bts = new List<Botao>();
+    Bitmap ultima, velha; Graphics g; string fase = "procura", tit = Textos.T("procura"), sub = Textos.T("procura_d"), aviso = "", chave = "", foto = "", basee = ""; double frac, mostra, barra, troca; long baixado, tudo, retomou; int k = -1, foco; bool ocupado, mudou = true, nossa; DateTime? inicio; DateTime avisoAte; List<Botao> bts = new List<Botao>();
     [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int a, ref int v, int n);
 
     public Janela(bool demo, string fotos) {
@@ -139,7 +139,7 @@ class Janela : Form {
         if (aviso != "" && DateTime.Now > avisoAte) { aviso = ""; mudou = true; }
         double a = frac - mostra, b = Math.Max(0, k) - barra; mostra = Math.Abs(a) < .001 ? frac : mostra + a * .18; barra = Math.Abs(b) < .01 ? Math.Max(0, k) : barra + b * .2;
         if (inicio != null && (fase == "grava" || fase == "restaura")) {
-            string s = fase == "restaura" ? basee : Textos.T(k < 3 ? "g_sistema" : "g_kernel");
+            string s = fase == "restaura" ? basee : Textos.T(t.Leve ? "g_ota" : k < 3 ? "g_sistema" : "g_kernel");
             if (frac > .03 && frac < 1) { double r = (DateTime.Now - inicio.Value).TotalSeconds * (1 - frac) / frac; s += r >= 90 ? Textos.T("faltam", Math.Round(r / 60)) : Textos.T("faltam2"); }
             if (s != sub) { sub = s; mudou = true; }
         }
@@ -163,7 +163,7 @@ class Janela : Form {
     void Fotografa() {
         string c = fase + tit + bts.Count + (int)(frac * 2); if (troca > 0 || c == foto) return; foto = c; string n = DateTime.Now.ToString("HHmmssff") + "-" + fase;
         ultima.Save(Path.Combine(fotos, n + ".png"), ImageFormat.Png); File.AppendAllText(Path.Combine(fotos, "telas.txt"), fase + " | " + tit + " | " + sub.Replace("\n", " / ") + " | " + string.Join(", ", bts.Select(b => b.T)) + "\r\n");
-        if (fase == "fim" || fase == "emergencia") { relogio.Stop(); Application.Exit(); } else if (bts.Count > 0) { if (fase == "driver") Roda(t.Demo); else Aciona(); }
+        if (fase == "fim" || fase == "emergencia") { relogio.Stop(); Application.Exit(); } else if (bts.Count > 0) { if (fase == "driver") Roda(() => t.DemoEscolhe(t.Nova)); else { if (fase == "escolha" && Programa.Tem("--nova")) foco = bts.Count - 2; Aciona(); } }
     }
 
     // ---- botoes
@@ -190,13 +190,18 @@ class Janela : Form {
     void Poe(string f, string a = null, string b = null) { fase = f; tit = a ?? Textos.T(f); sub = b ?? (f == "grava" ? "" : Textos.T(f + "_d")); mudou = true; }
     void Trata(object[] v) {
         switch ((string)v[0]) {
-            case "passo": k = (int)v[1]; string f = new[] { "confere", "procura", "grava", "grava", "liga" }[k]; if (f != fase) Poe(f); if (k == 4) inicio = null; mudou = true; break;
-            case "pronto": k = 2; Poe("pronto"); Botoes("b_instalar", (Action)(() => { if (demo) Roda(t.DemoInstala); else Roda(t.Instala); }), "b_stock", (Action)(() => Trata(new object[] { "stock" })), "b_cancelar", (Action)Close); break;
-            case "baixar": k = 0; Poe("baixar", Textos.T("baixar"), Textos.T("baixar_d", v[1])); Botoes("b_baixar", (Action)(() => { if (demo) Roda(t.DemoBaixar); else Roda(t.BaixaTudo); }), "b_cancelar", (Action)Close); break;
+            case "passo": k = (int)v[1]; string f = new[] { "procura", "confere", "grava", "grava", "liga" }[k]; if (f != fase) Poe(f); if (k == 4) inicio = null; mudou = true; break;
+            case "escolha": {
+                k = 1; inicio = null; Poe("escolha", Textos.T("escolha"), (string)v[1]); List<object> o = new List<object>(); Action<bool> vai = z => { if (demo) Roda(() => t.DemoEscolhe(z)); else Roda(() => t.Escolhe(z)); };
+                if ((bool)v[2]) { o.Add("b_atualizar"); o.Add((Action)(() => vai(false))); } o.Add((bool)v[3] ? "b_nova" : "b_instalar"); o.Add((Action)(() => vai(true)));
+                if ((bool)v[3]) { o.Add("b_stock"); o.Add((Action)(() => Trata(new object[] { "stock" }))); } else { o.Add("b_cancelar"); o.Add((Action)Close); } Botoes(o.ToArray()); break;
+            }
+            case "pronto": k = 2; Poe("pronto", null, Textos.T((string)v[1])); Botoes((string)v[2], (Action)(() => { if (demo) Roda(t.DemoInstala); else Roda(t.Instala); }), "b_cancelar", (Action)Close); break;
+            case "baixar": k = 1; Poe("baixar", Textos.T("baixar"), Textos.T("baixar_d", v[1])); Botoes("b_baixar", (Action)(() => { if (demo) Roda(t.DemoBaixar); else Roda(t.BaixaTudo); }), "b_cancelar", (Action)Close); break;
             case "baixando": inicio = DateTime.Now; frac = mostra = 0; baixado = tudo = retomou = marca = 0; veloc = 0; marcaEm = DateTime.Now; verifica = false; Poe("baixando", null, ""); break;
-            case "titulo": verifica = (string)v[1] == "conferindo"; tit = Textos.T((string)v[1]); marca = 0; veloc = 0; marcaEm = DateTime.Now; mudou = true; break;
+            case "titulo": verifica = (string)v[1] != "baixando"; tit = Textos.T((string)v[1]); marca = 0; veloc = 0; marcaEm = DateTime.Now; mudou = true; break;
             case "anda": baixado = (long)v[1]; tudo = (long)v[2]; retomou = (long)v[3]; frac = tudo > 0 ? (double)baixado / tudo : 0; break;
-            case "driver": k = 0; inicio = null; Poe("driver"); Botoes("b_pagina", (Action)(() => { try { System.Diagnostics.Process.Start(Driver.Pagina).Dispose(); } catch (Exception) { } foco = 1; mudou = true; }), "b_arquivo", (Action)EscolheDriver); break;
+            case "driver": k = 1; inicio = null; Poe("driver"); Botoes("b_pagina", (Action)(() => { try { System.Diagnostics.Process.Start(Driver.Pagina).Dispose(); } catch (Exception) { } foco = 1; mudou = true; }), "b_arquivo", (Action)EscolheDriver); break;
             case "instdriver": Poe("driver_inst"); break;
             case "desbloquear": inicio = null; Poe("desbloquear"); Botoes("b_desbloquear", (Action)(() => { if (demo) Trata(new object[] { "fdl" }); else Roda(t.Desbloqueia); }), "b_cancelar", (Action)Close); break;
             case "stock": inicio = null; Poe("stock"); Botoes("b_stock", (Action)(() => { if (demo) Trata(new object[] { "fdl" }); else Roda(t.VoltaStock); }), "b_cancelar", (Action)Close); break;
@@ -204,10 +209,10 @@ class Janela : Form {
             case "relogio": inicio = DateTime.Now; frac = mostra = 0; break;
             case "barra": frac = Convert.ToDouble(v[1]); break;
             case "texto": basee = ((string)v[2]).Split('.')[0] + "."; Poe("restaura", (string)v[1], (string)v[2]); break;
-            case "depura": k = 1; inicio = null; Poe("depura", Textos.T((string)v[1]), Textos.T((string)v[2])); break;
+            case "depura": k = 0; inicio = null; Poe("depura", Textos.T((string)v[1]), Textos.T((string)v[2])); break;
             case "dica": sub = (string)v[1]; mudou = true; break;
             case "livre": ocupado = false; mudou = true; break;
-            case "fim": k = 4; inicio = null; t.Gravou = false; Poe("fim", Textos.T("fim"), v[1] + "\n" + Textos.T("solte")); Botoes("b_concluir", (Action)Close); break;
+            case "fim": k = 4; inicio = null; t.Gravou = false; Poe("fim", Textos.T("fim"), v[1] + "\n" + Textos.T((string)v[2])); Botoes("b_concluir", (Action)Close); break;
             case "erro": inicio = null; k = Math.Max(0, k); Poe("erro", Textos.T("parou"), (string)v[1]); if (t.Desbloqueando) Botoes("b_denovo", (Action)(() => Roda(t.Desbloqueia)), "b_fechar", (Action)Close); else if ((bool)v[2] && (demo || t.Emergencia != null)) Botoes("b_restaurar", (Action)Emergencia, "b_fechar", (Action)Close); else if ((bool)v[2]) Botoes("b_stock", (Action)(() => { if (demo) Trata(new object[] { "stock" }); else Roda(t.VoltaStock); }), "b_fechar", (Action)Close); else Botoes("b_denovo", (Action)(() => { if (demo) Roda(t.Demo); else Roda(t.Prepara); }), "b_fechar", (Action)Close); break;
         }
     }
