@@ -17,8 +17,8 @@
   {
    "particao": "super",
    "arquivo": "super.img",
-   "bytes": 1819046048,
-   "sha256": "6f5c5fbda89a5b8ce94a09221275dd76970c40ae16b217525f55947e408606b4"
+   "bytes": 1819050144,
+   "sha256": "6b7d565668d440f816c47430917e79cd3d17e9d2018800f7a645a75040680bd3"
   },
   {
    "particao": "vbmeta_b",
@@ -30,25 +30,25 @@
    "particao": "vbmeta_system_b",
    "arquivo": "vbmeta_system.img",
    "bytes": 1048576,
-   "sha256": "cd29f25ce0d720b202ff59204bb4a8b7fbcabb508f5b73558c328e657286eab7"
+   "sha256": "191e04ed0f16bd8580efb3ba7078433abbafce5ab73ecf2d3314df862261f49f"
   },
   {
    "particao": "vbmeta_system_ext_b",
    "arquivo": "vbmeta_system_ext.img",
    "bytes": 1048576,
-   "sha256": "4234ab67134333299776156e91128a5a427c8f0bae57d0caff58f58967e31d7a"
+   "sha256": "f183d1b2f7549d71fc0213fc55871d73c0cf02cdb3c534b917040b7fbf871088"
   },
   {
    "particao": "vbmeta_vendor_b",
    "arquivo": "vbmeta_vendor.img",
    "bytes": 1048576,
-   "sha256": "8a3a6558a0e11b11a9122d2d3d270eca0f9a3273476d09fe8efa05359dd9e367"
+   "sha256": "58fdd737c01b377ed7aaf25931b91d37f5316d517e0a399ba4d945862bd2cd9f"
   },
   {
    "particao": "vbmeta_product_b",
    "arquivo": "vbmeta_product.img",
    "bytes": 1048576,
-   "sha256": "b809327dbbdc5894bead9792f0600804a916e02be5785619d949baf90f3b6c2e"
+   "sha256": "34458cd17ea244fba2ff7af94dfc983e467a4604558b8f03c762fd6ac3ae54df"
   },
   {
    "particao": "boot_b",
