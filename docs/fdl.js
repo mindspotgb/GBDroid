@@ -66,6 +66,24 @@ export class Fdl {
     for (let o = 0; o < data.length; o += 4096) await this.cmd(0x02, [...data.subarray(o, Math.min(o + 4096, data.length))], [0x80]);
     await this.cmd(0x03, [], [0x80]);
   }
+  // Grava uma particao grande em fluxo, sem carregar tudo na memoria. 'blocos' e um async-iterador de
+  // Uint8Array; 'tam' e o total. Acima de 4 GB o tamanho vai em 64 bits, como no instalador do PC.
+  async gravaFluxo(nome, tam, blocos, anda) {
+    const cab = tam > 0xffffffff
+      ? [...Fdl.nome(nome), ...Fdl.le32(tam & 0xffffffff), ...Fdl.le32(Math.floor(tam / 0x100000000)), 0, 0, 0, 0, 0, 0, 0, 0]
+      : [...Fdl.nome(nome), ...Fdl.le32(tam)];
+    await this.cmd(0x01, cab, [0x80]);
+    let enviado = 0, resto = new Uint8Array(0);
+    for await (const parte of blocos) {
+      let buf = parte;
+      if (resto.length) { const j = new Uint8Array(resto.length + parte.length); j.set(resto); j.set(parte, resto.length); buf = j; }
+      let o = 0;
+      for (; o + 4096 <= buf.length; o += 4096) { await this.cmd(0x02, [...buf.subarray(o, o + 4096)], [0x80]); enviado += 4096; if (anda) anda(enviado); }
+      resto = buf.slice(o);   // guarda o pedaco < 4096 para juntar com o proximo bloco
+    }
+    if (resto.length) { await this.cmd(0x02, [...resto], [0x80]); enviado += resto.length; if (anda) anda(enviado); }
+    await this.cmd(0x03, [], [0x80]);
+  }
   async le(nome, n) {
     await this.cmd(0x10, [...Fdl.nome(nome), ...Fdl.le32(n)], [0x80], 10000);
     const buf = new Uint8Array(n); let got = 0;
