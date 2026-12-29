@@ -268,8 +268,10 @@ public class Assistente extends Activity {
     /** Montagem sem a credencial do ScreenScraper: o passo das artes nao existe. */
     private static int posicao(int p) { return p; }
     private void vai(int p) { if (p < 0) return; if (passo == IDIOMA && p == WIFI) palpite(); passo = p; pais = null; falhou = listando = false; pref(this).edit().putInt("passo", p).apply(); monta(true); }
+    /** Desativa o proprio componente: a tela inicial so reabre o assistente enquanto ele estiver ativo. */
+    private void desativa() { getPackageManager().setComponentEnabledSetting(new android.content.ComponentName(this, Assistente.class), android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED, android.content.pm.PackageManager.DONT_KILL_APP); }
     private void termina() { pref(this).edit().putBoolean("feito", true).remove("passo").apply();
-        getPackageManager().setComponentEnabledSetting(new android.content.ComponentName(this, Assistente.class), android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED, android.content.pm.PackageManager.DONT_KILL_APP);   // a tela inicial so o abre enquanto estiver ativo
+        desativa();
         try { sendBroadcast(new Intent().setClassName("gbdroid.menu", "gbdroid.menu.Som").putExtra("som", "partida")); } catch (Exception x) { Log.w("GBDWizard", "som", x); }
         finish(); }
     private void abre(Intent i) {
@@ -306,7 +308,7 @@ public class Assistente extends Activity {
     private void confirma() { if (!ocupado()) acoes.get(sel).run(); }
     private void volta() { if (ocupado()) return; if (listando) { listando = false; monta(true); return; }
         if (pais != null) { String p = meuPais(); if (!pais.equals(p) && !pais.isEmpty()) abreFusos(""); else if (pais.isEmpty() && !p.isEmpty()) abreFusos(p); else { pais = null; falhou = false; monta(true); } return; }
-        if (passo > 0) vai(passo - 1); else if (feito(this)) finish(); }
+        if (passo > 0) vai(passo - 1); else if (feito(this)) { desativa(); finish(); } }   // reabertura manual: ao sair, nao deixa a tela inicial reabrir o assistente
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         if (senha != null) return senha.tecla(e) || super.dispatchKeyEvent(e);

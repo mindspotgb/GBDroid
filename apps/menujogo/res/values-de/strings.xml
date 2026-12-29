@@ -76,6 +76,8 @@
     <string name="at_erro_rede">WLAN prüfen und erneut versuchen. Es geht an derselben Stelle weiter.</string>
     <string name="at_erro_bateria">Akku auf 30 % laden oder Ladegerät anschließen.</string>
     <string name="restaurar">Zurücksetzen</string>
+    <string name="refazer">Einrichtung erneut starten</string>
+    <string name="refazer_det">Startet den Assistenten erneut. Nichts wird gelöscht</string>
     <string name="padrao">GBDroid-Standard wiederherstellen</string>
     <string name="padrao_det">Startet die Einrichtung neu. Spiele, Spielstände und Apps bleiben</string>
     <string name="padrao_aviso">Favoriten, Cover, Spielzeit und das ScreenScraper-Konto von GBHome werden gelöscht, die Konsoleneinstellungen zurückgesetzt. Die Konsole startet neu.</string>

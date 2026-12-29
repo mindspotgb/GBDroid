@@ -76,6 +76,8 @@
     <string name="at_erro_rede">Revisa el Wi-Fi e inténtalo de nuevo. Continúa desde el mismo punto.</string>
     <string name="at_erro_bateria">Carga la batería al 30% o conecta el cargador.</string>
     <string name="restaurar">Restablecer</string>
+    <string name="refazer">Repetir configuración inicial</string>
+    <string name="refazer_det">Abre el asistente de nuevo. No se borra nada</string>
     <string name="padrao">Volver a los ajustes de GBDroid</string>
     <string name="padrao_det">Repite la configuración inicial. Juegos, partidas y apps se conservan</string>
     <string name="padrao_aviso">Se borran los favoritos, las carátulas, el tiempo de juego y la cuenta ScreenScraper de GBHome, y los ajustes de la consola vuelven a los iniciales. La consola se reinicia.</string>

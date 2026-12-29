@@ -19,6 +19,7 @@ public class Ajustes extends Painel {
         item(R.drawable.p_botoes, AMBAR, getString(R.string.teste_botoes), getString(R.string.teste_det), seta(), () -> startActivity(new Intent(this, Teste.class)));
         item(R.drawable.p_atualiza, AZUL, getString(R.string.at_titulo), getString(R.string.at_det), seta(), () -> startActivity(new Intent(this, Atualiza.class)));
         secao(R.string.restaurar);
+        item(R.drawable.p_assistente, VERDE, getString(R.string.refazer), getString(R.string.refazer_det), seta(), () -> { Perfil.pede(this, "assistente"); finish(); });   // reabre o assistente sem apagar nada
         item(R.drawable.p_rede, CINZA, getString(R.string.rede), getString(R.string.rede_det), seta(), () -> Perfil.pede(this, "rede"));
         item(R.drawable.p_refaz, AMBAR, getString(R.string.padrao), getString(R.string.padrao_det), null, () -> confirma(R.string.padrao, R.string.padrao_aviso, R.string.padrao_sim, () -> Perfil.pede(this, "padrao sim")));
         item(R.drawable.p_apaga, VERMELHO, getString(R.string.fabrica), getString(R.string.fabrica_det), seta(), () -> Perfil.pede(this, "fabrica"));   // a confirmacao e do proprio Android

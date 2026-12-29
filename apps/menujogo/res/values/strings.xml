@@ -76,6 +76,8 @@
     <string name="at_erro_rede">Check the Wi-Fi and try again. It continues from the same point.</string>
     <string name="at_erro_bateria">Charge the battery to 30% or plug in the charger.</string>
     <string name="restaurar">Reset</string>
+    <string name="refazer">Run setup again</string>
+    <string name="refazer_det">Opens the setup assistant again. Nothing is erased</string>
     <string name="padrao">Restore GBDroid defaults</string>
     <string name="padrao_det">Runs the setup again. Games, saves and apps stay</string>
     <string name="padrao_aviso">GBHome favorites, covers, play time and ScreenScraper account are erased, and console settings go back to default. The console restarts.</string>

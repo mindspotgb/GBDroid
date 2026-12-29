@@ -76,6 +76,8 @@
     <string name="at_erro_rede">Confira o Wi-Fi e tente de novo. Continua do mesmo ponto.</string>
     <string name="at_erro_bateria">Carregue a bateria até 30% ou ligue o carregador.</string>
     <string name="restaurar">Restaurar</string>
+    <string name="refazer">Refazer configuração inicial</string>
+    <string name="refazer_det">Abre o assistente de novo. Nada é apagado</string>
     <string name="padrao">Voltar ao padrão do GBDroid</string>
     <string name="padrao_det">Refaz a configuração inicial. Jogos, saves e apps ficam</string>
     <string name="padrao_aviso">Favoritos, capas, tempo de jogo e conta ScreenScraper da GBHome são apagados, e os ajustes do console voltam ao padrão. O console reinicia.</string>

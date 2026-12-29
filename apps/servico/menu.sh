@@ -293,6 +293,7 @@ case "$CMD" in
   casa) case "$ARG" in $INI) cmd package set-home-activity $INI/.Inicio;; com.android.launcher3) cmd package set-home-activity com.android.launcher3;; esac >/dev/null 2>&1;;
   rede) am start -n com.android.settings/.SubSettings --es :settings:show_fragment com.android.settings.ResetNetwork >/dev/null 2>&1;;   # tambem pede confirmacao
   fabrica) am start -a com.android.settings.action.FACTORY_RESET >/dev/null 2>&1;;   # a pagina do Android pede a confirmacao
+  assistente) pm enable gbdroid.wizard/.Assistente >/dev/null 2>&1; am start -n gbdroid.wizard/.Assistente >/dev/null 2>&1;;   # reabre o assistente sem apagar nada
   padrao) # volta ao assistente: apaga so os dados da tela inicial e do menu; jogos, saves e outros apps ficam
     [ "$ARG" = sim ] || exit 0
     settings delete global gbdroid_padroes; rm -f /data/misc/gbdroid/inicio
