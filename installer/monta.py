@@ -1,5 +1,5 @@
 """Compila o instalador: um .exe so, com adb e fastboot dentro, usando o compilador do proprio Windows (.NET Framework 4). Uso: monta.py saida.exe pacote.json"""
-import os, runpy, struct, subprocess, sys, tempfile
+import json, os, runpy, struct, subprocess, sys, tempfile
 from pathlib import Path
 from PIL import Image, ImageDraw
 AQUI = Path(__file__).resolve().parent; NET = Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319'
@@ -18,8 +18,9 @@ def icone(dest):
     a = Image.new('L', f.size); ImageDraw.Draw(a).rounded_rectangle((0, 0, 1023, 1023), 266, fill=255); f.putalpha(a); f.resize((256, 256), Image.LANCZOS).save(dest, sizes=[(n, n) for n in (16, 24, 32, 48, 64, 128, 256)])
 def compila(saida, pacote):
     with tempfile.TemporaryDirectory() as t:
-        t = Path(t); (t/'Textos.cs').write_text(textos(), encoding='utf-8'); (t/'app.manifest').write_text(MANIFESTO, encoding='utf-8'); icone(t/'gbdroid.ico')
+        t = Path(t); v = json.loads(Path(pacote).read_text(encoding='utf-8'))['versao']; v = '.'.join((v.split('.')+['0', '0', '0'])[:4])
+        (t/'Textos.cs').write_text(textos(), encoding='utf-8'); (t/'Versao.cs').write_text(f'using System.Reflection;\n[assembly: AssemblyVersion("{v}")]\n[assembly: AssemblyFileVersion("{v}")]\n[assembly: AssemblyCompany("GBDroid")]\n[assembly: AssemblyDescription("Installs and updates GBDroid on the Anbernic RG Rotate")]\n[assembly: AssemblyCopyright("GPL-3.0 - github.com/mindspotgb/GBDroid")]\n', encoding='utf-8'); (t/'app.manifest').write_text(MANIFESTO, encoding='utf-8'); icone(t/'gbdroid.ico')
         r = [f'/resource:{SDK/n},ferramenta.{n}' for n in LEVA]+[f'/resource:{AQUI/"arte/icone_fundo.png"},arte.fundo', f'/resource:{AQUI/"arte/icone_frente.png"},arte.frente', f'/resource:{AQUI/"arte/gbdroid_winusb.inf"},fdlinf', f'/resource:{pacote},pacote']
-        p = subprocess.run([str(NET/'csc.exe'), '/nologo', '/target:winexe', '/platform:x64', '/optimize+', '/codepage:65001', f'/out:{saida}', f'/win32icon:{t/"gbdroid.ico"}', f'/win32manifest:{t/"app.manifest"}', '/r:System.Windows.Forms.dll', '/r:System.Drawing.dll', '/r:System.Web.Extensions.dll', '/r:System.Core.dll', '/r:System.Management.dll', '/r:System.IO.Compression.dll', '/r:System.IO.Compression.FileSystem.dll', *r, str(t/'Textos.cs'), *(str(AQUI/n) for n in ('Aparelho.cs', 'Desbloqueio.cs', 'Pac.cs', 'Fdl.cs', 'FdlCom.cs', 'FdlUsb.cs', 'Driver.cs', 'Baixa.cs', 'Servidor.cs', 'Trabalho.cs', 'Janela.cs'))], capture_output=True, encoding='cp850', errors='replace')
+        p = subprocess.run([str(NET/'csc.exe'), '/nologo', '/target:winexe', '/platform:x64', '/optimize+', '/codepage:65001', f'/out:{saida}', f'/win32icon:{t/"gbdroid.ico"}', f'/win32manifest:{t/"app.manifest"}', '/r:System.Windows.Forms.dll', '/r:System.Drawing.dll', '/r:System.Web.Extensions.dll', '/r:System.Core.dll', '/r:System.Management.dll', '/r:System.IO.Compression.dll', '/r:System.IO.Compression.FileSystem.dll', *r, str(t/'Textos.cs'), str(t/'Versao.cs'), *(str(AQUI/n) for n in ('Aparelho.cs', 'Desbloqueio.cs', 'Pac.cs', 'Fdl.cs', 'FdlCom.cs', 'FdlUsb.cs', 'Driver.cs', 'Baixa.cs', 'Servidor.cs', 'Trabalho.cs', 'Janela.cs'))], capture_output=True, encoding='cp850', errors='replace')
         if p.returncode: sys.exit(p.stdout+p.stderr)
 if __name__ == '__main__': s = Path(sys.argv[1]).resolve(); compila(s, Path(sys.argv[2]).resolve()); print(s, s.stat().st_size)
