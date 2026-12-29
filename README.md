@@ -8,8 +8,8 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><b>Download</b></a> ·
-  <a href="#install">Install</a> ·
+  <a href="https://mindspotgb.github.io/GBDroid/"><b>Install in your browser</b></a> ·
+  <a href="#install">How to install</a> ·
   <a href="#whats-inside">What's inside</a> ·
   <a href="https://github.com/mindspotgb/GBHome">GBHome</a>
 </p>
@@ -24,15 +24,21 @@
 
 ## Install
 
-You need an RG Rotate with firmware V1.44, a USB cable and a PC with Windows 10
-or 11.
+You need an RG Rotate with firmware V1.44 and a USB cable. You can install from a
+Windows PC **or from an Android phone** (Chrome or Edge) — no app to download.
 
-**The installation erases everything on the Rotate. Backing up your data is up to
-you.**
+**The first install erases everything on the Rotate. Back up your data first.**
 
-1. Download the **GBDroid Installer** from [Releases](../../releases/latest).
-2. Open it and follow the screens. It downloads everything and guides you.
-3. Finish the setup on the Rotate and play.
+### From your browser (recommended)
+
+1. On the Rotate, turn on **USB debugging** (Settings › About › tap *Build number*
+   7 times, then System › Developer options › USB debugging).
+2. Connect the Rotate by USB and open **[the installer page](https://mindspotgb.github.io/GBDroid/)**.
+3. Click **Connect the Rotate**, allow the prompt on the device, choose **Update**
+   or **New installation**, pick the GBDroid file, and wait. It does the rest.
+
+When it asks for the file, pick the `GBDroid-1.0.zip` from
+[Releases](../../releases/latest).
 
 ## Update
 
@@ -40,18 +46,16 @@ you.**
 version over Wi-Fi and installs it while you use the device, pausing during games.
 Restart when it is ready.
 
-**On a PC:** open the new installer and connect the Rotate. It reads the installed
-version and offers **Update** or **New installation**.
+**From a PC or phone:** open **[the installer page](https://mindspotgb.github.io/GBDroid/)**,
+connect the Rotate, and choose **Update** (keeps your data) or **New installation**.
 
 An update keeps your games, saves and settings. A new installation erases
 everything.
 
-**Want the original Android again?** Choose **Back to original** in the installer.
-
 ## Source and credits
 
-The code is in [`apps/`](apps), [`installer/`](installer), [`kernel/`](kernel)
-and [`keyboard/`](keyboard), under the [GPL-3.0](LICENSE). GBDroid builds on the
+The code is in [`apps/`](apps), [`installer/`](installer), [`docs/`](docs) (the
+browser installer), [`kernel/`](kernel) and [`keyboard/`](keyboard), under the [GPL-3.0](LICENSE). GBDroid builds on the
 work of many projects: see [CREDITS.md](CREDITS.md).
 
 GBDroid is an independent project, not affiliated with Anbernic.
