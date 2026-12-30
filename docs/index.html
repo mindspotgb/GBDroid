@@ -343,6 +343,7 @@ async function escolhe() {
   else { const c = cmpVer(inst, v); msg = c < 0 ? t('e_antes', inst, v) : c === 0 ? t('e_igual', inst, v) : t('e_depois', inst, v); }
   cartao(`${passos(0,0)}<h2>${esc(t('escolha'))}</h2>
     <p>${esc(msg)}</p>
+    ${inst === null ? `<div class="aviso">${esc(t('fast_aviso'))}</div>` : ''}
     <div class="linha">
       ${podeAtu ? `<button id="atu">${esc(t('b_atualizar'))}</button>` : ''}
       <button id="nova" class="${podeAtu ? 'sec' : ''}">${esc(t('b_nova'))}</button>
