@@ -25,7 +25,7 @@ const SPL_TAM = 4194304, UBOOT_TAM = 3145728;
 export async function instalaPorFastboot(fb, zip, plano, maxDownload, diz) {
   const slot = await fb.var('current-slot');
   if (slot !== 'b') { await fb.setActive('b'); if (await fb.var('current-slot') !== 'b') { await fb.setActive('a'); throw new Error('slot'); } }
-  await gravaImagens(fb, zip, plano.gravar, maxDownload, diz);
+  await gravaImagens(fb, zip, plano.gravar, maxDownload, diz, plano);
   await fb.reboot();
 }
 

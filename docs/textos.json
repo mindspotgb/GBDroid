@@ -179,7 +179,9 @@
 "b_recuperar": "Recover",
 "x_semresposta": "The Rotate didn’t respond in update mode. Power it fully off (hold Power ~10 s), hold Back and reconnect the cable (the screen must stay OFF), then try again — enter update mode fresh for each attempt.",
 "rec_sem_fast": "The Rotate did not appear as “fastboot gadget”. On Windows this almost always means the Google USB Driver (fastboot) is missing — it is different from the Unisoc serial driver. Install it below and try again. If it still does not enter fastboot, you can use the slow update-mode fallback below.",
-"b_rec_lento": "Write directly in update mode (slow)"
+"b_rec_lento": "Write directly in update mode (slow)",
+"x_desconectou": "The Rotate disconnected during writing (cable or USB port). Plug it firmly into a direct USB port on the PC (no hub) and click Reconnect to continue from where it stopped.",
+"b_reconectar": "Reconnect and continue"
 },
 "pt": {
 "janela": "Instalar o GBDroid",
@@ -361,7 +363,9 @@
 "b_recuperar": "Recuperar",
 "x_semresposta": "O Rotate não respondeu no modo de atualização. Desligue por completo (segure o Power ~10 s), segure o Back e conecte o cabo de novo (a tela tem que ficar APAGADA) e tente outra vez — faça uma entrada nova no modo a cada tentativa.",
 "rec_sem_fast": "O Rotate não apareceu como “fastboot gadget”. No Windows isso quase sempre significa que falta o Google USB Driver (fastboot) — ele é diferente do driver serial da Unisoc. Instale abaixo e tente de novo. Se mesmo assim não entrar em fastboot, use a alternativa lenta pelo modo de atualização abaixo.",
-"b_rec_lento": "Gravar direto pelo modo de atualização (lento)"
+"b_rec_lento": "Gravar direto pelo modo de atualização (lento)",
+"x_desconectou": "O Rotate se desconectou durante a gravação (cabo ou porta USB). Reconecte firme numa porta USB direta do PC (sem hub) e clique em Reconectar para continuar de onde parou.",
+"b_reconectar": "Reconectar e continuar"
 },
 "es": {
 "janela": "Instalar GBDroid",
@@ -543,7 +547,9 @@
 "b_recuperar": "Recuperar",
 "x_semresposta": "El Rotate no respondió en modo de actualización. Apágalo del todo (mantén Power ~10 s), mantén Back y vuelve a conectar el cable (la pantalla debe seguir APAGADA) e inténtalo de nuevo — entra en el modo de nuevo en cada intento.",
 "rec_sem_fast": "El Rotate no apareció como “fastboot gadget”. En Windows casi siempre falta el Google USB Driver (fastboot) — es distinto del driver serie de Unisoc. Instálalo abajo e inténtalo de nuevo. Si aun así no entra en fastboot, usa la alternativa lenta por el modo de actualización abajo.",
-"b_rec_lento": "Grabar directo en modo de actualización (lento)"
+"b_rec_lento": "Grabar directo en modo de actualización (lento)",
+"x_desconectou": "El Rotate se desconectó durante la grabación (cable o puerto USB). Conéctalo firme en un puerto USB directo del PC (sin hub) y pulsa Reconectar para seguir donde quedó.",
+"b_reconectar": "Reconectar y continuar"
 },
 "fr": {
 "janela": "Installer GBDroid",
@@ -725,7 +731,9 @@
 "b_recuperar": "Récupérer",
 "x_semresposta": "Le Rotate n’a pas répondu en mode mise à jour. Éteignez-le complètement (maintenez Power ~10 s), maintenez Back et rebranchez le câble (l’écran doit rester ÉTEINT), puis réessayez — entrez à nouveau dans le mode à chaque tentative.",
 "rec_sem_fast": "Le Rotate n’est pas apparu comme « fastboot gadget ». Sous Windows, il manque presque toujours le Google USB Driver (fastboot) — différent du pilote série Unisoc. Installez-le ci-dessous et réessayez. S’il n’entre toujours pas en fastboot, utilisez l’option lente par le mode de mise à jour ci-dessous.",
-"b_rec_lento": "Écrire directement en mode mise à jour (lent)"
+"b_rec_lento": "Écrire directement en mode mise à jour (lent)",
+"x_desconectou": "Le Rotate s’est déconnecté pendant l’écriture (câble ou port USB). Rebranchez-le fermement sur un port USB direct du PC (sans hub) et cliquez sur Reconnecter pour reprendre.",
+"b_reconectar": "Reconnecter et continuer"
 },
 "de": {
 "janela": "GBDroid installieren",
@@ -907,7 +915,9 @@
 "b_recuperar": "Reparieren",
 "x_semresposta": "Der Rotate hat im Update-Modus nicht reagiert. Schalte ihn ganz aus (Power ~10 s halten), halte Back und stecke das Kabel erneut ein (der Bildschirm muss AUS bleiben) und versuche es erneut — bei jedem Versuch neu in den Modus gehen.",
 "rec_sem_fast": "Das Rotate erschien nicht als „fastboot gadget“. Unter Windows fehlt fast immer der Google USB Driver (Fastboot) — anders als der serielle Unisoc-Treiber. Installiere ihn unten und versuche es erneut. Wenn es trotzdem nicht in Fastboot startet, nutze unten die langsame Update-Modus-Alternative.",
-"b_rec_lento": "Direkt im Update-Modus schreiben (langsam)"
+"b_rec_lento": "Direkt im Update-Modus schreiben (langsam)",
+"x_desconectou": "Das Rotate wurde beim Schreiben getrennt (Kabel oder USB-Port). Verbinde es fest mit einem direkten USB-Port am PC (ohne Hub) und klicke auf Neu verbinden, um fortzufahren.",
+"b_reconectar": "Neu verbinden & weiter"
 },
 "it": {
 "janela": "Installa GBDroid",
@@ -1089,6 +1099,8 @@
 "b_recuperar": "Ripristina",
 "x_semresposta": "Il Rotate non ha risposto in modalità aggiornamento. Spegnilo del tutto (tieni Power ~10 s), tieni Back e ricollega il cavo (lo schermo deve restare SPENTO) e riprova — entra di nuovo nella modalità a ogni tentativo.",
 "rec_sem_fast": "Il Rotate non è apparso come “fastboot gadget”. Su Windows manca quasi sempre il Google USB Driver (fastboot) — diverso dal driver seriale Unisoc. Installalo qui sotto e riprova. Se non entra comunque in fastboot, usa l’alternativa lenta in modalità aggiornamento qui sotto.",
-"b_rec_lento": "Scrivi direttamente in modalità aggiornamento (lento)"
+"b_rec_lento": "Scrivi direttamente in modalità aggiornamento (lento)",
+"x_desconectou": "Il Rotate si è disconnesso durante la scrittura (cavo o porta USB). Ricollegalo saldamente a una porta USB diretta del PC (senza hub) e clicca Riconnetti per riprendere.",
+"b_reconectar": "Riconnetti e continua"
 }
 }

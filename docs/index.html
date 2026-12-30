@@ -110,7 +110,7 @@ function modalDepuracao() { modal(t('depura'), `<ol>${['d1','d2','d3','d4'].map(
 
 // --- fluxo ---
 function telaInicio() {
-  pacFile = null; recup = false; gravando = false;
+  pacFile = null; recup = false; gravando = false; estado.imagens = null; estado.gravou = null;
   if (!navigator.usb || !navigator.serial) {
     cartao(`<h2>${esc(t('procura'))}</h2><p>${esc(t('procura_d'))}</p>
       <div class="aviso">Use o Google Chrome ou o Microsoft Edge no computador.</div>`);
@@ -391,7 +391,7 @@ async function pedeZip(apaga) {
   document.getElementById('bx').onclick = () => { const b = document.getElementById('bx'); setTimeout(() => { b.textContent = '✓ ' + t('b_baixar'); }, 400); };
   document.getElementById('esc').onclick = async () => {
     const [h] = await window.showOpenFilePicker({ types: [{ description: 'GBDroid', accept: { 'application/zip': ['.zip'] } }] }).catch(() => []);
-    if (!h) return; zip = await h.getFile();
+    if (!h) return; zip = await h.getFile(); estado.imagens = null; estado.gravou = null;
     try { estado.gravar = await leLista(zip, nova); } catch (e) { return falha(e); }   // antes de reiniciar ou apagar qualquer coisa
     recup ? recuperaFdl() : apaga ? confirmaApagar() : prepararGravacao();
   };
@@ -576,6 +576,7 @@ function falha(e) {
   else if (m.startsWith('x_zip|')) m = t('x_arquivo', t('b_arquivo'));
   else if (m.startsWith('x_consulta|')) m = t('x_consulta');
   else if (/failed to fetch|networkerror|load failed|\bfirmware\b/i.test(m)) m = t('x_baixafirmware');
+  else if (/\bx_desconectou\b|disconnected/i.test(m)) m = t('x_desconectou');
   else if (/\bx_usb\b|transfer error|transferin|transferout/i.test(m)) m = t('x_usb');
   else if (/^(uboot|spl)(\||$)/i.test(m)) m = t('x_bootloader');
   else if (/respondeu|respond/i.test(m)) m = t('x_semresposta');
@@ -586,12 +587,18 @@ function falha(e) {
   cartao(`<h2>${esc(t('parou'))}</h2><p>${esc(m)}</p>
     <p class="obs" style="margin-top:12px">${esc(t('relatorio_d'))}</p>
     ${dump ? `<p class="obs" style="margin-top:8px">${esc(t('salvar_boot_d'))}</p>` : ''}
-    <div class="linha">${interrompeu ? `<button id="rec">${esc(t('recuperar'))}</button>` : ''}
+    <div class="linha">${interrompeu ? `<button id="re">${esc(t('b_reconectar'))}</button><button id="rec" class="sec">${esc(t('recuperar'))}</button>` : ''}
       <button id="rt" class="${interrompeu ? 'sec' : ''}">${esc(t('b_denovo'))}</button>
       ${dump ? `<button id="sb" class="sec">${esc(t('b_salvar_boot'))}</button>` : ''}
       <button id="cp" class="sec">${esc(t('b_copiar'))}</button>
       <button id="rp" class="sec">${esc(t('b_relatar'))}</button></div>`, 'erro');
-  if (interrompeu) document.getElementById('rec').onclick = () => { fase = 'recuperar'; recup = true; fb = null; estado.nova = true; recuperaFdl(); };
+  if (interrompeu) {
+    document.getElementById('re').onclick = async () => {
+      try { fb = await Fastboot.escolhe(); await fb.abre(); estado.max = parseInt(await fb.var('max-download-size') || '0x8000000', 16); porAdb = false; grava(); }
+      catch (err) { if (err.name === 'NotFoundError') pedeFastbootRecupera(true); else falha(err); }
+    };
+    document.getElementById('rec').onclick = () => { fase = 'recuperar'; recup = true; fb = null; estado.nova = true; recuperaFdl(); };
+  }
   document.getElementById('rt').onclick = telaInicio;
   if (dump) document.getElementById('sb').onclick = async () => { for (const [nome, bytes, sha] of dump) await salvaCopia(nome + '-' + String(sha).slice(0, 8) + '.img', bytes); };
   document.getElementById('cp').onclick = async () => { try { await navigator.clipboard.writeText(rel); document.getElementById('cp').textContent = '✓ ' + t('b_copiar'); } catch {} };

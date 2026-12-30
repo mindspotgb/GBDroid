@@ -20,7 +20,11 @@ export class Fastboot {
     let err; for (let t = 0; t < tentativas; t++) {
       try { const x = await this.d.transferOut(this.out, dados); if (x.status === 'ok') return x;
         if (x.status === 'stall') { await this.d.clearHalt('out', this.out); continue; } err = new Error('x_usb'); }
-      catch (e) { err = e; try { await this.d.clearHalt('out', this.out); } catch {} }
+      catch (e) {
+        err = e;
+        if (/disconnected|device was disconnected/i.test(String(e && e.message))) { this.log('! envio falhou: ' + e.message); throw new Error('x_desconectou'); }
+        try { await this.d.clearHalt('out', this.out); } catch {}
+      }
       await new Promise(r => setTimeout(r, 150 * (t + 1)));
     }
     this.log('! envio falhou: ' + (err && err.message)); throw new Error('x_usb');
@@ -29,7 +33,11 @@ export class Fastboot {
     let err; for (let t = 0; t < tentativas; t++) {
       try { const x = await this.d.transferIn(this.in, n); if (x.status === 'ok') return x;
         if (x.status === 'stall') { await this.d.clearHalt('in', this.in); continue; } err = new Error('x_usb'); }
-      catch (e) { err = e; try { await this.d.clearHalt('in', this.in); } catch {} }
+      catch (e) {
+        err = e;
+        if (/disconnected|device was disconnected/i.test(String(e && e.message))) { this.log('! leitura falhou: ' + e.message); throw new Error('x_desconectou'); }
+        try { await this.d.clearHalt('in', this.in); } catch {}
+      }
       await new Promise(r => setTimeout(r, 150 * (t + 1)));
     }
     this.log('! leitura falhou: ' + (err && err.message)); throw new Error('x_usb');

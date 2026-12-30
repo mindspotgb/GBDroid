@@ -182,23 +182,32 @@ function montaSparse(blk, totalBlocos, inicio, chunks) {
  * Confere e grava todo o plano (lista de {particao, arquivo, bytes, sha256}) a partir do zip.
  * diz(etapa, nome, frac): etapa in 'abrindo'|'conferindo'|'gravando'; frac e o progresso 0..1 da etapa.
  */
-export async function instala(fb, blob, plano, maxDownload, diz) {
+export async function instala(fb, blob, plano, maxDownload, diz, cache) {
   const total = plano.reduce((s, p) => s + p.bytes, 0);
-  // 1) abre e confere cada imagem antes de gravar nada (a parte que mais demora: descompactar o super)
-  const imagens = {}; let prep = 0;
+  // 1) abre e confere cada imagem antes de gravar nada (reaproveita cache se retomando apos queda de USB)
+  const imagens = (cache && cache.imagens) || {};
+  const gravou = (cache && cache.gravou) || new Set();
+  if (cache) { cache.imagens = imagens; cache.gravou = gravou; }
+  let prep = 0;
   for (const p of plano) {
-    const buf = await leImagem(blob, p.arquivo, p.bytes, n => diz('abrindo', p.arquivo, (prep + n) / total));
-    diz('conferindo', p.arquivo, (prep + p.bytes) / total);
-    if (await shaHex(buf) !== p.sha256) throw new Error('x_arquivo|' + p.arquivo);
-    imagens[p.arquivo] = buf; prep += p.bytes; diz('abrindo', p.arquivo, prep / total);
+    if (!imagens[p.arquivo]) {
+      const buf = await leImagem(blob, p.arquivo, p.bytes, n => diz('abrindo', p.arquivo, (prep + n) / total));
+      diz('conferindo', p.arquivo, (prep + p.bytes) / total);
+      if (await shaHex(buf) !== p.sha256) throw new Error('x_arquivo|' + p.arquivo);
+      imagens[p.arquivo] = buf;
+    }
+    prep += p.bytes; diz('abrindo', p.arquivo, prep / total);
   }
-  // 2) grava na ordem dada (vbmeta raiz antes das outras, como no instalador)
+  // 2) grava na ordem dada (pula particoes que ja retornaram OKAY antes de uma queda de USB)
   let feito = 0;
   for (const p of plano) {
     const base = feito;
-    try { await gravaParticao(fb, p.particao, imagens[p.arquivo], maxDownload, n => diz('gravando', p.particao, (base + n) / total)); }
-    catch (e) { throw new Error(p.particao + ': ' + e.message); }
+    if (!gravou.has(p.particao)) {
+      try { await gravaParticao(fb, p.particao, imagens[p.arquivo], maxDownload, n => diz('gravando', p.particao, (base + n) / total)); }
+      catch (e) { throw new Error(p.particao + ': ' + e.message); }
+      gravou.add(p.particao);
+      await new Promise(r => setTimeout(r, 150));   // respiro curto entre particoes para o gadget USB do U-Boot
+    }
     feito += p.bytes; diz('gravando', p.particao, feito / total);
-    await new Promise(r => setTimeout(r, 150));   // respiro curto entre particoes para o gadget USB do U-Boot
   }
 }
