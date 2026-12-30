@@ -68,7 +68,7 @@
 <footer id="rodape"></footer>
 
 <script type="module">
-import { Fastboot, Fdl, instalaPorFastboot, entraFastbootPorFdl, desbloqueia, baixaFdl } from './orquestra.js';
+import { Fastboot, Fdl, instalaPorFastboot, entraFastbootPorFdl, instalaPorFdl, desbloqueia, baixaFdl } from './orquestra.js';
 import { Adb } from './adb.js';
 import { voltaStock, STOCK_PAC } from './stock.js';
 import { ultima, plano as leLista } from './versao.js';
@@ -404,7 +404,7 @@ async function telaRecupera() {
   pedeZip(true);   // escolhe o arquivo do GBDroid; por recup, segue para a etapa FDL
 }
 
-function recuperaFdl() {
+function recuperaFdl(lento = false) {
   cartao(`${passos(1,2)}<h2>${esc(t('recuperar'))}</h2>
     <p>${esc(t('recuperar_d'))}</p>
     <div class="aviso">${esc(t('fdl_d'))}</div>
@@ -414,8 +414,8 @@ function recuperaFdl() {
       <button id="volta" class="sec">${esc(t('b_cancelar'))}</button></div>
     <p class="obs" style="margin-top:14px">${esc(t('fdl_driver'))} <a href="#" id="ldf">${esc(t('driver_link'))}</a></p>`);
   document.getElementById('volta').onclick = telaInicio;
-  document.getElementById('ldf').onclick = e => { e.preventDefault(); telaDriverFdl(recuperaFdl); };
-  document.getElementById('go').onclick = rodaRecupera;
+  document.getElementById('ldf').onclick = e => { e.preventDefault(); telaDriverFdl(() => recuperaFdl(lento)); };
+  document.getElementById('go').onclick = lento ? rodaRecuperaLento : rodaRecupera;
 }
 
 async function rodaRecupera() {
@@ -438,18 +438,43 @@ async function rodaRecupera() {
   } catch (e) { try { if (fdl) await fdl.fecha(); } catch {} fdl = null; falha(e); }
 }
 
-function pedeFastbootRecupera() {
+function pedeFastbootRecupera(naoAchou = false) {
   cartao(`${passos(1,2)}<h2>${esc(t('reinicia'))}</h2><p>${esc(t('continua_d'))}</p>
     <p class="obs">${esc(t('escolha_usb'))}</p>
-    <div class="linha"><button id="go">${esc(t('b_continuar'))}</button>
+    ${naoAchou ? `<div class="aviso">${esc(t('rec_sem_fast'))}</div>` : ''}
+    <div class="linha"><button id="go">${esc(t(naoAchou ? 'b_denovo' : 'b_continuar'))}</button>
+      ${naoAchou ? `<button id="drv" class="sec">${esc(t('driver_link'))}</button>` : ''}
       <button id="volta" class="sec">${esc(t('b_cancelar'))}</button></div>
-    <p class="obs" style="margin-top:14px">${esc(t('driver_falta'))} <a href="#" id="ld">${esc(t('driver_link'))}</a></p>`);
+    ${naoAchou ? `<p class="obs" style="margin-top:14px"><a href="#" id="lento">${esc(t('b_rec_lento'))}</a> &nbsp;·&nbsp; <a href="#" id="lstk">${esc(t('stock'))}</a></p>`
+      : `<p class="obs" style="margin-top:14px">${esc(t('driver_falta'))} <a href="#" id="ld">${esc(t('driver_link'))}</a></p>`}`);
   document.getElementById('volta').onclick = telaInicio;
-  document.getElementById('ld').onclick = e => { e.preventDefault(); telaDriver(pedeFastbootRecupera); };
+  const ld = document.getElementById('ld') || document.getElementById('drv');
+  if (ld) ld.onclick = e => { e.preventDefault(); telaDriver(() => pedeFastbootRecupera(naoAchou)); };
+  const lento = document.getElementById('lento');
+  if (lento) lento.onclick = e => { e.preventDefault(); recuperaFdl(true); };
+  const lstk = document.getElementById('lstk');
+  if (lstk) lstk.onclick = e => { e.preventDefault(); telaStock(); };
   document.getElementById('go').onclick = async () => {
     try { fb = await Fastboot.escolhe(); await fb.abre(); estado.max = parseInt(await fb.var('max-download-size') || '0x8000000', 16); porAdb = false; grava(); }
-    catch (e) { if (e.name !== 'NotFoundError') falha(e); }
+    catch (e) { if (e.name === 'NotFoundError') pedeFastbootRecupera(true); else falha(e); }
   };
+}
+
+async function rodaRecuperaLento() {
+  const pinta = (etapa, nome, frac) => cartao(`${passos(2,2)}<h2>${esc(etapa === 'gravando' ? t('grava') : t('abrindo'))}</h2>
+    <p>${nome ? '<span style="color:var(--tx3)">(' + esc(nome) + ')</span>' : esc(t('r_achou_d'))}</p>
+    <div class="barra"><i style="width:${Math.round((frac || 0) * 100)}%"></i></div>
+    <div class="quanto">${Math.round((frac || 0) * 100)}%</div>
+    <div class="aviso">${esc(t('nao_mexa'))}</div>`);
+  try {
+    pinta('abrindo', '', 0);
+    const { fdl1, fdl2 } = await baixaFdl();
+    try { fdl = await Fdl.escolhe(); } catch (e) { fdl = null; telaSemSerial(rodaRecuperaLento); return; }
+    await fdl.abre();
+    await instalaPorFdl(fdl, fdl1, fdl2, zip, estado.gravar, (etapa, nome, frac) => pinta(etapa, nome, frac));
+    await fdl.reinicia(); try { await fdl.fecha(); } catch {} fdl = null;
+    pronto();
+  } catch (e) { try { if (fdl) await fdl.fecha(); } catch {} fdl = null; falha(e); }
 }
 function esperaLiga() { return new Promise(r => setTimeout(r, 6000)); }
 
