@@ -162,7 +162,8 @@
 "ss2": "On Windows the Unisoc serial driver may be missing — install it (button below).",
 "ss3": "Use a data cable in a USB port directly on the PC (no hub). The window is short — click Try again and pick the Rotate quickly.",
 "x_usb": "The USB connection dropped during writing. Use another data cable and a USB port directly on the PC (no hub or extension), then click Try again.",
-"x_bootloader": "Couldn’t prepare your Rotate’s bootloader — its firmware version may differ from the expected one. Nothing was written. Please report this to us."
+"x_bootloader": "Couldn’t prepare your Rotate’s bootloader — its factory (stock) Android looks like a different version than expected (V1.44). Nothing was written. Update your Rotate to factory version V1.44 first (Anbernic’s official update), then try again. If it’s already on V1.44, please report this to us.",
+"stock_144": "Before you start: the Rotate must be on factory version V1.44. Check it in Settings > About; if it’s on another version, update it to V1.44 with Anbernic’s official update first."
 },
 "pt": {
 "janela": "Instalar o GBDroid",
@@ -327,7 +328,8 @@
 "ss2": "No Windows pode faltar o driver serial da Unisoc — instale-o (botão abaixo).",
 "ss3": "Use um cabo de dados numa porta USB direta do PC (sem hub). A janela é curta — clique em Tentar de novo e escolha o Rotate logo.",
 "x_usb": "A conexão USB caiu durante a gravação. Use outro cabo de dados e uma porta USB direta do PC (sem hub ou extensão); depois clique em Tentar de novo.",
-"x_bootloader": "Não foi possível preparar o bootloader do seu Rotate — a versão do firmware dele pode ser diferente da esperada. Nada foi gravado. Por favor, reporte isso para a gente."
+"x_bootloader": "Não foi possível preparar o bootloader do seu Rotate — o Android de fábrica (stock) dele parece ser de uma versão diferente da esperada (V1.44). Nada foi gravado. Atualize o Rotate para a versão de fábrica V1.44 primeiro (atualização oficial da Anbernic) e tente de novo. Se já estiver na V1.44, reporte isso para a gente.",
+"stock_144": "Antes de começar: o Rotate precisa estar na versão de fábrica V1.44. Veja em Configurações > Sobre; se estiver em outra versão, atualize para a V1.44 pela atualização oficial da Anbernic primeiro."
 },
 "es": {
 "janela": "Instalar GBDroid",
@@ -492,7 +494,8 @@
 "ss2": "En Windows puede faltar el driver serie de Unisoc — instalalo (botón abajo).",
 "ss3": "Usa un cable de datos en un puerto USB directo del PC (sin hub). La ventana es breve — pulsa Intentar de nuevo y elige el Rotate rápido.",
 "x_usb": "La conexión USB se cortó durante la grabación. Usa otro cable de datos y un puerto USB directo del PC (sin hub ni extensión); luego pulsa Intentar de nuevo.",
-"x_bootloader": "No se pudo preparar el bootloader de tu Rotate — la versión de su firmware puede ser distinta de la esperada. No se grabó nada. Por favor, repórtalo."
+"x_bootloader": "No se pudo preparar el bootloader de tu Rotate — su Android de fábrica (stock) parece de una versión distinta de la esperada (V1.44). No se grabó nada. Actualiza el Rotate a la versión de fábrica V1.44 primero (actualización oficial de Anbernic) e inténtalo de nuevo. Si ya está en V1.44, repórtalo.",
+"stock_144": "Antes de empezar: el Rotate debe estar en la versión de fábrica V1.44. Compruébalo en Ajustes > Acerca de; si está en otra versión, actualízalo a la V1.44 con la actualización oficial de Anbernic primero."
 },
 "fr": {
 "janela": "Installer GBDroid",
@@ -657,7 +660,8 @@
 "ss2": "Sous Windows, le pilote série Unisoc peut manquer — installez-le (bouton ci-dessous).",
 "ss3": "Utilisez un câble de données sur un port USB direct du PC (sans hub). La fenêtre est courte — cliquez sur Réessayer et choisissez vite le Rotate.",
 "x_usb": "La connexion USB a été coupée pendant l’écriture. Utilisez un autre câble de données et un port USB direct du PC (sans hub ni rallonge), puis cliquez sur Réessayer.",
-"x_bootloader": "Impossible de préparer le bootloader de votre Rotate — sa version de firmware diffère peut-être de celle attendue. Rien n’a été écrit. Merci de nous le signaler."
+"x_bootloader": "Impossible de préparer le bootloader de votre Rotate — son Android d’usine (stock) semble d’une version différente de celle attendue (V1.44). Rien n’a été écrit. Mettez d’abord le Rotate à la version d’usine V1.44 (mise à jour officielle Anbernic), puis réessayez. S’il est déjà en V1.44, signalez-le-nous.",
+"stock_144": "Avant de commencer : le Rotate doit être en version d’usine V1.44. Vérifiez dans Paramètres > À propos ; s’il est sur une autre version, mettez-le d’abord à jour en V1.44 via la mise à jour officielle Anbernic."
 },
 "de": {
 "janela": "GBDroid installieren",
@@ -822,7 +826,8 @@
 "ss2": "Unter Windows fehlt evtl. der serielle Unisoc-Treiber — installiere ihn (Schaltfläche unten).",
 "ss3": "Nutze ein Datenkabel an einem USB-Port direkt am PC (ohne Hub). Das Zeitfenster ist kurz — auf Erneut versuchen klicken und den Rotate schnell auswählen.",
 "x_usb": "Die USB-Verbindung brach beim Schreiben ab. Nutze ein anderes Datenkabel und einen USB-Port direkt am PC (ohne Hub/Verlängerung) und klicke dann auf Erneut versuchen.",
-"x_bootloader": "Der Bootloader deines Rotate konnte nicht vorbereitet werden — seine Firmware-Version weicht evtl. von der erwarteten ab. Es wurde nichts geschrieben. Bitte melde uns das."
+"x_bootloader": "Der Bootloader deines Rotate konnte nicht vorbereitet werden — sein Werks-Android (Stock) scheint eine andere Version als erwartet zu sein (V1.44). Es wurde nichts geschrieben. Aktualisiere den Rotate zuerst auf die Werksversion V1.44 (offizielles Anbernic-Update) und versuche es erneut. Wenn er bereits auf V1.44 ist, melde uns das bitte.",
+"stock_144": "Bevor du startest: Der Rotate muss auf Werksversion V1.44 sein. Prüfe das unter Einstellungen > Über; ist er auf einer anderen Version, aktualisiere ihn zuerst mit dem offiziellen Anbernic-Update auf V1.44."
 },
 "it": {
 "janela": "Installa GBDroid",
@@ -987,6 +992,7 @@
 "ss2": "Su Windows può mancare il driver seriale Unisoc — installalo (pulsante sotto).",
 "ss3": "Usa un cavo dati in una porta USB diretta del PC (senza hub). La finestra è breve — premi Riprova e scegli subito il Rotate.",
 "x_usb": "La connessione USB è caduta durante la scrittura. Usa un altro cavo dati e una porta USB diretta del PC (senza hub o prolunghe), poi premi Riprova.",
-"x_bootloader": "Impossibile preparare il bootloader del tuo Rotate — la versione del firmware potrebbe differire da quella prevista. Non è stato scritto nulla. Segnalacelo, per favore."
+"x_bootloader": "Impossibile preparare il bootloader del tuo Rotate — il suo Android di fabbrica (stock) sembra di una versione diversa da quella prevista (V1.44). Non è stato scritto nulla. Aggiorna prima il Rotate alla versione di fabbrica V1.44 (aggiornamento ufficiale Anbernic), poi riprova. Se è già alla V1.44, segnalacelo.",
+"stock_144": "Prima di iniziare: il Rotate deve essere alla versione di fabbrica V1.44. Controlla in Impostazioni > Info; se è a un’altra versione, aggiornalo prima alla V1.44 con l’aggiornamento ufficiale Anbernic."
 }
 }
