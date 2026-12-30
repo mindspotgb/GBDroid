@@ -167,7 +167,8 @@
 "fast_aviso": "Coming from another system (e.g. GammaOS) or from factory? Choose New installation. Update is only for who already has GBDroid installed.",
 "b_copiar": "Copy report",
 "b_relatar": "Report on GitHub",
-"relatorio_d": "This helps us fix it. Nothing is sent automatically — you review the report before sending."
+"relatorio_d": "This helps us fix it. Nothing is sent automatically — you review the report before sending.",
+"gamma_nota": "Already on a custom system (e.g. GammaOS, which already unlocks the bootloader)? You don’t need to unlock again — go back and install directly. Use unlock only if the device is still locked."
 },
 "pt": {
 "janela": "Instalar o GBDroid",
@@ -337,7 +338,8 @@
 "fast_aviso": "Veio de outro sistema (ex.: GammaOS) ou de fábrica? Escolha Nova instalação. Atualizar é só para quem já tem o GBDroid instalado.",
 "b_copiar": "Copiar relatório",
 "b_relatar": "Reportar no GitHub",
-"relatorio_d": "Isto ajuda a corrigir. Nada é enviado automaticamente — você revisa o relatório antes de enviar."
+"relatorio_d": "Isto ajuda a corrigir. Nada é enviado automaticamente — você revisa o relatório antes de enviar.",
+"gamma_nota": "Já está num sistema custom (ex.: GammaOS, que já destrava o bootloader)? Não precisa desbloquear de novo — volte e instale direto. Use o desbloqueio só se o aparelho ainda estiver trancado."
 },
 "es": {
 "janela": "Instalar GBDroid",
@@ -507,7 +509,8 @@
 "fast_aviso": "¿Vienes de otro sistema (p. ej. GammaOS) o de fábrica? Elige Nueva instalación. Actualizar es solo para quien ya tiene GBDroid instalado.",
 "b_copiar": "Copiar informe",
 "b_relatar": "Reportar en GitHub",
-"relatorio_d": "Esto ayuda a corregirlo. No se envía nada automáticamente — revisas el informe antes de enviar."
+"relatorio_d": "Esto ayuda a corregirlo. No se envía nada automáticamente — revisas el informe antes de enviar.",
+"gamma_nota": "¿Ya estás en un sistema personalizado (p. ej. GammaOS, que ya desbloquea el bootloader)? No necesitas desbloquear de nuevo — vuelve e instala directamente. Usa el desbloqueo solo si el aparato sigue bloqueado."
 },
 "fr": {
 "janela": "Installer GBDroid",
@@ -677,7 +680,8 @@
 "fast_aviso": "Vous venez d’un autre système (ex. GammaOS) ou d’usine ? Choisissez Nouvelle installation. Mettre à jour n’est que pour ceux qui ont déjà GBDroid.",
 "b_copiar": "Copier le rapport",
 "b_relatar": "Signaler sur GitHub",
-"relatorio_d": "Cela nous aide à corriger. Rien n’est envoyé automatiquement — vous vérifiez le rapport avant de l’envoyer."
+"relatorio_d": "Cela nous aide à corriger. Rien n’est envoyé automatiquement — vous vérifiez le rapport avant de l’envoyer.",
+"gamma_nota": "Déjà sur un système personnalisé (ex. GammaOS, qui déverrouille déjà le bootloader) ? Pas besoin de redéverrouiller — revenez et installez directement. N’utilisez le déverrouillage que si l’appareil est encore verrouillé."
 },
 "de": {
 "janela": "GBDroid installieren",
@@ -847,7 +851,8 @@
 "fast_aviso": "Kommst du von einem anderen System (z. B. GammaOS) oder ab Werk? Wähle Neuinstallation. Aktualisieren ist nur für alle, die GBDroid schon installiert haben.",
 "b_copiar": "Bericht kopieren",
 "b_relatar": "Auf GitHub melden",
-"relatorio_d": "Das hilft uns bei der Behebung. Es wird nichts automatisch gesendet — du prüfst den Bericht vor dem Senden."
+"relatorio_d": "Das hilft uns bei der Behebung. Es wird nichts automatisch gesendet — du prüfst den Bericht vor dem Senden.",
+"gamma_nota": "Schon auf einem Custom-System (z. B. GammaOS, das den Bootloader bereits entsperrt)? Du musst nicht erneut entsperren — geh zurück und installiere direkt. Nutze das Entsperren nur, wenn das Gerät noch gesperrt ist."
 },
 "it": {
 "janela": "Installa GBDroid",
@@ -1017,6 +1022,7 @@
 "fast_aviso": "Vieni da un altro sistema (es. GammaOS) o di fabbrica? Scegli Nuova installazione. Aggiorna è solo per chi ha già GBDroid installato.",
 "b_copiar": "Copia rapporto",
 "b_relatar": "Segnala su GitHub",
-"relatorio_d": "Ci aiuta a correggere. Non viene inviato nulla automaticamente — controlli il rapporto prima di inviarlo."
+"relatorio_d": "Ci aiuta a correggere. Non viene inviato nulla automaticamente — controlli il rapporto prima di inviarlo.",
+"gamma_nota": "Sei già su un sistema personalizzato (es. GammaOS, che sblocca già il bootloader)? Non devi sbloccare di nuovo — torna e installa direttamente. Usa lo sblocco solo se il dispositivo è ancora bloccato."
 }
 }
