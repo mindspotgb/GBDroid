@@ -438,20 +438,43 @@ function pronto() {
     <h2>${esc(t('fim'))}</h2><p>${esc(estado.nova ? t('solte_nova') : t('solte'))}</p></div>`, '');
 }
 
+// Monta um relatorio de diagnostico do erro (sem dados pessoais): erro cru, etapa, versao, aparelho,
+// navegador e o registro dos comandos. O usuario escolhe copiar ou abrir uma issue no GitHub -- nada
+// e enviado automaticamente.
+function relatorioErro(raw) {
+  const L = ['GBDroid - instalador web', 'erro: ' + raw];
+  try { L.push('acao: ' + (estado.nova === undefined ? '-' : estado.nova ? 'nova instalacao' : 'atualizar') + ' | via: ' + (porAdb ? 'adb' : 'fastboot')); } catch {}
+  try { L.push('versao alvo: ' + ((nova && nova.versao) || '-') + ' | instalada: ' + (estado.instalada === null ? '(fastboot)' : (estado.instalada || '(fabrica/outro)'))); } catch {}
+  try { L.push('slot: ' + (estado.slot || '-') + ' | bateria: ' + (estado.bat || '-')); } catch {}
+  L.push('navegador: ' + navigator.userAgent, 'data: ' + new Date().toISOString());
+  const reg = (fb && fb.reg) || [];
+  if (reg.length) { L.push('--- log ---'); L.push(...reg); }
+  return L.join('\n');
+}
+
 function falha(e) {
   // marcadores vindos de grava.js viram mensagem clara (ex.: arquivo de outra versao -> baixe o atual)
-  let m = String(e && e.message || e);
+  const raw = String(e && e.message || e);
+  let m = raw;
   if (m.startsWith('x_arquivo|')) m = t('x_arquivo', m.slice(10));
   else if (m.startsWith('x_zip|')) m = t('x_arquivo', t('b_arquivo'));
   else if (m.startsWith('x_consulta|')) m = t('x_consulta');
   else if (/failed to fetch|networkerror|load failed|\bfirmware\b/i.test(m)) m = t('x_baixafirmware');
   else if (/\bx_usb\b|transfer error|transferin|transferout/i.test(m)) m = t('x_usb');
   else if (/^(uboot|spl)$/i.test(m)) m = t('x_bootloader');
+  const rel = relatorioErro(raw);
   cartao(`<h2>${esc(t('parou'))}</h2><p>${esc(m)}</p>
-    <div class="linha"><button id="rt">${esc(t('b_denovo'))}</button></div>`, 'erro');
+    <p class="obs" style="margin-top:12px">${esc(t('relatorio_d'))}</p>
+    <div class="linha"><button id="rt">${esc(t('b_denovo'))}</button>
+      <button id="cp" class="sec">${esc(t('b_copiar'))}</button>
+      <button id="rp" class="sec">${esc(t('b_relatar'))}</button></div>`, 'erro');
   document.getElementById('rt').onclick = telaInicio;
-  // envia o registro dos comandos ao servidor local, para diagnostico (so no PC do usuario)
-  try { fetch('/resultado', { method: 'POST', body: JSON.stringify({ erro: String(e.message || e), log: (fb && fb.reg) || [] }) }).catch(() => {}); } catch {}
+  document.getElementById('cp').onclick = async () => { try { await navigator.clipboard.writeText(rel); document.getElementById('cp').textContent = '✓ ' + t('b_copiar'); } catch {} };
+  const corpo = rel.length > 5000 ? rel.slice(0, 5000) + '\n…' : rel;
+  const url = 'https://github.com/mindspotgb/GBDroid/issues/new?title=' + encodeURIComponent('[instalador] ' + raw.slice(0, 80)) + '&body=' + encodeURIComponent(corpo);
+  document.getElementById('rp').onclick = () => window.open(url, '_blank', 'noopener');
+  // envia o registro ao servidor local, se houver (so no PC do usuario; na pagina publica nao faz nada)
+  try { fetch('/resultado', { method: 'POST', body: JSON.stringify({ erro: raw, log: (fb && fb.reg) || [] }) }).catch(() => {}); } catch {}
   try { if (fb) fb.fecha(); } catch {}
   try { if (adb) Promise.resolve(adb.fecha()).catch(() => {}); } catch {}
 }
