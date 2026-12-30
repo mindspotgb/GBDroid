@@ -398,7 +398,11 @@ function pronto() {
 }
 
 function falha(e) {
-  cartao(`<h2>${esc(t('parou'))}</h2><p>${esc(e.message || e)}</p>
+  // marcadores vindos de grava.js viram mensagem clara (ex.: arquivo de outra versao -> baixe o atual)
+  let m = String(e && e.message || e);
+  if (m.startsWith('x_arquivo|')) m = t('x_arquivo', m.slice(10));
+  else if (m.startsWith('x_zip|')) m = t('x_arquivo', t('b_arquivo'));
+  cartao(`<h2>${esc(t('parou'))}</h2><p>${esc(m)}</p>
     <div class="linha"><button id="rt">${esc(t('b_denovo'))}</button></div>`, 'erro');
   document.getElementById('rt').onclick = telaInicio;
   // envia o registro dos comandos ao servidor local, para diagnostico (so no PC do usuario)

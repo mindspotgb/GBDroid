@@ -10,19 +10,19 @@ async function entradaZip(blob, nome) {
   const tam = blob.size, fim = Math.min(tam, 65557);   // EOCD + comentario max
   const cauda = new Uint8Array(await blob.slice(tam - fim).arrayBuffer());
   let eo = -1; for (let i = cauda.length - 22; i >= 0; i--) if (cauda[i] === 0x50 && cauda[i + 1] === 0x4b && cauda[i + 2] === 5 && cauda[i + 3] === 6) { eo = i; break; }
-  if (eo < 0) throw new Error('zip');
+  if (eo < 0) throw new Error('x_zip|');
   const dv = new DataView(cauda.buffer);
   let n = dv.getUint16(eo + 10, true), cd = dv.getUint32(eo + 16, true), cdTam = dv.getUint32(eo + 12, true);
   // ZIP64, para o caso de o zip passar de 4 GB
   if (cd === 0xffffffff || n === 0xffff) {
     let z = -1; for (let i = eo - 20; i >= 0; i--) if (cauda[i] === 0x50 && cauda[i + 1] === 0x4b && cauda[i + 2] === 6 && cauda[i + 3] === 7) { z = i; break; }
-    if (z < 0) throw new Error('zip64');
+    if (z < 0) throw new Error('x_zip|');
     const off = Number(dv.getBigUint64(z + 8, true)); const loc = new DataView(await blob.slice(off, off + 56).arrayBuffer());
     n = Number(loc.getBigUint64(32, true)); cd = Number(loc.getBigUint64(48, true));
   }
   const dir = new DataView(await blob.slice(cd, cd + cdTam + 64 * n).arrayBuffer()); let p = 0;
   for (let i = 0; i < n; i++) {
-    if (dir.getUint32(p, true) !== 0x02014b50) throw new Error('zip');
+    if (dir.getUint32(p, true) !== 0x02014b50) throw new Error('x_zip|');
     const metodo = dir.getUint16(p + 10, true), comp = dir.getUint32(p + 20, true), cru = dir.getUint32(p + 24, true);
     const nl = dir.getUint16(p + 28, true), el = dir.getUint16(p + 30, true), cl = dir.getUint16(p + 32, true);
     let lh = dir.getUint32(p + 42, true); const nomeE = new TextDecoder().decode(new Uint8Array(dir.buffer, p + 46, nl));
@@ -35,7 +35,7 @@ async function entradaZip(blob, nome) {
     }
     p += 46 + nl + el + cl;
   }
-  throw new Error('entrada ' + nome + ' nao encontrada no zip');
+  throw new Error('x_arquivo|' + nome);
 }
 
 /** Le uma imagem do zip para memoria, conferindo o tamanho cru. onProgress(feito,total) acompanha a descompactacao. */
@@ -43,7 +43,7 @@ export async function leImagem(blob, nome, bytes, onProgress) {
   const e = await entradaZip(blob, nome);
   if (e.metodo === 0) {
     const buf = new Uint8Array(await e.dados.arrayBuffer());
-    if (buf.length !== bytes) throw new Error('tamanho de ' + nome); if (onProgress) onProgress(bytes, bytes); return buf;
+    if (buf.length !== bytes) throw new Error('x_arquivo|' + nome); if (onProgress) onProgress(bytes, bytes); return buf;
   }
   if (e.metodo !== 8) throw new Error('metodo ' + e.metodo);
   // descomprime em streaming, montando o buffer e reportando o progresso (o super demora alguns segundos)
@@ -51,11 +51,11 @@ export async function leImagem(blob, nome, bytes, onProgress) {
   const r = e.dados.stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
   for (;;) {
     const { value, done } = await r.read(); if (done) break;
-    if (n + value.length > bytes) throw new Error('tamanho de ' + nome);
+    if (n + value.length > bytes) throw new Error('x_arquivo|' + nome);
     buf.set(value, n); n += value.length;
     if (onProgress && (n - ult > (1 << 23) || n === bytes)) { ult = n; onProgress(n, bytes); await new Promise(f => setTimeout(f)); }
   }
-  if (n !== bytes) throw new Error('tamanho de ' + nome);
+  if (n !== bytes) throw new Error('x_arquivo|' + nome);
   return buf;
 }
 
@@ -164,7 +164,7 @@ export async function instala(fb, blob, plano, maxDownload, diz) {
   for (const p of plano) {
     const buf = await leImagem(blob, p.arquivo, p.bytes, n => diz('abrindo', p.arquivo, (prep + n) / total));
     diz('conferindo', p.arquivo, (prep + p.bytes) / total);
-    if (await shaHex(buf) !== p.sha256) throw new Error('arquivo ' + p.arquivo);
+    if (await shaHex(buf) !== p.sha256) throw new Error('x_arquivo|' + p.arquivo);
     imagens[p.arquivo] = buf; prep += p.bytes; diz('abrindo', p.arquivo, prep / total);
   }
   // 2) grava na ordem dada (vbmeta raiz antes das outras, como no instalador)
