@@ -236,6 +236,8 @@ async function viaAdb(dev) {
     <p><b>${esc(t('autoriza'))}</b></p><div class="aviso">${esc(t('autoriza_d'))}</div>`));
   const board = await adb.prop('ro.product.board');
   if (board !== 'ums512_1h10') throw new Error(t('x_outro'));
+  // Rotate de fabrica tem o bootloader bloqueado: a gravacao falharia. Manda desbloquear antes, com aviso claro.
+  if ((await adb.prop('ro.boot.vbmeta.device_state')) !== 'unlocked') { try { await adb.fecha(); } catch {} return telaTrancado(); }
   const cap = parseInt((await adb.shell('cat /sys/class/power_supply/battery/capacity')).trim() || '100', 10);
   if (cap < 20) throw new Error(t('x_bateria', cap));
   estado.instalada = (await adb.prop('ro.gbdroid.version')) || '';   // vazio = Android de fabrica/outro
@@ -243,9 +245,21 @@ async function viaAdb(dev) {
   escolhe();
 }
 
+// Bootloader bloqueado (aparelho de fabrica): nao da para gravar sem desbloquear. Explica e leva ao desbloqueio.
+function telaTrancado() {
+  cartao(`${passos(0,0)}<h2>${esc(t('desbloquear'))}</h2>
+    <p>${esc(t('x_trancado'))}</p>
+    <div class="aviso">${esc(t('desbloquear_d'))}</div>
+    <div class="linha"><button id="go">${esc(t('b_desbloquear'))}</button>
+      <button id="volta" class="sec">${esc(t('b_cancelar'))}</button></div>`);
+  document.getElementById('go').onclick = telaDesbloquear;
+  document.getElementById('volta').onclick = telaInicio;
+}
+
 // Aparelho ja em fastboot (modo de atualizacao).
 async function viaFastboot(dev) {
   fb = new Fastboot(dev); porAdb = false; await fb.abre();
+  if ((await fb.var('unlocked')) === 'no') { try { await fb.fecha(); } catch {} return telaTrancado(); }   // bootloader bloqueado: desbloquear antes
   estado.slot = await fb.var('current-slot');
   estado.max = parseInt(await fb.var('max-download-size') || '0x8000000', 16);
   estado.instalada = null;   // em fastboot nao da para ler a versao
