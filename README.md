@@ -14,6 +14,15 @@
   <a href="https://github.com/mindspotgb/GBHome">GBHome</a>
 </p>
 
+<p align="center">
+  <img src="docs/rotate-gbhome.png" alt="GBDroid running on the RG Rotate" width="380">
+</p>
+
+<p align="center">
+  <video src="https://github.com/mindspotgb/GBDroid/raw/main/docs/promo-16x9.mp4" controls muted width="100%"></video><br>
+  <a href="https://github.com/mindspotgb/GBDroid/raw/main/docs/promo-16x9.mp4">▶ Watch the demo</a>
+</p>
+
 ![Less system, more play: 4.71 GB on the original, 1.82 GB on GBDroid; 204 packages against 99; 24 background services turned off; about 1,550 leftover files removed](docs/compare-size.png)
 
 ![Fast to flip, ready to play: quick flip delay 800 ms on the original, 180 ms on GBDroid; 2% battery in 9 hours of standby; three performance profiles; 71 seconds to write the system](docs/compare-performance.png)
