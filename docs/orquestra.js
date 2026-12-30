@@ -13,7 +13,7 @@ const UBOOT_PRONTO = '011e3a6e3f88ba9d087b16a8cb378a8203b03858544f75e7effda2e806
 const SPL_TAM = 4194304, UBOOT_TAM = 3145728;
 
 /**
- * Grava o GBDroid por fastboot a partir do zip ja aberto (Blob). plano vem de pacote-web.json.
+ * Grava o GBDroid por fastboot a partir do zip ja aberto (Blob). plano.gravar vem de versao.js.
  * Tudo numa sessao USB so: grava todas as particoes na ordem e reinicia uma vez no fim (sem reiniciar
  * o bootloader no meio, que derrubaria a conexao da pagina). As imagens sao do lado B.
  */

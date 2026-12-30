@@ -71,15 +71,15 @@
 import { Fastboot, Fdl, instalaPorFastboot, desbloqueia, baixaFdl } from './orquestra.js';
 import { Adb } from './adb.js';
 import { voltaStock } from './stock.js';
+import { ultima, plano as leLista } from './versao.js';
 let fdl = null, adb = null, porAdb = false;
 
 const app = document.getElementById('app');
-let T = {}, idioma = 'pt', plano = null, zip = null, fb = null, estado = {};
+let T = {}, idioma = 'pt', nova = null, zip = null, fb = null, estado = {};
 
 // --- textos ---
 async function carrega() {
   const todos = await (await fetch('textos.json')).json();
-  plano = await (await fetch('pacote-web.json')).json();
   const sel = document.getElementById('idioma');
   const nomes = { en:'English', pt:'Português', es:'Español', fr:'Français', de:'Deutsch', it:'Italiano' };
   for (const l of Object.keys(todos)) { const o = document.createElement('option'); o.value = l; o.textContent = nomes[l] || l; sel.appendChild(o); }
@@ -294,9 +294,11 @@ function telaDriver() {
   document.getElementById('volta').onclick = semAparelho;
 }
 
-function escolhe() {
+async function escolhe() {
+  // a ultima versao publicada, perguntada ao GitHub uma vez por visita
+  if (!nova) { cartao(`<h2>${esc(t('procurando_v'))}</h2><div class="barra"><i style="width:30%"></i></div>`); try { nova = await ultima(); } catch (e) { return falha(e); } }
   // com a versao conhecida (via adb) a mensagem e exata; em fastboot, generica
-  const v = plano.versao, inst = estado.instalada;
+  const v = nova.versao, inst = estado.instalada;
   let msg, podeAtu = true;
   if (inst === null) msg = t('e_fast');
   else if (inst === '') { msg = t('e_nada', v); podeAtu = false; }
@@ -312,14 +314,13 @@ function escolhe() {
 }
 function cmpVer(a, b) { const pa = String(a).split('.').map(Number), pb = String(b).split('.').map(Number); for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d) return d < 0 ? -1 : 1; } return 0; }
 
-async function pedeZip(nova) {
-  estado.nova = nova;
-  const nomeZip = `GBDroid-${plano.versao}.zip`;
-  const urlZip = `https://github.com/mindspotgb/GBDroid/releases/download/v${plano.versao}/${nomeZip}`;
+async function pedeZip(apaga) {
+  estado.nova = apaga;
+  const nomeZip = nova.nome, urlZip = nova.url;
   cartao(`${passos(1,1)}<h2>${esc(t('p1'))}</h2>
-    <p>${esc(nova ? t('pronto_nova') : t('pronto_d'))}</p>
+    <p>${esc(apaga ? t('pronto_nova') : t('pronto_d'))}</p>
     <ol>
-      <li>${esc(t('baixar_1', tam(totalZip())))}</li>
+      <li>${esc(t('baixar_1', tam(nova.bytes)))}</li>
       <li>${esc(t('baixar_2', nomeZip))}</li>
     </ol>
     <div class="linha">
@@ -329,10 +330,11 @@ async function pedeZip(nova) {
   document.getElementById('bx').onclick = () => { const b = document.getElementById('bx'); setTimeout(() => { b.textContent = '✓ ' + t('b_baixar'); }, 400); };
   document.getElementById('esc').onclick = async () => {
     const [h] = await window.showOpenFilePicker({ types: [{ description: 'GBDroid', accept: { 'application/zip': ['.zip'] } }] }).catch(() => []);
-    if (!h) return; zip = await h.getFile(); nova ? confirmaApagar() : prepararGravacao();
+    if (!h) return; zip = await h.getFile();
+    try { estado.gravar = await leLista(zip, nova); } catch (e) { return falha(e); }   // antes de reiniciar ou apagar qualquer coisa
+    apaga ? confirmaApagar() : prepararGravacao();
   };
 }
-function totalZip() { return plano.gravar.reduce((s, p) => s + p.bytes, 0); }
 function esperaLiga() { return new Promise(r => setTimeout(r, 6000)); }
 
 // Nova instalacao apaga tudo: confirma antes (passo que o instalador do PC tambem exige).
@@ -386,7 +388,7 @@ async function grava() {
   let vivo = Date.now();
   const diz = (etapa, nome, frac) => { vivo = Date.now(); pinta(etapa, nome, frac); };
   try {
-    await instalaPorFastboot(fb, zip, plano, estado.max, diz);
+    await instalaPorFastboot(fb, zip, estado, estado.max, diz);
     pinta('ligando', '', 1); await esperaLiga();
     pronto();
   } catch (e) { falha(e); }
@@ -402,6 +404,7 @@ function falha(e) {
   let m = String(e && e.message || e);
   if (m.startsWith('x_arquivo|')) m = t('x_arquivo', m.slice(10));
   else if (m.startsWith('x_zip|')) m = t('x_arquivo', t('b_arquivo'));
+  else if (m.startsWith('x_consulta|')) m = t('x_consulta');
   else if (/failed to fetch|networkerror|load failed|\bfirmware\b/i.test(m)) m = t('x_baixafirmware');
   cartao(`<h2>${esc(t('parou'))}</h2><p>${esc(m)}</p>
     <div class="linha"><button id="rt">${esc(t('b_denovo'))}</button></div>`, 'erro');
@@ -409,6 +412,7 @@ function falha(e) {
   // envia o registro dos comandos ao servidor local, para diagnostico (so no PC do usuario)
   try { fetch('/resultado', { method: 'POST', body: JSON.stringify({ erro: String(e.message || e), log: (fb && fb.reg) || [] }) }).catch(() => {}); } catch {}
   try { if (fb) fb.fecha(); } catch {}
+  try { if (adb) Promise.resolve(adb.fecha()).catch(() => {}); } catch {}
 }
 
 carrega().then(telaInicio).catch(e => { app.textContent = e.message; });
