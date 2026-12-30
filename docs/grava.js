@@ -87,7 +87,9 @@ export function cruDeSparse(d) {
 
 /** Grava uma particao por fastboot, em partes de 'maxDownload' bytes (cada parte: download + flash). */
 export async function gravaParticao(fb, particao, dados, maxDownload, anda) {
-  const limite = maxDownload || 0x8000000;
+  // Limita cada parte a 256 MB (mesmo se max-download-size for 640 MB): reduz o tempo em que o U-Boot
+  // bloqueia o USB escrevendo na eMMC (~5-7 s em vez de ~20 s), evitando quedas do WinUSB no Windows.
+  const limite = Math.min(maxDownload || 0x8000000, 0x10000000);
   if (dados.length <= limite) { await fb.download(dados, n => anda && anda(n)); await fb.flash(particao); if (anda) anda(dados.length); return; }
   // imagem grande (o super): reparte o sparse em sparses menores, como faz o fastboot.exe. O aparelho junta.
   const entrada = ehSparse(dados) ? leSparse(dados) : [{ tipo: 'raw', blocos: Math.ceil(dados.length / 4096), dados }];
@@ -197,5 +199,6 @@ export async function instala(fb, blob, plano, maxDownload, diz) {
     try { await gravaParticao(fb, p.particao, imagens[p.arquivo], maxDownload, n => diz('gravando', p.particao, (base + n) / total)); }
     catch (e) { throw new Error(p.particao + ': ' + e.message); }
     feito += p.bytes; diz('gravando', p.particao, feito / total);
+    await new Promise(r => setTimeout(r, 150));   // respiro curto entre particoes para o gadget USB do U-Boot
   }
 }
