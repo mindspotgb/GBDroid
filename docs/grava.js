@@ -60,7 +60,30 @@ export async function leImagem(blob, nome, bytes, onProgress) {
 }
 
 const SPARSE_MAGIC = 0xed26ff3a;
-const ehSparse = d => d.length >= 4 && (d[0] | d[1] << 8 | d[2] << 16 | d[3] << 24) >>> 0 === SPARSE_MAGIC;
+export const ehSparse = d => d.length >= 4 && (d[0] | d[1] << 8 | d[2] << 16 | d[3] << 24) >>> 0 === SPARSE_MAGIC;
+
+/** Expande um sparse para bytes CRUS (o que o FDL grava), em blocos, sem montar tudo na memoria de uma vez.
+ *  Devolve { tam, blocos }: tam e o tamanho raw total da particao; blocos e um async-iterador de Uint8Array.
+ *  raw -> os proprios bytes; fill -> o padrao repetido; dontcare -> zeros (regioes nao usadas do super). */
+export function cruDeSparse(d) {
+  const { blk, chunks } = leSparse(d);
+  const totalBlocos = chunks.reduce((s, c) => s + c.blocos, 0);
+  const tam = totalBlocos * blk;
+  async function* gen() {
+    const passo = Math.max(1, (8 << 20) / blk | 0);   // ate ~8 MB por pedaco em fill/dontcare
+    for (const c of chunks) {
+      if (c.tipo === 'raw') { yield c.dados; }
+      else if (c.tipo === 'fill') {
+        let n = c.blocos;
+        while (n > 0) { const k = Math.min(passo, n); const b = new Uint8Array(k * blk); for (let o = 0; o < b.length; o += 4) b.set(c.fill, o); yield b; n -= k; }
+      } else { // dontcare
+        let n = c.blocos;
+        while (n > 0) { const k = Math.min(passo, n); yield new Uint8Array(k * blk); n -= k; }
+      }
+    }
+  }
+  return { tam, blocos: gen() };
+}
 
 /** Grava uma particao por fastboot, em partes de 'maxDownload' bytes (cada parte: download + flash). */
 export async function gravaParticao(fb, particao, dados, maxDownload, anda) {

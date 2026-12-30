@@ -4,7 +4,7 @@
 
 import { Fastboot } from './fastboot.js';
 import { Fdl } from './fdl.js';
-import { instala as gravaImagens } from './grava.js';
+import { instala as gravaImagens, leImagem, ehSparse, cruDeSparse } from './grava.js';
 import { spl as corrigeSpl, uboot as corrigeUboot, shaHex } from './desbloqueio.js';
 
 // SHA-256 ja provados do bootloader destravado (iguais aos do instalador do PC). O U-Boot aceita mais de
@@ -27,6 +27,33 @@ export async function instalaPorFastboot(fb, zip, plano, maxDownload, diz) {
   if (slot !== 'b') { await fb.setActive('b'); if (await fb.var('current-slot') !== 'b') { await fb.setActive('a'); throw new Error('slot'); } }
   await gravaImagens(fb, zip, plano.gravar, maxDownload, diz);
   await fb.reboot();
+}
+
+/**
+ * Recuperacao de instalacao interrompida: grava o GBDroid (do zip) pelo FDL, sem stock, sem fastboot e sem
+ * re-desbloquear. Para quando a gravacao por fastboot caiu no meio (tombo de USB) e o aparelho ficou em
+ * bootloop. Confere cada imagem por SHA e grava no lado B; o super (sparse) e expandido para raw, que e o
+ * que o FDL grava -- o mesmo caminho ja usado no voltaStock. O lado B ja esta ativo da tentativa anterior.
+ */
+export async function instalaPorFdl(fdl, fdl1, fdl2, blob, plano, diz) {
+  await fdl.ola(); await fdl.carrega(0x5500, fdl1);
+  fdl.modo(false); await fdl.ola(); await fdl.carrega(0x9EFFFE00, fdl2);
+  const total = plano.reduce((s, p) => s + p.bytes, 0);
+  const imagens = {}; let prep = 0;
+  for (const p of plano) {                                   // abre e confere tudo antes de gravar
+    const buf = await leImagem(blob, p.arquivo, p.bytes, n => diz('abrindo', p.arquivo, (prep + n) / total));
+    diz('conferindo', p.arquivo, (prep + p.bytes) / total);
+    if (await shaHex(buf) !== p.sha256) throw new Error('x_arquivo|' + p.arquivo);
+    imagens[p.arquivo] = buf; prep += p.bytes;
+  }
+  let feito = 0;
+  for (const p of plano) {
+    const buf = imagens[p.arquivo]; const base = feito;
+    diz('gravando', p.particao, base / total);
+    if (ehSparse(buf)) { const { tam, blocos } = cruDeSparse(buf); await fdl.gravaFluxo(p.particao, tam, blocos, env => diz('gravando', p.particao, (base + env / tam * p.bytes) / total)); }
+    else await fdl.grava(p.particao, buf);
+    feito += p.bytes; diz('gravando', p.particao, feito / total);
+  }
 }
 
 /**

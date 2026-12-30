@@ -173,7 +173,10 @@
 "salvar_boot_d": "On a different factory version? Save your original bootloader and send it to us so we can add support — nothing is sent automatically.",
 "b_baixar_pac": "Download the firmware",
 "stock_arquivo_d": "The firmware is large (~6.6 GB). If the automatic download keeps failing, download it in your browser (which can resume) and pick the .pac file here.",
-"stock_arquivo_ok": "File selected ✓ — now put the Rotate in update mode and start."
+"stock_arquivo_ok": "File selected ✓ — now put the Rotate in update mode and start.",
+"recuperar": "Recover an interrupted install",
+"recuperar_d": "If the install stopped halfway and the Rotate keeps restarting, this reinstalls GBDroid through update mode — no full stock download, no need to unlock again. Pick your GBDroid file above first, then put the Rotate in update mode:",
+"b_recuperar": "Recover"
 },
 "pt": {
 "janela": "Instalar o GBDroid",
@@ -349,7 +352,10 @@
 "salvar_boot_d": "Está numa versão de fábrica diferente? Salve o bootloader original e envie para a gente, para darmos suporte — nada é enviado automaticamente.",
 "b_baixar_pac": "Baixar o firmware",
 "stock_arquivo_d": "O firmware é grande (~6,6 GB). Se o download automático ficar falhando, baixe pelo navegador (que retoma) e escolha o arquivo .pac aqui.",
-"stock_arquivo_ok": "Arquivo selecionado ✓ — agora coloque o Rotate em modo de atualização e inicie."
+"stock_arquivo_ok": "Arquivo selecionado ✓ — agora coloque o Rotate em modo de atualização e inicie.",
+"recuperar": "Recuperar instalação interrompida",
+"recuperar_d": "Se a instalação parou no meio e o Rotate fica reiniciando, isto reinstala o GBDroid pelo modo de atualização — sem baixar o stock inteiro e sem desbloquear de novo. Escolha o arquivo do GBDroid antes e coloque o Rotate em modo de atualização:",
+"b_recuperar": "Recuperar"
 },
 "es": {
 "janela": "Instalar GBDroid",
@@ -525,7 +531,10 @@
 "salvar_boot_d": "¿En una versión de fábrica distinta? Guarda el bootloader original y envíanoslo para darle soporte — no se envía nada automáticamente.",
 "b_baixar_pac": "Descargar el firmware",
 "stock_arquivo_d": "El firmware es grande (~6,6 GB). Si la descarga automática sigue fallando, descárgalo en el navegador (que reanuda) y elige aquí el archivo .pac.",
-"stock_arquivo_ok": "Archivo seleccionado ✓ — ahora pon el Rotate en modo de actualización e inicia."
+"stock_arquivo_ok": "Archivo seleccionado ✓ — ahora pon el Rotate en modo de actualización e inicia.",
+"recuperar": "Recuperar instalación interrumpida",
+"recuperar_d": "Si la instalación se detuvo a medias y el Rotate se reinicia sin parar, esto reinstala GBDroid por el modo de actualización — sin descargar el stock completo ni desbloquear de nuevo. Elige antes el archivo de GBDroid y pon el Rotate en modo de actualización:",
+"b_recuperar": "Recuperar"
 },
 "fr": {
 "janela": "Installer GBDroid",
@@ -701,7 +710,10 @@
 "salvar_boot_d": "Sur une version d’usine différente ? Enregistrez le bootloader d’origine et envoyez-le-nous pour qu’on ajoute le support — rien n’est envoyé automatiquement.",
 "b_baixar_pac": "Télécharger le firmware",
 "stock_arquivo_d": "Le firmware est volumineux (~6,6 Go). Si le téléchargement automatique échoue sans cesse, téléchargez-le dans le navigateur (reprise possible) et choisissez le fichier .pac ici.",
-"stock_arquivo_ok": "Fichier sélectionné ✓ — mettez maintenant le Rotate en mode mise à jour et démarrez."
+"stock_arquivo_ok": "Fichier sélectionné ✓ — mettez maintenant le Rotate en mode mise à jour et démarrez.",
+"recuperar": "Récupérer une installation interrompue",
+"recuperar_d": "Si l’installation s’est arrêtée en cours et que le Rotate redémarre sans cesse, ceci réinstalle GBDroid via le mode mise à jour — sans télécharger tout le stock ni redéverrouiller. Choisissez d’abord le fichier GBDroid, puis mettez le Rotate en mode mise à jour :",
+"b_recuperar": "Récupérer"
 },
 "de": {
 "janela": "GBDroid installieren",
@@ -877,7 +889,10 @@
 "salvar_boot_d": "Auf einer anderen Werksversion? Speichere den Original-Bootloader und sende ihn uns, damit wir Support ergänzen — es wird nichts automatisch gesendet.",
 "b_baixar_pac": "Firmware herunterladen",
 "stock_arquivo_d": "Die Firmware ist groß (~6,6 GB). Wenn der automatische Download immer wieder fehlschlägt, lade sie im Browser (fortsetzbar) und wähle hier die .pac-Datei.",
-"stock_arquivo_ok": "Datei ausgewählt ✓ — versetze den Rotate jetzt in den Update-Modus und starte."
+"stock_arquivo_ok": "Datei ausgewählt ✓ — versetze den Rotate jetzt in den Update-Modus und starte.",
+"recuperar": "Abgebrochene Installation reparieren",
+"recuperar_d": "Wenn die Installation auf halbem Weg stoppte und der Rotate ständig neu startet, installiert dies GBDroid über den Update-Modus neu — ohne vollen Stock-Download und ohne erneutes Entsperren. Wähle zuerst die GBDroid-Datei und versetze den Rotate in den Update-Modus:",
+"b_recuperar": "Reparieren"
 },
 "it": {
 "janela": "Installa GBDroid",
@@ -1053,6 +1068,9 @@
 "salvar_boot_d": "Su una versione di fabbrica diversa? Salva il bootloader originale e inviacelo per aggiungere il supporto — non viene inviato nulla automaticamente.",
 "b_baixar_pac": "Scarica il firmware",
 "stock_arquivo_d": "Il firmware è grande (~6,6 GB). Se il download automatico continua a fallire, scaricalo dal browser (ripristinabile) e scegli qui il file .pac.",
-"stock_arquivo_ok": "File selezionato ✓ — ora metti il Rotate in modalità aggiornamento e avvia."
+"stock_arquivo_ok": "File selezionato ✓ — ora metti il Rotate in modalità aggiornamento e avvia.",
+"recuperar": "Ripristinare un’installazione interrotta",
+"recuperar_d": "Se l’installazione si è fermata a metà e il Rotate continua a riavviarsi, questo reinstalla GBDroid tramite la modalità aggiornamento — senza scaricare l’intero stock né sbloccare di nuovo. Scegli prima il file GBDroid e metti il Rotate in modalità aggiornamento:",
+"b_recuperar": "Ripristina"
 }
 }

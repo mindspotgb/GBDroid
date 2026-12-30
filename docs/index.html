@@ -68,11 +68,11 @@
 <footer id="rodape"></footer>
 
 <script type="module">
-import { Fastboot, Fdl, instalaPorFastboot, desbloqueia, baixaFdl } from './orquestra.js';
+import { Fastboot, Fdl, instalaPorFastboot, instalaPorFdl, desbloqueia, baixaFdl } from './orquestra.js';
 import { Adb } from './adb.js';
 import { voltaStock, STOCK_PAC } from './stock.js';
 import { ultima, plano as leLista } from './versao.js';
-let fdl = null, adb = null, porAdb = false, fase = '', pacFile = null;   // fase: instalar | desbloquear | stock; pacFile: .pac do stock escolhido
+let fdl = null, adb = null, porAdb = false, fase = '', pacFile = null, recup = false;   // fase: instalar|desbloquear|stock|recuperar; pacFile: .pac do stock; recup: recuperacao pelo FDL
 
 const app = document.getElementById('app');
 let T = {}, idioma = 'pt', nova = null, zip = null, fb = null, estado = {};
@@ -110,7 +110,7 @@ function modalDepuracao() { modal(t('depura'), `<ol>${['d1','d2','d3','d4'].map(
 
 // --- fluxo ---
 function telaInicio() {
-  pacFile = null;
+  pacFile = null; recup = false;
   if (!navigator.usb || !navigator.serial) {
     cartao(`<h2>${esc(t('procura'))}</h2><p>${esc(t('procura_d'))}</p>
       <div class="aviso">Use o Google Chrome ou o Microsoft Edge no computador.</div>`);
@@ -128,12 +128,14 @@ function telaInicio() {
     <div class="linha"><button id="b1">${esc(t('procura'))}</button></div>
     <p class="obs" style="margin-top:14px">
       <a href="#" id="lnovo">${esc(t('desbloquear'))}</a> &nbsp;·&nbsp;
-      <a href="#" id="lstock">${esc(t('stock'))}</a>
+      <a href="#" id="lstock">${esc(t('stock'))}</a> &nbsp;·&nbsp;
+      <a href="#" id="lrec">${esc(t('recuperar'))}</a>
     </p>`);
   document.getElementById('b1').onclick = conecta;
   document.getElementById('lnovo').onclick = e => { e.preventDefault(); telaDesbloquear(); };
   document.getElementById('lfab').onclick = e => { e.preventDefault(); telaDesbloquear(); };
   document.getElementById('lstock').onclick = e => { e.preventDefault(); telaStock(); };
+  document.getElementById('lrec').onclick = e => { e.preventDefault(); telaRecupera(); };
   const dep = document.getElementById('cfdep'); let hov;
   dep.onclick = modalDepuracao;
   dep.onmouseenter = () => { hov = setTimeout(modalDepuracao, 350); };   // abre tambem ao passar o mouse (com uma pausa)
@@ -391,8 +393,46 @@ async function pedeZip(apaga) {
     const [h] = await window.showOpenFilePicker({ types: [{ description: 'GBDroid', accept: { 'application/zip': ['.zip'] } }] }).catch(() => []);
     if (!h) return; zip = await h.getFile();
     try { estado.gravar = await leLista(zip, nova); } catch (e) { return falha(e); }   // antes de reiniciar ou apagar qualquer coisa
-    apaga ? confirmaApagar() : prepararGravacao();
+    recup ? recuperaFdl() : apaga ? confirmaApagar() : prepararGravacao();
   };
+}
+
+// ---- recuperacao de instalacao interrompida (bootloop), pelo FDL: reinstala o GBDroid do zip sem stock ----
+async function telaRecupera() {
+  fase = 'recuperar'; recup = true; estado.nova = true;
+  if (!nova) { cartao(`<h2>${esc(t('procurando_v'))}</h2><div class="barra"><i style="width:30%"></i></div>`); try { nova = await ultima(); } catch (e) { return falha(e); } }
+  pedeZip(true);   // escolhe o arquivo do GBDroid; por recup, segue para a etapa FDL
+}
+
+function recuperaFdl() {
+  cartao(`${passos(1,2)}<h2>${esc(t('recuperar'))}</h2>
+    <p>${esc(t('recuperar_d'))}</p>
+    <div class="aviso">${esc(t('fdl_d'))}</div>
+    <ol>${['f1','f2','f3','f4','f5'].map(k => `<li>${esc(t(k))}</li>`).join('')}</ol>
+    <div class="aviso">${esc(t('f_tela_on'))}</div>
+    <div class="linha"><button id="go" class="perigo">${esc(t('b_recuperar'))}</button>
+      <button id="volta" class="sec">${esc(t('b_cancelar'))}</button></div>
+    <p class="obs" style="margin-top:14px">${esc(t('fdl_driver'))} <a href="#" id="ldf">${esc(t('driver_link'))}</a></p>`);
+  document.getElementById('volta').onclick = telaInicio;
+  document.getElementById('ldf').onclick = e => { e.preventDefault(); telaDriverFdl(recuperaFdl); };
+  document.getElementById('go').onclick = rodaRecupera;
+}
+
+async function rodaRecupera() {
+  const pinta = (etapa, nome, frac) => cartao(`${passos(2,2)}<h2>${esc(etapa === 'gravando' ? t('grava') : t('abrindo'))}</h2>
+    <p>${nome ? '<span style="color:var(--tx3)">(' + esc(nome) + ')</span>' : esc(t('r_achou_d'))}</p>
+    <div class="barra"><i style="width:${Math.round((frac || 0) * 100)}%"></i></div>
+    <div class="quanto">${Math.round((frac || 0) * 100)}%</div>
+    <div class="aviso">${esc(t('nao_mexa'))}</div>`);
+  try {
+    pinta('abrindo', '', 0);
+    const { fdl1, fdl2 } = await baixaFdl();
+    try { fdl = await Fdl.escolhe(); } catch (e) { fdl = null; telaSemSerial(rodaRecupera); return; }
+    await fdl.abre();
+    await instalaPorFdl(fdl, fdl1, fdl2, zip, estado.gravar, (etapa, nome, frac) => pinta(etapa, nome, frac));
+    await fdl.reinicia(); try { await fdl.fecha(); } catch {}
+    pronto();
+  } catch (e) { try { if (fdl) await fdl.fecha(); } catch {} falha(e); }
 }
 function esperaLiga() { return new Promise(r => setTimeout(r, 6000)); }
 
