@@ -72,7 +72,7 @@ import { Fastboot, Fdl, instalaPorFastboot, entraFastbootPorFdl, instalaPorFdl, 
 import { Adb } from './adb.js';
 import { voltaStock, STOCK_PAC } from './stock.js';
 import { ultima, plano as leLista } from './versao.js';
-let fdl = null, adb = null, porAdb = false, fase = '', pacFile = null, recup = false;   // fase: instalar|desbloquear|stock|recuperar; pacFile: .pac do stock; recup: recuperacao pelo FDL
+let fdl = null, adb = null, porAdb = false, fase = '', pacFile = null, recup = false, gravando = false;   // fase: instalar|desbloquear|stock|recuperar; pacFile: .pac do stock; recup: recuperacao pelo FDL; gravando: falha durante gravacao fastboot
 
 const app = document.getElementById('app');
 let T = {}, idioma = 'pt', nova = null, zip = null, fb = null, estado = {};
@@ -110,7 +110,7 @@ function modalDepuracao() { modal(t('depura'), `<ol>${['d1','d2','d3','d4'].map(
 
 // --- fluxo ---
 function telaInicio() {
-  pacFile = null; recup = false;
+  pacFile = null; recup = false; gravando = false;
   if (!navigator.usb || !navigator.serial) {
     cartao(`<h2>${esc(t('procura'))}</h2><p>${esc(t('procura_d'))}</p>
       <div class="aviso">Use o Google Chrome ou o Microsoft Edge no computador.</div>`);
@@ -497,14 +497,25 @@ async function prepararGravacao() {
       <div class="barra"><i style="width:30%"></i></div>`);
     await adb.reboot('bootloader'); try { await adb.fecha(); } catch {}
     await new Promise(r => setTimeout(r, 5000));
-    cartao(`${passos(1,1)}<h2>${esc(t('reinicia'))}</h2><p>${esc(t('continua_d'))}</p>
-      <p class="obs">${esc(t('escolha_usb'))}</p>
-      <div class="linha"><button id="go">${esc(t('b_continuar'))}</button></div>`);
-    document.getElementById('go').onclick = async () => {
-      try { fb = await Fastboot.escolhe(); await fb.abre(); estado.max = parseInt(await fb.var('max-download-size') || '0x8000000', 16); porAdb = false; grava(); }
-      catch (e) { if (e.name !== 'NotFoundError') falha(e); }
-    };
+    pedeFastbootPadrao(false);
   } catch (e) { falha(e); }
+}
+
+function pedeFastbootPadrao(naoAchou = false) {
+  cartao(`${passos(1,1)}<h2>${esc(t('reinicia'))}</h2><p>${esc(t('continua_d'))}</p>
+    <p class="obs">${esc(t('escolha_usb'))}</p>
+    ${naoAchou ? `<div class="aviso">${esc(t('driver_falta'))}</div>` : ''}
+    <div class="linha"><button id="go">${esc(t(naoAchou ? 'b_denovo' : 'b_continuar'))}</button>
+      ${naoAchou ? `<button id="drv" class="sec">${esc(t('driver_link'))}</button>` : ''}
+      <button id="volta" class="sec">${esc(t('b_cancelar'))}</button></div>
+    ${naoAchou ? '' : `<p class="obs" style="margin-top:14px">${esc(t('driver_falta'))} <a href="#" id="ld">${esc(t('driver_link'))}</a></p>`}`);
+  document.getElementById('volta').onclick = telaInicio;
+  const ld = document.getElementById('ld') || document.getElementById('drv');
+  if (ld) ld.onclick = e => { e.preventDefault(); telaDriver(() => pedeFastbootPadrao(naoAchou)); };
+  document.getElementById('go').onclick = async () => {
+    try { fb = await Fastboot.escolhe(); await fb.abre(); estado.max = parseInt(await fb.var('max-download-size') || '0x8000000', 16); porAdb = false; grava(); }
+    catch (e) { if (e.name === 'NotFoundError') pedeFastbootPadrao(true); else falha(e); }
+  };
 }
 
 async function grava() {
@@ -529,7 +540,9 @@ async function grava() {
   let vivo = Date.now();
   const diz = (etapa, nome, frac) => { vivo = Date.now(); pinta(etapa, nome, frac); };
   try {
+    gravando = true;
     await instalaPorFastboot(fb, zip, estado, estado.max, diz);
+    gravando = false;
     pinta('ligando', '', 1); await esperaLiga();
     pronto();
   } catch (e) { falha(e); }
@@ -568,13 +581,17 @@ function falha(e) {
   else if (/respondeu|respond/i.test(m)) m = t('x_semresposta');
   const rel = relatorioErro(raw);
   const dump = e && e.dump;   // bootloader original lido do aparelho (so nas falhas de uboot/spl)
+  const interrompeu = gravando && !!zip && !!estado.gravar;   // caiu no meio da gravacao -> oferece recuperacao direta
+  gravando = false;
   cartao(`<h2>${esc(t('parou'))}</h2><p>${esc(m)}</p>
     <p class="obs" style="margin-top:12px">${esc(t('relatorio_d'))}</p>
     ${dump ? `<p class="obs" style="margin-top:8px">${esc(t('salvar_boot_d'))}</p>` : ''}
-    <div class="linha"><button id="rt">${esc(t('b_denovo'))}</button>
+    <div class="linha">${interrompeu ? `<button id="rec">${esc(t('recuperar'))}</button>` : ''}
+      <button id="rt" class="${interrompeu ? 'sec' : ''}">${esc(t('b_denovo'))}</button>
       ${dump ? `<button id="sb" class="sec">${esc(t('b_salvar_boot'))}</button>` : ''}
       <button id="cp" class="sec">${esc(t('b_copiar'))}</button>
       <button id="rp" class="sec">${esc(t('b_relatar'))}</button></div>`, 'erro');
+  if (interrompeu) document.getElementById('rec').onclick = () => { fase = 'recuperar'; recup = true; fb = null; estado.nova = true; recuperaFdl(); };
   document.getElementById('rt').onclick = telaInicio;
   if (dump) document.getElementById('sb').onclick = async () => { for (const [nome, bytes, sha] of dump) await salvaCopia(nome + '-' + String(sha).slice(0, 8) + '.img', bytes); };
   document.getElementById('cp').onclick = async () => { try { await navigator.clipboard.writeText(rel); document.getElementById('cp').textContent = '✓ ' + t('b_copiar'); } catch {} };
