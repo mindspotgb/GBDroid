@@ -70,9 +70,9 @@
 <script type="module">
 import { Fastboot, Fdl, instalaPorFastboot, desbloqueia, baixaFdl } from './orquestra.js';
 import { Adb } from './adb.js';
-import { voltaStock } from './stock.js';
+import { voltaStock, STOCK_PAC } from './stock.js';
 import { ultima, plano as leLista } from './versao.js';
-let fdl = null, adb = null, porAdb = false, fase = '';   // fase: instalar | desbloquear | stock (para o relatorio de erro)
+let fdl = null, adb = null, porAdb = false, fase = '', pacFile = null;   // fase: instalar | desbloquear | stock; pacFile: .pac do stock escolhido
 
 const app = document.getElementById('app');
 let T = {}, idioma = 'pt', nova = null, zip = null, fb = null, estado = {};
@@ -110,6 +110,7 @@ function modalDepuracao() { modal(t('depura'), `<ol>${['d1','d2','d3','d4'].map(
 
 // --- fluxo ---
 function telaInicio() {
+  pacFile = null;
   if (!navigator.usb || !navigator.serial) {
     cartao(`<h2>${esc(t('procura'))}</h2><p>${esc(t('procura_d'))}</p>
       <div class="aviso">Use o Google Chrome ou o Microsoft Edge no computador.</div>`);
@@ -220,12 +221,27 @@ function telaStock() {
   cartao(`${passos(0,0)}<h2>${esc(t('stock'))}</h2>
     <p>${esc(t('stock_d'))}</p>
     <div class="aviso">${esc(t('stock_aviso'))}</div>
+    <p class="obs" style="margin-top:12px">${esc(t('stock_arquivo_d'))}</p>
+    <div class="linha">
+      <a href="${STOCK_PAC.url}" download><button class="sec">${esc(t('b_baixar_pac'))}</button></a>
+      <button id="esc" class="sec">${esc(t('b_arquivo'))}</button>
+    </div>
+    <p id="pacok" class="obs" style="margin-top:6px;color:var(--vd)">${pacFile ? esc(t('stock_arquivo_ok')) : ''}</p>
     <p style="margin:14px 0 2px;font-weight:600">${esc(t('fdl_d'))}</p>
     <ol>${['f1','f2','f3','f4','f5'].map(k => `<li>${esc(t(k))}</li>`).join('')}</ol>
+    <div class="aviso">${esc(t('f_tela_on'))}</div>
     <div class="linha"><button id="go" class="perigo">${esc(t('b_stock'))}</button>
-      <button id="volta" class="sec">${esc(t('b_cancelar'))}</button></div>`);
+      <button id="volta" class="sec">${esc(t('b_cancelar'))}</button></div>
+    <p class="obs" style="margin-top:14px">${esc(t('fdl_driver'))} <a href="#" id="ldf">${esc(t('driver_link'))}</a></p>`);
   document.getElementById('volta').onclick = telaInicio;
   document.getElementById('go').onclick = rodaStock;
+  document.getElementById('ldf').onclick = e => { e.preventDefault(); telaDriverFdl(telaStock); };
+  document.getElementById('esc').onclick = async () => {
+    const [h] = await window.showOpenFilePicker({ types: [{ description: 'firmware .pac', accept: { 'application/octet-stream': ['.pac'] } }] }).catch(() => []);
+    if (!h) return; const f = await h.getFile();
+    if (f.size !== STOCK_PAC.bytes) { document.getElementById('pacok').style.color = 'var(--am)'; document.getElementById('pacok').textContent = t('x_arquivo', f.name); return; }
+    pacFile = f; document.getElementById('pacok').style.color = 'var(--vd)'; document.getElementById('pacok').textContent = t('stock_arquivo_ok');
+  };
 }
 
 async function rodaStock() {
@@ -243,7 +259,7 @@ async function rodaStock() {
       if (etapa === 'baixando') pinta(t('baixando'), frac);
       else if (etapa === 'gravando') pinta(t('stock_grava'), frac, nome);
       else pinta(t('stock_grava'), 1);
-    });
+    }, pacFile);
     await fdl.reinicia(); try { await fdl.fecha(); } catch {}
     cartao(`<div class="fim"><div class="tic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l6 6L20 6"/></svg></div>
       <h2>${esc(t('stock'))}</h2><p>${esc(t('solte'))}</p></div>`, '');

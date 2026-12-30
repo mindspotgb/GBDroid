@@ -170,7 +170,10 @@
 "relatorio_d": "This helps us fix it. Nothing is sent automatically — you review the report before sending.",
 "gamma_nota": "Already on a custom system (e.g. GammaOS, which already unlocks the bootloader)? You don’t need to unlock again — go back and install directly. Use unlock only if the device is still locked.",
 "b_salvar_boot": "Save original bootloader",
-"salvar_boot_d": "On a different factory version? Save your original bootloader and send it to us so we can add support — nothing is sent automatically."
+"salvar_boot_d": "On a different factory version? Save your original bootloader and send it to us so we can add support — nothing is sent automatically.",
+"b_baixar_pac": "Download the firmware",
+"stock_arquivo_d": "The firmware is large (~6.6 GB). If the automatic download keeps failing, download it in your browser (which can resume) and pick the .pac file here.",
+"stock_arquivo_ok": "File selected ✓ — now put the Rotate in update mode and start."
 },
 "pt": {
 "janela": "Instalar o GBDroid",
@@ -343,7 +346,10 @@
 "relatorio_d": "Isto ajuda a corrigir. Nada é enviado automaticamente — você revisa o relatório antes de enviar.",
 "gamma_nota": "Já está num sistema custom (ex.: GammaOS, que já destrava o bootloader)? Não precisa desbloquear de novo — volte e instale direto. Use o desbloqueio só se o aparelho ainda estiver trancado.",
 "b_salvar_boot": "Salvar bootloader original",
-"salvar_boot_d": "Está numa versão de fábrica diferente? Salve o bootloader original e envie para a gente, para darmos suporte — nada é enviado automaticamente."
+"salvar_boot_d": "Está numa versão de fábrica diferente? Salve o bootloader original e envie para a gente, para darmos suporte — nada é enviado automaticamente.",
+"b_baixar_pac": "Baixar o firmware",
+"stock_arquivo_d": "O firmware é grande (~6,6 GB). Se o download automático ficar falhando, baixe pelo navegador (que retoma) e escolha o arquivo .pac aqui.",
+"stock_arquivo_ok": "Arquivo selecionado ✓ — agora coloque o Rotate em modo de atualização e inicie."
 },
 "es": {
 "janela": "Instalar GBDroid",
@@ -516,7 +522,10 @@
 "relatorio_d": "Esto ayuda a corregirlo. No se envía nada automáticamente — revisas el informe antes de enviar.",
 "gamma_nota": "¿Ya estás en un sistema personalizado (p. ej. GammaOS, que ya desbloquea el bootloader)? No necesitas desbloquear de nuevo — vuelve e instala directamente. Usa el desbloqueo solo si el aparato sigue bloqueado.",
 "b_salvar_boot": "Guardar bootloader original",
-"salvar_boot_d": "¿En una versión de fábrica distinta? Guarda el bootloader original y envíanoslo para darle soporte — no se envía nada automáticamente."
+"salvar_boot_d": "¿En una versión de fábrica distinta? Guarda el bootloader original y envíanoslo para darle soporte — no se envía nada automáticamente.",
+"b_baixar_pac": "Descargar el firmware",
+"stock_arquivo_d": "El firmware es grande (~6,6 GB). Si la descarga automática sigue fallando, descárgalo en el navegador (que reanuda) y elige aquí el archivo .pac.",
+"stock_arquivo_ok": "Archivo seleccionado ✓ — ahora pon el Rotate en modo de actualización e inicia."
 },
 "fr": {
 "janela": "Installer GBDroid",
@@ -689,7 +698,10 @@
 "relatorio_d": "Cela nous aide à corriger. Rien n’est envoyé automatiquement — vous vérifiez le rapport avant de l’envoyer.",
 "gamma_nota": "Déjà sur un système personnalisé (ex. GammaOS, qui déverrouille déjà le bootloader) ? Pas besoin de redéverrouiller — revenez et installez directement. N’utilisez le déverrouillage que si l’appareil est encore verrouillé.",
 "b_salvar_boot": "Enregistrer le bootloader d’origine",
-"salvar_boot_d": "Sur une version d’usine différente ? Enregistrez le bootloader d’origine et envoyez-le-nous pour qu’on ajoute le support — rien n’est envoyé automatiquement."
+"salvar_boot_d": "Sur une version d’usine différente ? Enregistrez le bootloader d’origine et envoyez-le-nous pour qu’on ajoute le support — rien n’est envoyé automatiquement.",
+"b_baixar_pac": "Télécharger le firmware",
+"stock_arquivo_d": "Le firmware est volumineux (~6,6 Go). Si le téléchargement automatique échoue sans cesse, téléchargez-le dans le navigateur (reprise possible) et choisissez le fichier .pac ici.",
+"stock_arquivo_ok": "Fichier sélectionné ✓ — mettez maintenant le Rotate en mode mise à jour et démarrez."
 },
 "de": {
 "janela": "GBDroid installieren",
@@ -862,7 +874,10 @@
 "relatorio_d": "Das hilft uns bei der Behebung. Es wird nichts automatisch gesendet — du prüfst den Bericht vor dem Senden.",
 "gamma_nota": "Schon auf einem Custom-System (z. B. GammaOS, das den Bootloader bereits entsperrt)? Du musst nicht erneut entsperren — geh zurück und installiere direkt. Nutze das Entsperren nur, wenn das Gerät noch gesperrt ist.",
 "b_salvar_boot": "Original-Bootloader speichern",
-"salvar_boot_d": "Auf einer anderen Werksversion? Speichere den Original-Bootloader und sende ihn uns, damit wir Support ergänzen — es wird nichts automatisch gesendet."
+"salvar_boot_d": "Auf einer anderen Werksversion? Speichere den Original-Bootloader und sende ihn uns, damit wir Support ergänzen — es wird nichts automatisch gesendet.",
+"b_baixar_pac": "Firmware herunterladen",
+"stock_arquivo_d": "Die Firmware ist groß (~6,6 GB). Wenn der automatische Download immer wieder fehlschlägt, lade sie im Browser (fortsetzbar) und wähle hier die .pac-Datei.",
+"stock_arquivo_ok": "Datei ausgewählt ✓ — versetze den Rotate jetzt in den Update-Modus und starte."
 },
 "it": {
 "janela": "Installa GBDroid",
@@ -1035,6 +1050,9 @@
 "relatorio_d": "Ci aiuta a correggere. Non viene inviato nulla automaticamente — controlli il rapporto prima di inviarlo.",
 "gamma_nota": "Sei già su un sistema personalizzato (es. GammaOS, che sblocca già il bootloader)? Non devi sbloccare di nuovo — torna e installa direttamente. Usa lo sblocco solo se il dispositivo è ancora bloccato.",
 "b_salvar_boot": "Salva bootloader originale",
-"salvar_boot_d": "Su una versione di fabbrica diversa? Salva il bootloader originale e inviacelo per aggiungere il supporto — non viene inviato nulla automaticamente."
+"salvar_boot_d": "Su una versione di fabbrica diversa? Salva il bootloader originale e inviacelo per aggiungere il supporto — non viene inviato nulla automaticamente.",
+"b_baixar_pac": "Scarica il firmware",
+"stock_arquivo_d": "Il firmware è grande (~6,6 GB). Se il download automatico continua a fallire, scaricalo dal browser (ripristinabile) e scegli qui il file .pac.",
+"stock_arquivo_ok": "File selezionato ✓ — ora metti il Rotate in modalità aggiornamento e avvia."
 }
 }
