@@ -7,9 +7,14 @@ import { Fdl } from './fdl.js';
 import { instala as gravaImagens } from './grava.js';
 import { spl as corrigeSpl, uboot as corrigeUboot, shaHex } from './desbloqueio.js';
 
-// SHA-256 ja provados do bootloader destravado (iguais aos do instalador do PC).
+// SHA-256 ja provados do bootloader destravado (iguais aos do instalador do PC). O U-Boot aceita mais de
+// um resultado porque ha revisoes de fabrica que so diferem na data de compilacao (os 7 patches e o codigo
+// sao identicos, conferidos offset a offset): cada SHA aqui foi gerado a partir do stock real do aparelho.
 const SPL_PRONTO = '8228762b753083f190e73a3e02f02f2ce2d4e3aa7a5ae434863702c1b9d01ad0';
-const UBOOT_PRONTO = '011e3a6e3f88ba9d087b16a8cb378a8203b03858544f75e7effda2e806974a49';
+const UBOOT_PRONTOS = new Set([
+  '011e3a6e3f88ba9d087b16a8cb378a8203b03858544f75e7effda2e806974a49',   // stock V1.44 (build Jun 21 2026)
+  'f378a41e189e1316cdc38fe0121316187ad95480599c1f05bb0ef4bef3354304',   // revisao do uboot 81d16896 (build May 15 2026) -- so a data difere
+]);
 const SPL_TAM = 4194304, UBOOT_TAM = 3145728;
 
 /**
@@ -35,7 +40,7 @@ export async function desbloqueia(fdl, fdl1, fdl2, onCopia, diz) {
   diz('desb_grava');
   const s0 = await fdl.le('splloader', SPL_TAM), u0 = await fdl.le('uboot_b', UBOOT_TAM);
   const shaS = await shaHex(s0), shaU = await shaHex(u0);
-  const sOk = shaS === SPL_PRONTO, uOk = shaU === UBOOT_PRONTO;
+  const sOk = shaS === SPL_PRONTO, uOk = UBOOT_PRONTOS.has(shaU);
   // Se o patch falha ou o resultado nao bate, o stock lido do aparelho e de outra versao (ou veio corrompido):
   // o erro leva o SHA e o tamanho do que foi lido, para o relatorio identificar a revisao sem expor dados pessoais.
   // No erro, anexa o bootloader original lido (dump) para o usuario poder salvar e nos enviar (opt-in),
@@ -44,7 +49,7 @@ export async function desbloqueia(fdl, fdl1, fdl2, onCopia, diz) {
   let spl, ub;
   try { spl = sOk ? s0 : await corrigeSpl(s0); if (await shaHex(spl) !== SPL_PRONTO) throw 0; }
   catch (e) { throw erro('spl', shaS, s0.length); }
-  try { ub = uOk ? u0 : await corrigeUboot(u0); if (await shaHex(ub) !== UBOOT_PRONTO) throw 0; }
+  try { ub = uOk ? u0 : await corrigeUboot(u0); if (!UBOOT_PRONTOS.has(await shaHex(ub))) throw 0; }
   catch (e) { throw erro('uboot', shaU, u0.length); }
   if (!sOk && onCopia) await onCopia('splloader-' + (await shaHex(s0)).slice(0, 8) + '.img', s0);
   if (!uOk && onCopia) await onCopia('uboot_b-' + (await shaHex(u0)).slice(0, 8) + '.img', u0);
