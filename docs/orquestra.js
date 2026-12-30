@@ -53,20 +53,26 @@ export async function desbloqueia(fdl, fdl1, fdl2, onCopia, diz) {
 
 function igual(a, b) { if (a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; }
 
-// Firmware oficial da Anbernic (mesmo link e offsets provados no emergencia.py/instalador).
+// FDL1/FDL2 (carregadores do modo de atualizacao), servidos ao lado da pagina (mesmo dominio: sem CORS,
+// sem Google Drive). Sao extraidos do firmware oficial; a pagina confere o SHA-256 ao baixar.
 export const FIRMWARE = {
-  url: 'https://drive.usercontent.google.com/download?export=download&confirm=t&id=1dPmJk1nY9gvTtups1CF1hXQ-WHGoiF3P',
-  fdl1: [185304, 60068, '367f85f177e17b5568677f18da047e6f9bf320804591dd5e5ab32f9bee03ec43'],
-  fdl2: [245372, 895364, '8ee9dde679aeb0e6b3cf065bcc790364aa6b2b53535124716c56a0bef777ce7c'],
+  fdl1: ['fdl1.bin', 60068, '367f85f177e17b5568677f18da047e6f9bf320804591dd5e5ab32f9bee03ec43'],
+  fdl2: ['fdl2.bin', 895364, '8ee9dde679aeb0e6b3cf065bcc790364aa6b2b53535124716c56a0bef777ce7c'],
 };
 
-// Le FDL1/FDL2 do firmware oficial pela pagina, por Range (sem baixar os 6,6 GB); confere o SHA-256.
+// Baixa FDL1/FDL2 (do mesmo servidor da pagina) e confere o SHA-256. Tenta de novo em falha de rede.
 export async function baixaFdl(fw = FIRMWARE) {
-  const trecho = async ([off, len, sha]) => {
-    const r = await fetch(fw.url, { headers: { Range: `bytes=${off}-${off + len - 1}` } });
-    const b = new Uint8Array(await r.arrayBuffer());
-    if (b.length !== len || await shaHex(b) !== sha) throw new Error('firmware');
-    return b;
+  const trecho = async ([arq, len, sha]) => {
+    let erro;
+    for (let t = 0; t < 3; t++) {
+      try {
+        const r = await fetch(arq, { cache: 'no-store' }); if (!r.ok) throw new Error('firmware ' + r.status);
+        const b = new Uint8Array(await r.arrayBuffer());
+        if (b.length !== len || await shaHex(b) !== sha) throw new Error('firmware');
+        return b;
+      } catch (e) { erro = e; await new Promise(f => setTimeout(f, 800 * (t + 1))); }
+    }
+    throw erro;
   };
   return { fdl1: await trecho(fw.fdl1), fdl2: await trecho(fw.fdl2) };
 }
