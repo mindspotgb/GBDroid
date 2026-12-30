@@ -123,6 +123,7 @@ function telaInicio() {
       <li>${esc(t('cf2'))}</li>
       <li>${esc(t('cf3'))}</li>
     </ol>
+    <div class="aviso">${esc(t('fab_primeiro'))} <a href="#" id="lfab">${esc(t('desbloquear'))}</a></div>
     <div class="linha"><button id="b1">${esc(t('procura'))}</button></div>
     <p class="obs" style="margin-top:14px">
       <a href="#" id="lnovo">${esc(t('desbloquear'))}</a> &nbsp;·&nbsp;
@@ -130,6 +131,7 @@ function telaInicio() {
     </p>`);
   document.getElementById('b1').onclick = conecta;
   document.getElementById('lnovo').onclick = e => { e.preventDefault(); telaDesbloquear(); };
+  document.getElementById('lfab').onclick = e => { e.preventDefault(); telaDesbloquear(); };
   document.getElementById('lstock').onclick = e => { e.preventDefault(); telaStock(); };
   const dep = document.getElementById('cfdep'); let hov;
   dep.onclick = modalDepuracao;
@@ -143,10 +145,43 @@ function telaDesbloquear() {
     <p>${esc(t('desbloquear_d'))}</p>
     <div class="aviso">${esc(t('fdl_d'))}</div>
     <ol>${['f1','f2','f3','f4','f5'].map(k => `<li>${esc(t(k))}</li>`).join('')}</ol>
+    <div class="aviso">${esc(t('f_tela_on'))}</div>
     <div class="linha"><button id="go" class="perigo">${esc(t('b_desbloquear'))}</button>
-      <button id="volta" class="sec">${esc(t('b_cancelar'))}</button></div>`);
+      <button id="volta" class="sec">${esc(t('b_cancelar'))}</button></div>
+    <p class="obs" style="margin-top:14px">${esc(t('fdl_driver'))} <a href="#" id="ldf">${esc(t('driver_link'))}</a></p>`);
   document.getElementById('volta').onclick = telaInicio;
   document.getElementById('go').onclick = rodaDesbloqueio;
+  document.getElementById('ldf').onclick = e => { e.preventDefault(); telaDriverFdl(telaDesbloquear); };
+}
+
+// Driver do modo de atualizacao (FDL / serial 1782:4D00): no Windows precisa do driver serial da Unisoc
+// (sprdvcom, do UnisocTools oficial) -- NAO e o mesmo driver do fastboot. No celular Android nao precisa.
+function telaDriverFdl(volta) {
+  cartao(`${passos(0,0)}<h2>${esc(t('driver_link'))}</h2>
+    <ol>
+      <li>${esc(t('drvf1'))}</li>
+      <li>${esc(t('drvf2'))}</li>
+      <li>${esc(t('drvf3'))}</li>
+    </ol>
+    <div class="linha">
+      <a href="https://github.com/TheGammaSqueeze/GammaOSNext/releases/download/v1.4.1-ANBERNICRGROTATE/UnisocTools_RG_ROTATE.zip" target="_blank" rel="noopener"><button class="sec">${esc(t('b_baixar_driver'))}</button></a>
+      <button id="volta">${esc(t('b_continuar'))}</button>
+    </div>`);
+  document.getElementById('volta').onclick = () => (volta || telaDesbloquear)();
+}
+
+// O Rotate nao apareceu na lista de portas: quase sempre e por nao estar em modo de atualizacao (tela
+// precisa ficar APAGADA) ou por faltar o driver serial da Unisoc. Orienta e deixa tentar de novo.
+function telaSemSerial(retry) {
+  cartao(`${passos(0,0)}<h2>${esc(t('sem_serial'))}</h2>
+    <p>${esc(t('sem_serial_d'))}</p>
+    <ol><li>${esc(t('ss1'))}</li><li>${esc(t('ss2'))}</li><li>${esc(t('ss3'))}</li></ol>
+    <div class="linha"><button id="go">${esc(t('b_denovo'))}</button>
+      <button id="drv" class="sec">${esc(t('driver_link'))}</button>
+      <button id="volta" class="sec">${esc(t('b_cancelar'))}</button></div>`, '');
+  document.getElementById('go').onclick = retry;
+  document.getElementById('drv').onclick = () => telaDriverFdl(() => telaSemSerial(retry));
+  document.getElementById('volta').onclick = telaInicio;
 }
 
 async function rodaDesbloqueio() {
@@ -157,7 +192,8 @@ async function rodaDesbloqueio() {
   try {
     pinta(t('baixando'), 0);
     const { fdl1, fdl2 } = await baixaFdl();
-    fdl = await Fdl.escolhe(); await fdl.abre();
+    try { fdl = await Fdl.escolhe(); } catch (e) { fdl = null; telaSemSerial(rodaDesbloqueio); return; }
+    await fdl.abre();
     pinta(t('desb_grava'), .1);
     const copia = async (nome, bytes) => salvaCopia(nome, bytes);   // guarda o original no PC do usuario
     await desbloqueia(fdl, fdl1, fdl2, copia, (ev, a) => { if (ev === 'barra') pinta(t('desb_grava'), .1 + .9 * a); else pinta(t(ev), .1); });
@@ -197,7 +233,8 @@ async function rodaStock() {
     <div class="aviso">${esc(t('nao_mexa'))}</div>`);
   try {
     pinta(t('baixando'), 0);
-    fdl = await Fdl.escolhe(); await fdl.abre();
+    try { fdl = await Fdl.escolhe(); } catch (e) { fdl = null; telaSemSerial(rodaStock); return; }
+    await fdl.abre();
     await voltaStock(fdl, (etapa, frac, nome) => {
       if (etapa === 'baixando') pinta(t('baixando'), frac);
       else if (etapa === 'gravando') pinta(t('stock_grava'), frac, nome);
@@ -406,6 +443,8 @@ function falha(e) {
   else if (m.startsWith('x_zip|')) m = t('x_arquivo', t('b_arquivo'));
   else if (m.startsWith('x_consulta|')) m = t('x_consulta');
   else if (/failed to fetch|networkerror|load failed|\bfirmware\b/i.test(m)) m = t('x_baixafirmware');
+  else if (/\bx_usb\b|transfer error|transferin|transferout/i.test(m)) m = t('x_usb');
+  else if (/^(uboot|spl)$/i.test(m)) m = t('x_bootloader');
   cartao(`<h2>${esc(t('parou'))}</h2><p>${esc(m)}</p>
     <div class="linha"><button id="rt">${esc(t('b_denovo'))}</button></div>`, 'erro');
   document.getElementById('rt').onclick = telaInicio;

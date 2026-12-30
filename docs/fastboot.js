@@ -14,11 +14,31 @@ export class Fastboot {
     throw new Error('interface fastboot');
   }
   async fecha() { try { await this.d.releaseInterface(this.i); } finally { await this.d.close(); } }
+  // Transferencias com recuperacao: um engasgo de USB (cabo/porta/hub) faz o transferIn/Out falhar ou
+  // travar ("stall"); limpa o travamento e tenta de novo algumas vezes antes de desistir, com mensagem clara.
+  async tOut(dados, tentativas = 4) {
+    let err; for (let t = 0; t < tentativas; t++) {
+      try { const x = await this.d.transferOut(this.out, dados); if (x.status === 'ok') return x;
+        if (x.status === 'stall') { await this.d.clearHalt('out', this.out); continue; } err = new Error('x_usb'); }
+      catch (e) { err = e; try { await this.d.clearHalt('out', this.out); } catch {} }
+      await new Promise(r => setTimeout(r, 150 * (t + 1)));
+    }
+    this.log('! envio falhou: ' + (err && err.message)); throw new Error('x_usb');
+  }
+  async tIn(n = 256, tentativas = 4) {
+    let err; for (let t = 0; t < tentativas; t++) {
+      try { const x = await this.d.transferIn(this.in, n); if (x.status === 'ok') return x;
+        if (x.status === 'stall') { await this.d.clearHalt('in', this.in); continue; } err = new Error('x_usb'); }
+      catch (e) { err = e; try { await this.d.clearHalt('in', this.in); } catch {} }
+      await new Promise(r => setTimeout(r, 150 * (t + 1)));
+    }
+    this.log('! leitura falhou: ' + (err && err.message)); throw new Error('x_usb');
+  }
   async manda(c) {   // INFO traz avisos; OKAY e DATA encerram; FAIL e erro
     this.log('> ' + c);
-    const r = await this.d.transferOut(this.out, new TextEncoder().encode(c)); if (r.status !== 'ok') throw new Error('envio: ' + r.status);
+    await this.tOut(new TextEncoder().encode(c));
     for (const info = [];;) {
-      const x = await this.d.transferIn(this.in, 256); if (x.status !== 'ok') throw new Error('leitura: ' + x.status);
+      const x = await this.tIn(256);
       const s = new TextDecoder().decode(x.data), k = s.slice(0, 4), v = s.slice(4);
       this.log('< ' + s);
       if (k === 'INFO') info.push(v); else if (k === 'OKAY' || k === 'DATA') return {k, v, info}; else throw new Error(v || s);
@@ -34,11 +54,11 @@ export class Fastboot {
     if (esperado !== dados.length) { this.log('! DATA ' + esperado + ' != ' + dados.length); throw new Error('download tamanho ' + esperado); }
     for (let o = 0; o < dados.length; o += 1 << 20) {
       const p = dados.subarray(o, Math.min(o + (1 << 20), dados.length));
-      const x = await this.d.transferOut(this.out, p); if (x.status !== 'ok') throw new Error('envio: ' + x.status);
+      await this.tOut(p);
       if (onProgress) onProgress(Math.min(o + (1 << 20), dados.length));
     }
     // depois dos dados o aparelho responde OKAY (ou FAIL)
-    for (;;) { const x = await this.d.transferIn(this.in, 256); const s = new TextDecoder().decode(x.data); this.log('<< ' + s);
+    for (;;) { const x = await this.tIn(256); const s = new TextDecoder().decode(x.data); this.log('<< ' + s);
       if (s.startsWith('OKAY')) return; if (s.startsWith('INFO')) continue; throw new Error('download: ' + s.slice(4)); }
   }
   /** Grava na particao o que foi enviado por download. */
