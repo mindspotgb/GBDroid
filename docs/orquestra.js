@@ -30,6 +30,18 @@ export async function instalaPorFastboot(fb, zip, plano, maxDownload, diz) {
 }
 
 /**
+ * Recuperacao rapida de aparelho em bootloop: pelo FDL, marca na miscdata (comando 0x2A = BSL_CMD_SET_FIRST_MODE,
+ * modo 0x18 = FASTBOOT_MODE, one-shot — o U-Boot limpa a flag automaticamente ao ler) e reinicia direto em
+ * fastboot (WebUSB), onde a gravacao do GBDroid leva ~70 s em vez de horas pelo FDL.
+ */
+export async function entraFastbootPorFdl(fdl, fdl1, fdl2) {
+  await fdl.ola(); await fdl.carrega(0x5500, fdl1);
+  fdl.modo(false); await fdl.ola(); await fdl.carrega(0x9EFFFE00, fdl2);
+  await fdl.cmd(0x2a, Fdl.le32(0x18), [0x80], 10000);
+  await fdl.reinicia();
+}
+
+/**
  * Recuperacao de instalacao interrompida: grava o GBDroid (do zip) pelo FDL, sem stock, sem fastboot e sem
  * re-desbloquear. Para quando a gravacao por fastboot caiu no meio (tombo de USB) e o aparelho ficou em
  * bootloop. Confere cada imagem por SHA e grava no lado B; o super (sparse) e expandido para raw, que e o

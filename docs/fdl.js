@@ -7,11 +7,12 @@ function soma(b, n, rx) { let s = 0, i = 0; for (; i + 1 < n; i += 2) s += b[i] 
 
 export class Fdl {
   static FILTRO = { usbVendorId: 0x1782, usbProductId: 0x4d00 };
-  constructor(p) { this.p = p; this.ac = []; this.rom = true; }
+  constructor(p) { this.p = p; this.ac = []; this.rom = true; this._esp = null; }
+  _acorda() { if (this._esp) { const f = this._esp; this._esp = null; f(); } }
   static async escolhe(todas) { return new Fdl(await navigator.serial.requestPort(todas ? {} : { filters: [Fdl.FILTRO] })); }
   async abre() {
     await this.p.open({ baudRate: 115200, bufferSize: 1 << 20 }); this.w = this.p.writable.getWriter(); this.r = this.p.readable.getReader();
-    this.lendo = (async () => { try { for (;;) { const { value, done } = await this.r.read(); if (done) return; for (const x of value) this.ac.push(x); } } catch (e) { this.falha = e; } })();
+    this.lendo = (async () => { try { for (;;) { const { value, done } = await this.r.read(); if (done) { this._acorda(); return; } for (const x of value) this.ac.push(x); this._acorda(); } } catch (e) { this.falha = e; this._acorda(); } })();
   }
   async fecha() { try { await this.r.cancel(); await this.lendo; this.r.releaseLock(); this.w.releaseLock(); } finally { await this.p.close(); } }
 
@@ -34,8 +35,18 @@ export class Fdl {
   }
   async recebe(ms) {
     const fim = Date.now() + ms;
-    while (Date.now() < fim) { if (this.falha) throw this.falha; const q = this.pegaQuadro(); if (q) { this.ultCod = q.cod; return q.dados; } await new Promise(r => setTimeout(r, 15)); }
-    throw new Error('o Rotate não respondeu');
+    for (;;) {
+      if (this.falha) throw this.falha;
+      const q = this.pegaQuadro();
+      if (q) { this.ultCod = q.cod; return q.dados; }
+      const resta = fim - Date.now();
+      if (resta <= 0) throw new Error('o Rotate não respondeu');
+      await new Promise(r => {
+        const ac = () => { clearTimeout(t); r(); };
+        const t = setTimeout(() => { if (this._esp === ac) this._esp = null; r(); }, resta);
+        this._esp = ac;
+      });
+    }
   }
   async cmd(cod, dados, ok, ms = 15000) {
     await this.escreve(this.quadroEnvio(cod, dados || [])); const d = await this.recebe(ms);

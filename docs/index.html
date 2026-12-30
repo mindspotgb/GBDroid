@@ -68,7 +68,7 @@
 <footer id="rodape"></footer>
 
 <script type="module">
-import { Fastboot, Fdl, instalaPorFastboot, instalaPorFdl, desbloqueia, baixaFdl } from './orquestra.js';
+import { Fastboot, Fdl, instalaPorFastboot, entraFastbootPorFdl, desbloqueia, baixaFdl } from './orquestra.js';
 import { Adb } from './adb.js';
 import { voltaStock, STOCK_PAC } from './stock.js';
 import { ultima, plano as leLista } from './versao.js';
@@ -339,7 +339,7 @@ function semAparelho() {
 
 // Orientacao de driver (Windows). Num PC leigo limpo o driver do Google costuma faltar para o modo de
 // atualizacao; o do desbloqueio (Unisoc) vem do UnisocTools. Num celular Android nao precisa de driver.
-function telaDriver() {
+function telaDriver(volta) {
   cartao(`${passos(0,0)}<h2>${esc(t('driver_link'))}</h2>
     <ol>
       <li>${esc(t('drv1'))}</li>
@@ -350,7 +350,7 @@ function telaDriver() {
       <a href="https://developer.android.com/studio/run/win-usb" target="_blank" rel="noopener"><button class="sec">${esc(t('b_pagina'))}</button></a>
       <button id="volta">${esc(t('b_continuar'))}</button>
     </div>`);
-  document.getElementById('volta').onclick = semAparelho;
+  document.getElementById('volta').onclick = () => (volta || semAparelho)();
 }
 
 async function escolhe() {
@@ -399,7 +399,7 @@ async function pedeZip(apaga) {
 
 // ---- recuperacao de instalacao interrompida (bootloop), pelo FDL: reinstala o GBDroid do zip sem stock ----
 async function telaRecupera() {
-  fase = 'recuperar'; recup = true; estado.nova = true;
+  fase = 'recuperar'; recup = true; fb = null; estado.nova = true;
   if (!nova) { cartao(`<h2>${esc(t('procurando_v'))}</h2><div class="barra"><i style="width:30%"></i></div>`); try { nova = await ultima(); } catch (e) { return falha(e); } }
   pedeZip(true);   // escolhe o arquivo do GBDroid; por recup, segue para a etapa FDL
 }
@@ -419,20 +419,37 @@ function recuperaFdl() {
 }
 
 async function rodaRecupera() {
-  const pinta = (etapa, nome, frac) => cartao(`${passos(2,2)}<h2>${esc(etapa === 'gravando' ? t('grava') : t('abrindo'))}</h2>
-    <p>${nome ? '<span style="color:var(--tx3)">(' + esc(nome) + ')</span>' : esc(t('r_achou_d'))}</p>
+  const pinta = (tit, sub, frac) => cartao(`${passos(1,2)}<h2>${esc(tit)}</h2>
+    <p>${esc(sub)}</p>
     <div class="barra"><i style="width:${Math.round((frac || 0) * 100)}%"></i></div>
-    <div class="quanto">${Math.round((frac || 0) * 100)}%</div>
     <div class="aviso">${esc(t('nao_mexa'))}</div>`);
   try {
-    pinta('abrindo', '', 0);
+    pinta(t('baixando'), t('r_achou_d'), .15);
     const { fdl1, fdl2 } = await baixaFdl();
     try { fdl = await Fdl.escolhe(); } catch (e) { fdl = null; telaSemSerial(rodaRecupera); return; }
     await fdl.abre();
-    await instalaPorFdl(fdl, fdl1, fdl2, zip, estado.gravar, (etapa, nome, frac) => pinta(etapa, nome, frac));
-    await fdl.reinicia(); try { await fdl.fecha(); } catch {}
-    pronto();
-  } catch (e) { try { if (fdl) await fdl.fecha(); } catch {} falha(e); }
+    pinta(t('reinicia'), t('reinicia_d'), .55);
+    await entraFastbootPorFdl(fdl, fdl1, fdl2);
+    try { await fdl.fecha(); } catch {}
+    fdl = null;
+    pinta(t('reinicia'), t('reinicia_d'), .85);
+    await new Promise(r => setTimeout(r, 5000));
+    pedeFastbootRecupera();
+  } catch (e) { try { if (fdl) await fdl.fecha(); } catch {} fdl = null; falha(e); }
+}
+
+function pedeFastbootRecupera() {
+  cartao(`${passos(1,2)}<h2>${esc(t('reinicia'))}</h2><p>${esc(t('continua_d'))}</p>
+    <p class="obs">${esc(t('escolha_usb'))}</p>
+    <div class="linha"><button id="go">${esc(t('b_continuar'))}</button>
+      <button id="volta" class="sec">${esc(t('b_cancelar'))}</button></div>
+    <p class="obs" style="margin-top:14px">${esc(t('driver_falta'))} <a href="#" id="ld">${esc(t('driver_link'))}</a></p>`);
+  document.getElementById('volta').onclick = telaInicio;
+  document.getElementById('ld').onclick = e => { e.preventDefault(); telaDriver(pedeFastbootRecupera); };
+  document.getElementById('go').onclick = async () => {
+    try { fb = await Fastboot.escolhe(); await fb.abre(); estado.max = parseInt(await fb.var('max-download-size') || '0x8000000', 16); porAdb = false; grava(); }
+    catch (e) { if (e.name !== 'NotFoundError') falha(e); }
+  };
 }
 function esperaLiga() { return new Promise(r => setTimeout(r, 6000)); }
 
@@ -503,7 +520,7 @@ function pronto() {
 // e enviado automaticamente.
 function relatorioErro(raw) {
   const L = ['GBDroid - instalador web', 'erro: ' + raw];
-  const fdlFlow = fase === 'desbloquear' || fase === 'stock' || fase === 'recuperar';
+  const fdlFlow = fase === 'desbloquear' || fase === 'stock' || (fase === 'recuperar' && !fb);
   try { L.push('fluxo: ' + (fase || 'instalar') + ' | via: ' + (fdlFlow ? 'fdl (serial)' : porAdb ? 'adb' : 'fastboot')); } catch {}
   if (fase === 'instalar') try { L.push('acao: ' + (estado.nova ? 'nova instalacao' : 'atualizar') + ' | versao alvo: ' + ((nova && nova.versao) || '-') + ' | instalada: ' + (estado.instalada === null ? '(fastboot)' : (estado.instalada || '(fabrica/outro)'))); } catch {}
   try { L.push('slot: ' + (estado.slot || '-') + ' | bateria: ' + (estado.bat || '-')); } catch {}
