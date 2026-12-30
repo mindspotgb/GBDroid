@@ -34,10 +34,15 @@ export async function desbloqueia(fdl, fdl1, fdl2, onCopia, diz) {
   fdl.modo(false); await fdl.ola(); await fdl.carrega(0x9EFFFE00, fdl2);
   diz('desb_grava');
   const s0 = await fdl.le('splloader', SPL_TAM), u0 = await fdl.le('uboot_b', UBOOT_TAM);
-  const sOk = await shaHex(s0) === SPL_PRONTO, uOk = await shaHex(u0) === UBOOT_PRONTO;
-  const spl = sOk ? s0 : await corrigeSpl(s0), ub = uOk ? u0 : await corrigeUboot(u0);
-  if (await shaHex(spl) !== SPL_PRONTO) throw new Error('spl');
-  if (await shaHex(ub) !== UBOOT_PRONTO) throw new Error('uboot');
+  const shaS = await shaHex(s0), shaU = await shaHex(u0);
+  const sOk = shaS === SPL_PRONTO, uOk = shaU === UBOOT_PRONTO;
+  // Se o patch falha ou o resultado nao bate, o stock lido do aparelho e de outra versao (ou veio corrompido):
+  // o erro leva o SHA e o tamanho do que foi lido, para o relatorio identificar a revisao sem expor dados pessoais.
+  let spl, ub;
+  try { spl = sOk ? s0 : await corrigeSpl(s0); if (await shaHex(spl) !== SPL_PRONTO) throw 0; }
+  catch (e) { throw new Error('spl|' + shaS.slice(0, 12) + '|' + s0.length); }
+  try { ub = uOk ? u0 : await corrigeUboot(u0); if (await shaHex(ub) !== UBOOT_PRONTO) throw 0; }
+  catch (e) { throw new Error('uboot|' + shaU.slice(0, 12) + '|' + u0.length); }
   if (!sOk && onCopia) await onCopia('splloader-' + (await shaHex(s0)).slice(0, 8) + '.img', s0);
   if (!uOk && onCopia) await onCopia('uboot_b-' + (await shaHex(u0)).slice(0, 8) + '.img', u0);
   // grava e confere cada peca; o U-Boot so muda com os dois SPL certos

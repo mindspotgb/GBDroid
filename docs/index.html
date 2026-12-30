@@ -72,7 +72,7 @@ import { Fastboot, Fdl, instalaPorFastboot, desbloqueia, baixaFdl } from './orqu
 import { Adb } from './adb.js';
 import { voltaStock } from './stock.js';
 import { ultima, plano as leLista } from './versao.js';
-let fdl = null, adb = null, porAdb = false;
+let fdl = null, adb = null, porAdb = false, fase = '';   // fase: instalar | desbloquear | stock (para o relatorio de erro)
 
 const app = document.getElementById('app');
 let T = {}, idioma = 'pt', nova = null, zip = null, fb = null, estado = {};
@@ -187,6 +187,7 @@ function telaSemSerial(retry) {
 }
 
 async function rodaDesbloqueio() {
+  fase = 'desbloquear';
   const pinta = (tit, frac) => cartao(`${passos(1,0)}<h2>${esc(tit)}</h2>
     <div class="barra"><i style="width:${Math.round((frac||0)*100)}%"></i></div>
     <div class="quanto">${Math.round((frac||0)*100)}%</div>
@@ -228,6 +229,7 @@ function telaStock() {
 }
 
 async function rodaStock() {
+  fase = 'stock';
   const pinta = (tit, frac, nome) => cartao(`${passos(2,1)}<h2>${esc(tit)}</h2>
     <p>${nome ? '<span style="color:var(--tx3)">(' + esc(nome) + ')</span>' : esc(t('r_achou_d'))}</p>
     <div class="barra"><i style="width:${Math.round((frac||0)*100)}%"></i></div>
@@ -334,6 +336,7 @@ function telaDriver() {
 }
 
 async function escolhe() {
+  fase = 'instalar';
   // a ultima versao publicada, perguntada ao GitHub uma vez por visita
   if (!nova) { cartao(`<h2>${esc(t('procurando_v'))}</h2><div class="barra"><i style="width:30%"></i></div>`); try { nova = await ultima(); } catch (e) { return falha(e); } }
   // com a versao conhecida (via adb) a mensagem e exata; em fastboot, generica
@@ -444,8 +447,9 @@ function pronto() {
 // e enviado automaticamente.
 function relatorioErro(raw) {
   const L = ['GBDroid - instalador web', 'erro: ' + raw];
-  try { L.push('acao: ' + (estado.nova === undefined ? '-' : estado.nova ? 'nova instalacao' : 'atualizar') + ' | via: ' + (porAdb ? 'adb' : 'fastboot')); } catch {}
-  try { L.push('versao alvo: ' + ((nova && nova.versao) || '-') + ' | instalada: ' + (estado.instalada === null ? '(fastboot)' : (estado.instalada || '(fabrica/outro)'))); } catch {}
+  const fdlFlow = fase === 'desbloquear' || fase === 'stock';
+  try { L.push('fluxo: ' + (fase || 'instalar') + ' | via: ' + (fdlFlow ? 'fdl (serial)' : porAdb ? 'adb' : 'fastboot')); } catch {}
+  if (fase === 'instalar') try { L.push('acao: ' + (estado.nova ? 'nova instalacao' : 'atualizar') + ' | versao alvo: ' + ((nova && nova.versao) || '-') + ' | instalada: ' + (estado.instalada === null ? '(fastboot)' : (estado.instalada || '(fabrica/outro)'))); } catch {}
   try { L.push('slot: ' + (estado.slot || '-') + ' | bateria: ' + (estado.bat || '-')); } catch {}
   L.push('navegador: ' + navigator.userAgent, 'data: ' + new Date().toISOString());
   const reg = (fb && fb.reg) || [];
@@ -462,7 +466,7 @@ function falha(e) {
   else if (m.startsWith('x_consulta|')) m = t('x_consulta');
   else if (/failed to fetch|networkerror|load failed|\bfirmware\b/i.test(m)) m = t('x_baixafirmware');
   else if (/\bx_usb\b|transfer error|transferin|transferout/i.test(m)) m = t('x_usb');
-  else if (/^(uboot|spl)$/i.test(m)) m = t('x_bootloader');
+  else if (/^(uboot|spl)(\||$)/i.test(m)) m = t('x_bootloader');
   const rel = relatorioErro(raw);
   cartao(`<h2>${esc(t('parou'))}</h2><p>${esc(m)}</p>
     <p class="obs" style="margin-top:12px">${esc(t('relatorio_d'))}</p>
