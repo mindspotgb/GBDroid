@@ -145,7 +145,8 @@
 "drv2": "On Windows, download the Google USB Driver and extract it.",
 "drv3": "In Device Manager, right-click the Rotate, Update driver, and point it to that folder. Then connect again.",
 "comodepurar": "how to enable it",
-"stock_aviso": "Going back downloads 6.6 GB of the original firmware and takes a while. Note: this path has not yet been tested on hardware — use with care."
+"stock_aviso": "Going back downloads 6.6 GB of the original firmware and takes a while. Note: this path has not yet been tested on hardware — use with care.",
+"x_baixafirmware": "Could not download the required firmware. Check your internet and try again. If it keeps failing, a network block, VPN or browser extension may be blocking Google Drive."
 },
 "pt": {
 "janela": "Instalar o GBDroid",
@@ -293,7 +294,8 @@
 "drv2": "No Windows, baixe o Google USB Driver e descompacte.",
 "drv3": "No Gerenciador de Dispositivos, clique com o botão direito no Rotate, Atualizar driver e aponte para essa pasta. Depois conecte de novo.",
 "comodepurar": "como ligar",
-"stock_aviso": "A volta baixa 6,6 GB do firmware original e demora. Atenção: este caminho ainda não foi testado em hardware — use com cautela."
+"stock_aviso": "A volta baixa 6,6 GB do firmware original e demora. Atenção: este caminho ainda não foi testado em hardware — use com cautela.",
+"x_baixafirmware": "Não foi possível baixar o firmware necessário. Verifique a internet e tente de novo. Se continuar, pode haver bloqueio de rede, VPN ou extensão do navegador barrando o Google Drive."
 },
 "es": {
 "janela": "Instalar GBDroid",
@@ -441,7 +443,8 @@
 "drv2": "En Windows, descarga el Google USB Driver y descomprímelo.",
 "drv3": "En el Administrador de dispositivos, clic derecho en el Rotate, Actualizar controlador y apunta a esa carpeta. Luego conecta otra vez.",
 "comodepurar": "cómo activarla",
-"stock_aviso": "Volver descarga 6,6 GB del firmware original y tarda. Atención: esta vía aún no se ha probado en hardware — úsala con cuidado."
+"stock_aviso": "Volver descarga 6,6 GB del firmware original y tarda. Atención: esta vía aún no se ha probado en hardware — úsala con cuidado.",
+"x_baixafirmware": "No se pudo descargar el firmware necesario. Revisa tu internet e inténtalo de nuevo. Si sigue fallando, puede que una red, VPN o extensión del navegador bloquee Google Drive."
 },
 "fr": {
 "janela": "Installer GBDroid",
@@ -589,7 +592,8 @@
 "drv2": "Sous Windows, téléchargez le Google USB Driver et décompressez-le.",
 "drv3": "Dans le Gestionnaire de périphériques, clic droit sur le Rotate, Mettre à jour le pilote, et indiquez ce dossier. Reconnectez ensuite.",
 "comodepurar": "comment l’activer",
-"stock_aviso": "Le retour télécharge 6,6 Go du firmware d’origine et prend du temps. Attention : cette voie n’a pas encore été testée sur le matériel — à utiliser avec prudence."
+"stock_aviso": "Le retour télécharge 6,6 Go du firmware d’origine et prend du temps. Attention : cette voie n’a pas encore été testée sur le matériel — à utiliser avec prudence.",
+"x_baixafirmware": "Impossible de télécharger le firmware nécessaire. Vérifiez votre connexion et réessayez. Si cela persiste, un réseau, un VPN ou une extension peut bloquer Google Drive."
 },
 "de": {
 "janela": "GBDroid installieren",
@@ -737,7 +741,8 @@
 "drv2": "Unter Windows den Google USB Driver herunterladen und entpacken.",
 "drv3": "Im Geräte-Manager den Rotate rechtsklicken, Treiber aktualisieren und auf diesen Ordner zeigen. Dann erneut verbinden.",
 "comodepurar": "wie aktivieren",
-"stock_aviso": "Die Rückkehr lädt 6,6 GB der Original-Firmware und dauert. Hinweis: Dieser Weg wurde noch nicht an Hardware getestet — mit Vorsicht verwenden."
+"stock_aviso": "Die Rückkehr lädt 6,6 GB der Original-Firmware und dauert. Hinweis: Dieser Weg wurde noch nicht an Hardware getestet — mit Vorsicht verwenden.",
+"x_baixafirmware": "Die benötigte Firmware konnte nicht geladen werden. Prüfe deine Internetverbindung und versuche es erneut. Hält es an, blockiert evtl. ein Netzwerk, VPN oder eine Browser-Erweiterung Google Drive."
 },
 "it": {
 "janela": "Installa GBDroid",
@@ -885,6 +890,7 @@
 "drv2": "Su Windows, scarica il Google USB Driver ed estrailo.",
 "drv3": "In Gestione dispositivi, clic destro sul Rotate, Aggiorna driver e indica quella cartella. Poi riconnetti.",
 "comodepurar": "come attivarlo",
-"stock_aviso": "Il ritorno scarica 6,6 GB del firmware originale e richiede tempo. Attenzione: questa via non è ancora stata testata su hardware — usala con cautela."
+"stock_aviso": "Il ritorno scarica 6,6 GB del firmware originale e richiede tempo. Attenzione: questa via non è ancora stata testata su hardware — usala con cautela.",
+"x_baixafirmware": "Impossibile scaricare il firmware necessario. Controlla la connessione e riprova. Se continua, una rete, VPN o estensione del browser potrebbe bloccare Google Drive."
 }
 }

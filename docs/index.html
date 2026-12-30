@@ -402,6 +402,7 @@ function falha(e) {
   let m = String(e && e.message || e);
   if (m.startsWith('x_arquivo|')) m = t('x_arquivo', m.slice(10));
   else if (m.startsWith('x_zip|')) m = t('x_arquivo', t('b_arquivo'));
+  else if (/failed to fetch|networkerror|load failed|\bfirmware\b/i.test(m)) m = t('x_baixafirmware');
   cartao(`<h2>${esc(t('parou'))}</h2><p>${esc(m)}</p>
     <div class="linha"><button id="rt">${esc(t('b_denovo'))}</button></div>`, 'erro');
   document.getElementById('rt').onclick = telaInicio;
