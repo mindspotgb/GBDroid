@@ -19,8 +19,7 @@
 </p>
 
 <p align="center">
-  <video src="https://github.com/mindspotgb/GBDroid/raw/main/docs/promo-16x9.mp4" controls muted width="100%"></video><br>
-  <a href="https://github.com/mindspotgb/GBDroid/raw/main/docs/promo-16x9.mp4">▶ Watch the demo</a>
+  <a href="https://github.com/mindspotgb/GBDroid/raw/main/docs/promo-16x9.mp4"><img src="docs/promo-poster.png" alt="Watch the GBDroid demo" width="100%"></a>
 </p>
 
 ![Less system, more play: 4.71 GB on the original, 1.82 GB on GBDroid; 204 packages against 99; 24 background services turned off; about 1,550 leftover files removed](docs/compare-size.png)
