@@ -503,7 +503,7 @@ function pronto() {
 // e enviado automaticamente.
 function relatorioErro(raw) {
   const L = ['GBDroid - instalador web', 'erro: ' + raw];
-  const fdlFlow = fase === 'desbloquear' || fase === 'stock';
+  const fdlFlow = fase === 'desbloquear' || fase === 'stock' || fase === 'recuperar';
   try { L.push('fluxo: ' + (fase || 'instalar') + ' | via: ' + (fdlFlow ? 'fdl (serial)' : porAdb ? 'adb' : 'fastboot')); } catch {}
   if (fase === 'instalar') try { L.push('acao: ' + (estado.nova ? 'nova instalacao' : 'atualizar') + ' | versao alvo: ' + ((nova && nova.versao) || '-') + ' | instalada: ' + (estado.instalada === null ? '(fastboot)' : (estado.instalada || '(fabrica/outro)'))); } catch {}
   try { L.push('slot: ' + (estado.slot || '-') + ' | bateria: ' + (estado.bat || '-')); } catch {}
@@ -523,6 +523,7 @@ function falha(e) {
   else if (/failed to fetch|networkerror|load failed|\bfirmware\b/i.test(m)) m = t('x_baixafirmware');
   else if (/\bx_usb\b|transfer error|transferin|transferout/i.test(m)) m = t('x_usb');
   else if (/^(uboot|spl)(\||$)/i.test(m)) m = t('x_bootloader');
+  else if (/respondeu|respond/i.test(m)) m = t('x_semresposta');
   const rel = relatorioErro(raw);
   const dump = e && e.dump;   // bootloader original lido do aparelho (so nas falhas de uboot/spl)
   cartao(`<h2>${esc(t('parou'))}</h2><p>${esc(m)}</p>

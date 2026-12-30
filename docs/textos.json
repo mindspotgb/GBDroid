@@ -176,7 +176,8 @@
 "stock_arquivo_ok": "File selected ✓ — now put the Rotate in update mode and start.",
 "recuperar": "Recover an interrupted install",
 "recuperar_d": "If the install stopped halfway and the Rotate keeps restarting, this reinstalls GBDroid through update mode — no full stock download, no need to unlock again. Pick your GBDroid file above first, then put the Rotate in update mode:",
-"b_recuperar": "Recover"
+"b_recuperar": "Recover",
+"x_semresposta": "The Rotate didn’t respond in update mode. Power it fully off (hold Power ~10 s), hold Back and reconnect the cable (the screen must stay OFF), then try again — enter update mode fresh for each attempt."
 },
 "pt": {
 "janela": "Instalar o GBDroid",
@@ -355,7 +356,8 @@
 "stock_arquivo_ok": "Arquivo selecionado ✓ — agora coloque o Rotate em modo de atualização e inicie.",
 "recuperar": "Recuperar instalação interrompida",
 "recuperar_d": "Se a instalação parou no meio e o Rotate fica reiniciando, isto reinstala o GBDroid pelo modo de atualização — sem baixar o stock inteiro e sem desbloquear de novo. Escolha o arquivo do GBDroid antes e coloque o Rotate em modo de atualização:",
-"b_recuperar": "Recuperar"
+"b_recuperar": "Recuperar",
+"x_semresposta": "O Rotate não respondeu no modo de atualização. Desligue por completo (segure o Power ~10 s), segure o Back e conecte o cabo de novo (a tela tem que ficar APAGADA) e tente outra vez — faça uma entrada nova no modo a cada tentativa."
 },
 "es": {
 "janela": "Instalar GBDroid",
@@ -534,7 +536,8 @@
 "stock_arquivo_ok": "Archivo seleccionado ✓ — ahora pon el Rotate en modo de actualización e inicia.",
 "recuperar": "Recuperar instalación interrumpida",
 "recuperar_d": "Si la instalación se detuvo a medias y el Rotate se reinicia sin parar, esto reinstala GBDroid por el modo de actualización — sin descargar el stock completo ni desbloquear de nuevo. Elige antes el archivo de GBDroid y pon el Rotate en modo de actualización:",
-"b_recuperar": "Recuperar"
+"b_recuperar": "Recuperar",
+"x_semresposta": "El Rotate no respondió en modo de actualización. Apágalo del todo (mantén Power ~10 s), mantén Back y vuelve a conectar el cable (la pantalla debe seguir APAGADA) e inténtalo de nuevo — entra en el modo de nuevo en cada intento."
 },
 "fr": {
 "janela": "Installer GBDroid",
@@ -713,7 +716,8 @@
 "stock_arquivo_ok": "Fichier sélectionné ✓ — mettez maintenant le Rotate en mode mise à jour et démarrez.",
 "recuperar": "Récupérer une installation interrompue",
 "recuperar_d": "Si l’installation s’est arrêtée en cours et que le Rotate redémarre sans cesse, ceci réinstalle GBDroid via le mode mise à jour — sans télécharger tout le stock ni redéverrouiller. Choisissez d’abord le fichier GBDroid, puis mettez le Rotate en mode mise à jour :",
-"b_recuperar": "Récupérer"
+"b_recuperar": "Récupérer",
+"x_semresposta": "Le Rotate n’a pas répondu en mode mise à jour. Éteignez-le complètement (maintenez Power ~10 s), maintenez Back et rebranchez le câble (l’écran doit rester ÉTEINT), puis réessayez — entrez à nouveau dans le mode à chaque tentative."
 },
 "de": {
 "janela": "GBDroid installieren",
@@ -892,7 +896,8 @@
 "stock_arquivo_ok": "Datei ausgewählt ✓ — versetze den Rotate jetzt in den Update-Modus und starte.",
 "recuperar": "Abgebrochene Installation reparieren",
 "recuperar_d": "Wenn die Installation auf halbem Weg stoppte und der Rotate ständig neu startet, installiert dies GBDroid über den Update-Modus neu — ohne vollen Stock-Download und ohne erneutes Entsperren. Wähle zuerst die GBDroid-Datei und versetze den Rotate in den Update-Modus:",
-"b_recuperar": "Reparieren"
+"b_recuperar": "Reparieren",
+"x_semresposta": "Der Rotate hat im Update-Modus nicht reagiert. Schalte ihn ganz aus (Power ~10 s halten), halte Back und stecke das Kabel erneut ein (der Bildschirm muss AUS bleiben) und versuche es erneut — bei jedem Versuch neu in den Modus gehen."
 },
 "it": {
 "janela": "Installa GBDroid",
@@ -1071,6 +1076,7 @@
 "stock_arquivo_ok": "File selezionato ✓ — ora metti il Rotate in modalità aggiornamento e avvia.",
 "recuperar": "Ripristinare un’installazione interrotta",
 "recuperar_d": "Se l’installazione si è fermata a metà e il Rotate continua a riavviarsi, questo reinstalla GBDroid tramite la modalità aggiornamento — senza scaricare l’intero stock né sbloccare di nuovo. Scegli prima il file GBDroid e metti il Rotate in modalità aggiornamento:",
-"b_recuperar": "Ripristina"
+"b_recuperar": "Ripristina",
+"x_semresposta": "Il Rotate non ha risposto in modalità aggiornamento. Spegnilo del tutto (tieni Power ~10 s), tieni Back e ricollega il cavo (lo schermo deve restare SPENTO) e riprova — entra di nuovo nella modalità a ogni tentativo."
 }
 }
