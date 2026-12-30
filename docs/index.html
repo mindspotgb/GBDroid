@@ -468,12 +468,16 @@ function falha(e) {
   else if (/\bx_usb\b|transfer error|transferin|transferout/i.test(m)) m = t('x_usb');
   else if (/^(uboot|spl)(\||$)/i.test(m)) m = t('x_bootloader');
   const rel = relatorioErro(raw);
+  const dump = e && e.dump;   // bootloader original lido do aparelho (so nas falhas de uboot/spl)
   cartao(`<h2>${esc(t('parou'))}</h2><p>${esc(m)}</p>
     <p class="obs" style="margin-top:12px">${esc(t('relatorio_d'))}</p>
+    ${dump ? `<p class="obs" style="margin-top:8px">${esc(t('salvar_boot_d'))}</p>` : ''}
     <div class="linha"><button id="rt">${esc(t('b_denovo'))}</button>
+      ${dump ? `<button id="sb" class="sec">${esc(t('b_salvar_boot'))}</button>` : ''}
       <button id="cp" class="sec">${esc(t('b_copiar'))}</button>
       <button id="rp" class="sec">${esc(t('b_relatar'))}</button></div>`, 'erro');
   document.getElementById('rt').onclick = telaInicio;
+  if (dump) document.getElementById('sb').onclick = async () => { for (const [nome, bytes, sha] of dump) await salvaCopia(nome + '-' + String(sha).slice(0, 8) + '.img', bytes); };
   document.getElementById('cp').onclick = async () => { try { await navigator.clipboard.writeText(rel); document.getElementById('cp').textContent = '✓ ' + t('b_copiar'); } catch {} };
   const corpo = rel.length > 5000 ? rel.slice(0, 5000) + '\n…' : rel;
   const url = 'https://github.com/mindspotgb/GBDroid/issues/new?title=' + encodeURIComponent('[instalador] ' + raw.slice(0, 80)) + '&body=' + encodeURIComponent(corpo);

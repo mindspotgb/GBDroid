@@ -168,7 +168,9 @@
 "b_copiar": "Copy report",
 "b_relatar": "Report on GitHub",
 "relatorio_d": "This helps us fix it. Nothing is sent automatically — you review the report before sending.",
-"gamma_nota": "Already on a custom system (e.g. GammaOS, which already unlocks the bootloader)? You don’t need to unlock again — go back and install directly. Use unlock only if the device is still locked."
+"gamma_nota": "Already on a custom system (e.g. GammaOS, which already unlocks the bootloader)? You don’t need to unlock again — go back and install directly. Use unlock only if the device is still locked.",
+"b_salvar_boot": "Save original bootloader",
+"salvar_boot_d": "On a different factory version? Save your original bootloader and send it to us so we can add support — nothing is sent automatically."
 },
 "pt": {
 "janela": "Instalar o GBDroid",
@@ -339,7 +341,9 @@
 "b_copiar": "Copiar relatório",
 "b_relatar": "Reportar no GitHub",
 "relatorio_d": "Isto ajuda a corrigir. Nada é enviado automaticamente — você revisa o relatório antes de enviar.",
-"gamma_nota": "Já está num sistema custom (ex.: GammaOS, que já destrava o bootloader)? Não precisa desbloquear de novo — volte e instale direto. Use o desbloqueio só se o aparelho ainda estiver trancado."
+"gamma_nota": "Já está num sistema custom (ex.: GammaOS, que já destrava o bootloader)? Não precisa desbloquear de novo — volte e instale direto. Use o desbloqueio só se o aparelho ainda estiver trancado.",
+"b_salvar_boot": "Salvar bootloader original",
+"salvar_boot_d": "Está numa versão de fábrica diferente? Salve o bootloader original e envie para a gente, para darmos suporte — nada é enviado automaticamente."
 },
 "es": {
 "janela": "Instalar GBDroid",
@@ -510,7 +514,9 @@
 "b_copiar": "Copiar informe",
 "b_relatar": "Reportar en GitHub",
 "relatorio_d": "Esto ayuda a corregirlo. No se envía nada automáticamente — revisas el informe antes de enviar.",
-"gamma_nota": "¿Ya estás en un sistema personalizado (p. ej. GammaOS, que ya desbloquea el bootloader)? No necesitas desbloquear de nuevo — vuelve e instala directamente. Usa el desbloqueo solo si el aparato sigue bloqueado."
+"gamma_nota": "¿Ya estás en un sistema personalizado (p. ej. GammaOS, que ya desbloquea el bootloader)? No necesitas desbloquear de nuevo — vuelve e instala directamente. Usa el desbloqueo solo si el aparato sigue bloqueado.",
+"b_salvar_boot": "Guardar bootloader original",
+"salvar_boot_d": "¿En una versión de fábrica distinta? Guarda el bootloader original y envíanoslo para darle soporte — no se envía nada automáticamente."
 },
 "fr": {
 "janela": "Installer GBDroid",
@@ -681,7 +687,9 @@
 "b_copiar": "Copier le rapport",
 "b_relatar": "Signaler sur GitHub",
 "relatorio_d": "Cela nous aide à corriger. Rien n’est envoyé automatiquement — vous vérifiez le rapport avant de l’envoyer.",
-"gamma_nota": "Déjà sur un système personnalisé (ex. GammaOS, qui déverrouille déjà le bootloader) ? Pas besoin de redéverrouiller — revenez et installez directement. N’utilisez le déverrouillage que si l’appareil est encore verrouillé."
+"gamma_nota": "Déjà sur un système personnalisé (ex. GammaOS, qui déverrouille déjà le bootloader) ? Pas besoin de redéverrouiller — revenez et installez directement. N’utilisez le déverrouillage que si l’appareil est encore verrouillé.",
+"b_salvar_boot": "Enregistrer le bootloader d’origine",
+"salvar_boot_d": "Sur une version d’usine différente ? Enregistrez le bootloader d’origine et envoyez-le-nous pour qu’on ajoute le support — rien n’est envoyé automatiquement."
 },
 "de": {
 "janela": "GBDroid installieren",
@@ -852,7 +860,9 @@
 "b_copiar": "Bericht kopieren",
 "b_relatar": "Auf GitHub melden",
 "relatorio_d": "Das hilft uns bei der Behebung. Es wird nichts automatisch gesendet — du prüfst den Bericht vor dem Senden.",
-"gamma_nota": "Schon auf einem Custom-System (z. B. GammaOS, das den Bootloader bereits entsperrt)? Du musst nicht erneut entsperren — geh zurück und installiere direkt. Nutze das Entsperren nur, wenn das Gerät noch gesperrt ist."
+"gamma_nota": "Schon auf einem Custom-System (z. B. GammaOS, das den Bootloader bereits entsperrt)? Du musst nicht erneut entsperren — geh zurück und installiere direkt. Nutze das Entsperren nur, wenn das Gerät noch gesperrt ist.",
+"b_salvar_boot": "Original-Bootloader speichern",
+"salvar_boot_d": "Auf einer anderen Werksversion? Speichere den Original-Bootloader und sende ihn uns, damit wir Support ergänzen — es wird nichts automatisch gesendet."
 },
 "it": {
 "janela": "Installa GBDroid",
@@ -1023,6 +1033,8 @@
 "b_copiar": "Copia rapporto",
 "b_relatar": "Segnala su GitHub",
 "relatorio_d": "Ci aiuta a correggere. Non viene inviato nulla automaticamente — controlli il rapporto prima di inviarlo.",
-"gamma_nota": "Sei già su un sistema personalizzato (es. GammaOS, che sblocca già il bootloader)? Non devi sbloccare di nuovo — torna e installa direttamente. Usa lo sblocco solo se il dispositivo è ancora bloccato."
+"gamma_nota": "Sei già su un sistema personalizzato (es. GammaOS, che sblocca già il bootloader)? Non devi sbloccare di nuovo — torna e installa direttamente. Usa lo sblocco solo se il dispositivo è ancora bloccato.",
+"b_salvar_boot": "Salva bootloader originale",
+"salvar_boot_d": "Su una versione di fabbrica diversa? Salva il bootloader originale e inviacelo per aggiungere il supporto — non viene inviato nulla automaticamente."
 }
 }
