@@ -48,6 +48,16 @@ export async function uboot(stock, parcial = false) {
   await dhtb(d); return d;
 }
 
+/** Quanto do comeco do uboot basta ler para saber se ele esta destravado (cobre os 7 pontos). */
+export const UBOOT_PONTOS = 0x80000;
+/** 'yes' = os 7 pontos trocados; 'no' = os 7 de fabrica; '' = outra coisa (vazio, parcial ou outra versao). */
+export function destravado(d) {
+  if (d.length < UBOOT_PONTOS || d[0] !== 0x44 || d[1] !== 0x48 || d[2] !== 0x54 || d[3] !== 0x42) return '';
+  const v = UBOOT.map(([off]) => u32(d, 0x200 + off));
+  if (UBOOT.every(([, , n], i) => v[i] === (n >>> 0))) return 'yes';
+  return UBOOT.every(([, o, , m], i) => ((v[i] & m) >>> 0) === ((o & m) >>> 0)) ? 'no' : '';
+}
+
 /** Retrato do bootloader lido, so para o relatorio de erro: identifica a revisao sem expor dado pessoal. Nao decide nada. */
 export async function retrato(s, u) {
   const um = async (nome, d, conta) => {

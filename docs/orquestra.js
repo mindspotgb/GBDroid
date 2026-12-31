@@ -5,7 +5,7 @@
 import { Fastboot } from './fastboot.js';
 import { Fdl } from './fdl.js';
 import { instala as gravaImagens, leImagem, ehSparse, cruDeSparse } from './grava.js';
-import { spl as corrigeSpl, uboot as corrigeUboot, retrato, shaHex } from './desbloqueio.js';
+import { spl as corrigeSpl, uboot as corrigeUboot, retrato, destravado, UBOOT_PONTOS, shaHex } from './desbloqueio.js?v=2';
 
 // SHA-256 ja provados do bootloader destravado (iguais aos do instalador do PC). O U-Boot aceita mais de
 // um resultado porque ha revisoes de fabrica que so diferem na data de compilacao (os 7 patches e o codigo
@@ -15,6 +15,11 @@ const UBOOT_PRONTOS = new Set([
   '011e3a6e3f88ba9d087b16a8cb378a8203b03858544f75e7effda2e806974a49',   // stock V1.44 (build Jun 21 2026)
   'f378a41e189e1316cdc38fe0121316187ad95480599c1f05bb0ef4bef3354304',   // revisao do uboot 81d16896 (build May 15 2026) -- so a data difere
 ]);
+// Bootloader de cada lado, so para o relatorio de erro: [destravado ('yes'|'no'|''), de onde veio]. O fastboot do
+// Rotate nao informa isso; quem sabe e o Android (so o lado em uso) e o FDL (os dois).
+export const lados = { a: null, b: null };
+async function leLado(fdl, l) { try { lados[l] = [destravado(await fdl.le('uboot_' + l, UBOOT_PONTOS)), 'read from device']; } catch { lados[l] = null; } }
+
 const SPL_TAM = 4194304, UBOOT_TAM = 3145728;
 
 /**
@@ -41,6 +46,7 @@ export async function instalaPorFastboot(fb, zip, plano, maxDownload, diz) {
 export async function entraFastbootPorFdl(fdl, fdl1, fdl2) {
   await fdl.ola(); await fdl.carrega(0x5500, fdl1);
   fdl.modo(false); await fdl.ola(); await fdl.carrega(0x9EFFFE00, fdl2);
+  await leLado(fdl, 'a'); await leLado(fdl, 'b');
   await fdl.cmd(0x2a, Fdl.le32(0x18), [0x80], 10000);
   await fdl.reinicia();
 }
@@ -82,6 +88,7 @@ export async function desbloqueia(fdl, fdl1, fdl2, onCopia, diz) {
   fdl.modo(false); await fdl.ola(); await fdl.carrega(0x9EFFFE00, fdl2);
   diz('desb_grava');
   const s0 = await fdl.le('splloader', SPL_TAM), u0 = await fdl.le('uboot_b', UBOOT_TAM);
+  lados.b = [destravado(u0), 'read from device']; await leLado(fdl, 'a');
   const shaS = await shaHex(s0), shaU = await shaHex(u0);
   const sOk = shaS === SPL_PRONTO, uOk = UBOOT_PRONTOS.has(shaU);
   // Se o patch falha ou o resultado nao bate, o stock lido do aparelho e de outra versao (ou veio corrompido):
@@ -101,9 +108,11 @@ export async function desbloqueia(fdl, fdl1, fdl2, onCopia, diz) {
   // (evita que um aparelho no slot A ou em fallback rode o uboot_a bloqueado e trave em flash:vbmeta_b)
   const n = ['splloader', 'splloader_bak', 'uboot_a', 'uboot_b'], d = [spl, spl, ub, ub];
   for (let i = 0; i < n.length; i++) {
+    if (i >= 2) lados[n[i].slice(-1)] = null;   // sendo trocado: o que foi lido antes nao vale mais
     await fdl.grava(n[i], d[i]);
     let v = await fdl.le(n[i], d[i].length);
     if (!igual(v, d[i])) { await fdl.grava(n[i], d[i]); v = await fdl.le(n[i], d[i].length); if (!igual(v, d[i])) throw new Error('write verification failed: ' + n[i]); }
+    if (i >= 2) lados[n[i].slice(-1)] = ['yes', 'written by this page'];
     diz('barra', (i + 1) / n.length);
   }
   await fdl.reinicia();
