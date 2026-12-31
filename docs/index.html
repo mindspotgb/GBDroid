@@ -504,7 +504,7 @@ async function prepararGravacao() {
 function pedeFastbootPadrao(naoAchou = false) {
   cartao(`${passos(1,1)}<h2>${esc(t('reinicia'))}</h2><p>${esc(t('continua_d'))}</p>
     <p class="obs">${esc(t('escolha_usb'))}</p>
-    ${naoAchou ? `<div class="aviso">${esc(t('driver_falta'))}</div>` : ''}
+    ${naoAchou ? `<div class="aviso">${esc(t('nada_gravado'))}</div><div class="aviso">${esc(t('driver_falta'))}</div>` : ''}
     <div class="linha"><button id="go">${esc(t(naoAchou ? 'b_denovo' : 'b_continuar'))}</button>
       ${naoAchou ? `<button id="drv" class="sec">${esc(t('driver_link'))}</button>` : ''}
       <button id="volta" class="sec">${esc(t('b_cancelar'))}</button></div>
