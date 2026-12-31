@@ -68,7 +68,8 @@
 <footer id="rodape"></footer>
 
 <script type="module">
-import { Fastboot, Fdl, instalaPorFastboot, entraFastbootPorFdl, instalaPorFdl, desbloqueia, baixaFdl, lados, recusas } from './orquestra.js?v=8';
+import { Fastboot, Fdl, instalaPorFastboot, entraFastbootPorFdl, instalaPorFdl, desbloqueia, baixaFdl, diagnostico, lados, recusas } from './orquestra.js?v=9';
+import { SoLeitura } from './leitura.js';
 import { Adb } from './adb.js';
 import { voltaStock, STOCK_PAC } from './stock.js';
 import { ultima, plano as leLista } from './versao.js';
@@ -110,7 +111,7 @@ function modalDepuracao() { modal(t('depura'), `<ol>${['d1','d2','d3','d4'].map(
 
 // --- fluxo ---
 function telaInicio() {
-  pacFile = null; recup = false; gravando = false; estado.imagens = null; estado.gravou = null;
+  fase = ''; pacFile = null; recup = false; gravando = false; estado.imagens = null; estado.gravou = null;
   if (!navigator.usb || !navigator.serial) {
     cartao(`<h2>${esc(t('procura'))}</h2><p>${esc(t('procura_d'))}</p>
       <div class="aviso">Use o Google Chrome ou o Microsoft Edge no computador.</div>`);
@@ -129,13 +130,15 @@ function telaInicio() {
     <p class="obs" style="margin-top:14px">
       <a href="#" id="lnovo">${esc(t('desbloquear'))}</a> &nbsp;·&nbsp;
       <a href="#" id="lstock">${esc(t('stock'))}</a> &nbsp;·&nbsp;
-      <a href="#" id="lrec">${esc(t('recuperar'))}</a>
+      <a href="#" id="lrec">${esc(t('recuperar'))}</a> &nbsp;·&nbsp;
+      <a href="#" id="ller">${esc(t('ler'))}</a>
     </p>`);
   document.getElementById('b1').onclick = conecta;
   document.getElementById('lnovo').onclick = e => { e.preventDefault(); telaDesbloquear(); };
   document.getElementById('lfab').onclick = e => { e.preventDefault(); telaDesbloquear(); };
   document.getElementById('lstock').onclick = e => { e.preventDefault(); telaStock(); };
   document.getElementById('lrec').onclick = e => { e.preventDefault(); telaRecupera(); };
+  document.getElementById('ller').onclick = e => { e.preventDefault(); telaLeitura(); };
   const dep = document.getElementById('cfdep'); let hov;
   dep.onclick = modalDepuracao;
   dep.onmouseenter = () => { hov = setTimeout(modalDepuracao, 350); };   // abre tambem ao passar o mouse (com uma pausa)
@@ -569,11 +572,69 @@ function pronto() {
     <h2>${esc(t('fim'))}</h2><p>${esc(estado.nova ? t('solte_nova') : t('solte'))}</p></div>`, '');
 }
 
+// ---- so leitura: junta as informacoes do aparelho para o relatorio, sem gravar nada ----
+function telaLeitura() {
+  fase = 'ler';
+  cartao(`<h2>${esc(t('ler'))}</h2>
+    <p>${esc(t('ler_d'))}</p>
+    <p style="margin:14px 0 2px;font-weight:600">${esc(t('fdl_d'))}</p>
+    <ol>${['f1','f2','f3','f4','f5'].map(k => `<li>${esc(t(k))}</li>`).join('')}</ol>
+    <div class="aviso">${esc(t('f_tela_on'))}</div>
+    <div class="linha"><button id="go">${esc(t('b_ler'))}</button>
+      <button id="volta" class="sec">${esc(t('b_cancelar'))}</button></div>
+    <p class="obs" style="margin-top:14px">${esc(t('fdl_driver'))} <a href="#" id="ldf">${esc(t('driver_link'))}</a></p>`);
+  document.getElementById('volta').onclick = telaInicio;
+  document.getElementById('go').onclick = rodaLeitura;
+  document.getElementById('ldf').onclick = e => { e.preventDefault(); telaDriverFdl(telaLeitura); };
+}
+
+async function rodaLeitura() {
+  fase = 'ler'; let f = null, n = 0;
+  const pinta = nome => cartao(`<h2>${esc(t('lendo'))}</h2>
+    <p>${esc(t('lendo_d'))}${nome ? ' <span style="color:var(--tx3)">(' + esc(nome) + ')</span>' : ''}</p>
+    <div class="barra"><i style="width:${Math.min(95, 5 + n * 11)}%"></i></div>
+    <div class="aviso">${esc(t('nao_mexa'))}</div>`);
+  try {
+    pinta('');
+    const { fdl1, fdl2 } = await baixaFdl();
+    try { f = await SoLeitura.escolhe(); } catch { telaSemSerial(rodaLeitura); return; }
+    await f.abre();
+    f.anda = nome => { n++; pinta(nome); };
+    const linhas = await diagnostico(f, fdl1, fdl2);
+    try { await f.fecha(); } catch {}
+    leituraPronta(['GBDroid - web installer', 'read-only report (nothing was written)', 'unlocked: ' + ladosTexto(),
+      'browser: ' + navigator.userAgent, 'date: ' + new Date().toISOString(), ...linhas].join('\n'));
+  } catch (e) { try { if (f) await f.fecha(); } catch {} falha(e, true); }
+}
+
+function leituraPronta(rel) {
+  cartao(`<h2>${esc(t('ler_ok'))}</h2><p>${esc(t('ler_ok_d'))}</p>
+    <pre style="background:#0e141d;border-radius:12px;padding:14px;font-size:12px;max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--tx2)">${esc(rel)}</pre>
+    <p class="obs">${esc(t('relatorio_d'))}</p>
+    <div class="linha"><button id="cp">${esc(t('b_copiar'))}</button>
+      <button id="rp" class="sec">${esc(t('b_relatar'))}</button>
+      <button id="ini" class="sec">${esc(t('b_fechar'))}</button></div>`);
+  ligaRelatorio(rel, '[installer] read-only report');
+  document.getElementById('ini').onclick = telaInicio;
+}
+
+// Botoes de copiar e de abrir um issue. O endereco do GitHub tem limite: relatorio longo vai cortado, com o aviso de colar o inteiro.
+function ligaRelatorio(rel, titulo) {
+  document.getElementById('cp').onclick = async () => { try { await navigator.clipboard.writeText(rel); document.getElementById('cp').textContent = '✓ ' + t('b_copiar'); } catch {} };
+  let corpo = rel;
+  if (encodeURIComponent(corpo).length > 6500) {
+    while (encodeURIComponent(corpo).length > 6300) corpo = corpo.slice(0, -100);
+    corpo += '\n(cut here - use "Copy report" on the page and paste the full text)';
+  }
+  const url = 'https://github.com/mindspotgb/GBDroid/issues/new?title=' + encodeURIComponent(titulo) + '&body=' + encodeURIComponent(corpo);
+  document.getElementById('rp').onclick = () => window.open(url, '_blank', 'noopener');
+}
+
 // Monta um relatorio de diagnostico do erro (sem dados pessoais): erro cru, etapa, versao, aparelho,
 // navegador e o registro dos comandos. O usuario escolhe copiar ou abrir uma issue no GitHub -- nada
 // e enviado automaticamente.
 // O relatorio sai sempre em ingles, qualquer que seja o idioma da pagina: e lido pela comunidade no GitHub.
-const FLUXO = { instalar: 'install', desbloquear: 'unlock', stock: 'back to stock', recuperar: 'recover' };
+const FLUXO = { instalar: 'install', desbloquear: 'unlock', stock: 'back to stock', recuperar: 'recover', ler: 'read only' };
 const CODIGOS = { x_arquivo: 'file mismatch', x_zip: 'invalid zip', x_consulta: 'GitHub release lookup failed',
   x_desconectou: 'USB disconnected', x_usb: 'USB transfer failed' };
 const erroIngles = raw => raw.replace(/\b(x_[a-z]+)\b\|?(.*)/, (tudo, c, resto) => CODIGOS[c] ? CODIGOS[c] + (resto ? ': ' + resto : '') : tudo);
@@ -590,7 +651,7 @@ function ladosTexto() {
 
 function relatorioErro(raw, info) {
   const L = ['GBDroid - web installer', 'error: ' + raw];
-  const fdlFlow = fase === 'desbloquear' || fase === 'stock' || (fase === 'recuperar' && !fb);
+  const fdlFlow = fase === 'desbloquear' || fase === 'stock' || fase === 'ler' || (fase === 'recuperar' && !fb);
   try { L.push('flow: ' + (FLUXO[fase] || fase || 'install') + ' | via: ' + (fdlFlow ? 'fdl (serial)' : porAdb ? 'adb' : 'fastboot')); } catch {}
   if (fase === 'instalar') try { L.push('action: ' + (estado.nova ? 'clean install' : 'update') + ' | target version: ' + ((nova && nova.versao) || '-') + ' | installed: ' + (estado.instalada === null ? '(fastboot)' : (estado.instalada || '(stock/other)'))); } catch {}
   try { L.push('slot: ' + (estado.slot || '-') + ' | battery: ' + (estado.bat || '-'), 'unlocked: ' + ladosTexto()); } catch {}
@@ -614,6 +675,7 @@ function falha(e, antes = false) {   // antes: falhou ao conectar em fastboot, s
   else if (m.startsWith('x_consulta|')) m = t('x_consulta');
   else if (recusou) m = t('x_vbmeta_recusada');
   else if (/failed to fetch|networkerror|load failed|\bfirmware\b/i.test(m)) m = t('x_baixafirmware');
+  else if (fase === 'ler' && /lost|disconnected/i.test(m)) m = t('x_sumiu');   // o cabo saiu no meio da leitura
   else if (/claim|busy|in use/i.test(m)) m = t('x_ocupado');
   else if (/\bx_desconectou\b|disconnected/i.test(m)) m = t('x_desconectou');
   else if (/\bx_usb\b|transfer error|transferin|transferout/i.test(m)) m = t('x_usb');
@@ -624,12 +686,13 @@ function falha(e, antes = false) {   // antes: falhou ao conectar em fastboot, s
   const gravouAlgo = !!(estado.gravou && estado.gravou.size);
   const interrompeu = gravando && !!zip && !!estado.gravar;   // caiu no meio da gravacao -> oferece recuperacao direta
   gravando = false;
-  cartao(`<h2>${esc(t('parou'))}</h2><p>${esc(m)}</p>
+  cartao(`<h2>${esc(t(fase === 'ler' ? 'ler_parou' : 'parou'))}</h2><p>${esc(m)}</p>
     ${antes || (recusou && !gravouAlgo && fase === 'instalar') ? `<div class="aviso">${esc(t('nada_gravado'))}</div>` : ''}
     <p class="obs" style="margin-top:12px">${esc(t('relatorio_d'))}</p>
     ${dump ? `<p class="obs" style="margin-top:8px">${esc(t('salvar_boot_d'))}</p>` : ''}
     <div class="linha">
-      ${interrompeu ? `${recusou ? '' : `<button id="re">${esc(t('b_reconectar'))}</button>`}<button id="rec" class="${recusou ? '' : 'sec'}">${esc(t('recuperar'))}</button>` : ''}
+      ${recusou ? `<button id="ler">${esc(t('ler'))}</button>` : ''}
+      ${interrompeu ? `${recusou ? '' : `<button id="re">${esc(t('b_reconectar'))}</button>`}<button id="rec" class="sec">${esc(t('recuperar'))}</button>` : ''}
       <button id="rt" class="${interrompeu || recusou ? 'sec' : ''}">${esc(t('b_denovo'))}</button>
       ${dump ? `<button id="sb" class="sec">${esc(t('b_salvar_boot'))}</button>` : ''}
       <button id="cp" class="sec">${esc(t('b_copiar'))}</button>
@@ -641,12 +704,10 @@ function falha(e, antes = false) {   // antes: falhou ao conectar em fastboot, s
     };
     document.getElementById('rec').onclick = () => { fase = 'recuperar'; recup = true; fb = null; estado.nova = true; recuperaFdl(); };
   }
+  if (recusou) document.getElementById('ler').onclick = telaLeitura;
   document.getElementById('rt').onclick = telaInicio;
   if (dump) document.getElementById('sb').onclick = async () => { for (const [nome, bytes, sha] of dump) await salvaCopia(nome + '-' + String(sha).slice(0, 8) + '.img', bytes); };
-  document.getElementById('cp').onclick = async () => { try { await navigator.clipboard.writeText(rel); document.getElementById('cp').textContent = '✓ ' + t('b_copiar'); } catch {} };
-  const corpo = rel.length > 5000 ? rel.slice(0, 5000) + '\n…' : rel;
-  const url = 'https://github.com/mindspotgb/GBDroid/issues/new?title=' + encodeURIComponent('[installer] ' + en.slice(0, 80)) + '&body=' + encodeURIComponent(corpo);
-  document.getElementById('rp').onclick = () => window.open(url, '_blank', 'noopener');
+  ligaRelatorio(rel, '[installer] ' + en.slice(0, 80));
   // envia o registro ao servidor local, se houver (so no PC do usuario; na pagina publica nao faz nada)
   try { fetch('/resultado', { method: 'POST', body: JSON.stringify({ erro: raw, log: (fb && fb.reg) || [] }) }).catch(() => {}); } catch {}
   try { if (fb) fb.fecha(); } catch {}

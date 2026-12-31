@@ -45,15 +45,16 @@ export function antesDaTrava(d) {
 // As ultimas linhas do registro antes da trava, sem as que podem identificar o aparelho (serie, linha de comando, uid, chaves).
 export function trecho(d) {
   const x = new TextDecoder('latin1').decode(d), T = 'uboot_vboot_verify_img() return error:param->a0=-11', f = x.lastIndexOf(T);
+  if (f < 0) return ['crashes in log: 0'];
   const ini = x.lastIndexOf('Hit any key', f), n = x.split(T).length - 1; let fb = 0;
   for (let i = x.indexOf(T); i >= 0; i = x.indexOf(T, i + 1)) if (x.slice(Math.max(0, i - 3000, x.lastIndexOf('Booting slot', i)), i).includes('sprd_fb_secure_vboot_prepare')) fb++;
   const l = x.slice(Math.max(0, f - 9000, ini), f).split(/[\r\n\0]+/).map(v => v.replace(/[^ -~]/g, '').trim())
     .filter(v => v.length > 3 && v.length < 200 && !/serial|androidboot|cmdline|bootargs|uid|imei|\bsn\b|\bmac\b|cid|ROTATE\d|[0-9a-f]{24,}|[A-Z0-9]{12,}/i.test(v));
   return ['crashes in log: ' + n + ' | while flashing: ' + fb, '--- before the last crash ---', ...l.slice(-45)];
 }
+async function revisao(fdl, p) { const u = await shaHex(await fdl.le(p, UBOOT_TAM)); return p + ': ' + (UBOOT_PRONTOS.has(u) ? 'known ' : 'unknown ') + u.slice(0, 12); }
 async function leSeguras(fdl) {
-  const r = [], u = await shaHex(await fdl.le('uboot_b', UBOOT_TAM));
-  r.push('uboot_b: ' + (UBOOT_PRONTOS.has(u) ? 'known ' : 'unknown ') + u.slice(0, 12));
+  const r = []; r.push(await revisao(fdl, 'uboot_b'));
   for (const [p, [n, sha]] of Object.entries(SEGURAS)) {
     const h = await shaHex((await fdl.le(p, 0x200 + n)).slice(0x200));
     r.push(p + ': ' + (h === sha ? 'official V1.44' : 'different ' + h.slice(0, 12)));
@@ -101,6 +102,32 @@ export async function entraFastbootPorFdl(fdl, fdl1, fdl2) {
   catch { try { await fdl.cmd(0x12, [], [0x80], 1000); } catch {} await new Promise(r => setTimeout(r, 500)); fdl.modo(false); }   // encerra a leitura e joga fora resposta atrasada
   await fdl.cmd(0x2a, Fdl.le32(0x18), [0x80], 10000);
   await fdl.reinicia();
+}
+
+/**
+ * So le (fdl e um SoLeitura): bootloader dos dois lados, registro do U-Boot e pecas da area segura. Devolve as linhas do
+ * relatorio, sem dado pessoal, e reinicia o aparelho no modo normal. Uma leitura que falhe nao impede as outras.
+ */
+export async function diagnostico(fdl, fdl1, fdl2) {
+  await fdl.ola(); await fdl.carrega(0x5500, fdl1);
+  fdl.modo(false); await fdl.ola(); await fdl.carrega(0x9EFFFE00, fdl2);
+  const r = []; let lidas = 0;
+  const tenta = async (nome, f) => {
+    try { r.push(...await f()); lidas++; }
+    catch (e) {
+      if (fdl.falha) throw e;   // o cabo caiu
+      r.push(nome + ': not read (' + e.message + ')');
+      try { await fdl.cmd(0x12, [], [0x80], 1000); } catch {} await new Promise(f => setTimeout(f, 500)); fdl.modo(false);
+    }
+  };
+  for (const l of ['a', 'b']) await tenta('uboot_' + l, async () => { lados[l] = null; const v = destravado(await fdl.le('uboot_' + l, UBOOT_PONTOS)); lados[l] = [v, 'read from device']; return []; });
+  let log = null;
+  await tenta('uboot_a', async () => [await revisao(fdl, 'uboot_a')]);
+  await tenta('secure pieces', () => leSeguras(fdl));
+  await tenta('uboot_log', async () => { log = await fdl.le('uboot_log', 4 << 20); return ['--- bootloader log ---', ...leRecusas(log), ...antesDaTrava(log), ...lePistas(log), ...trecho(log)]; });
+  if (!lidas) throw new Error('the Rotate did not respond');
+  await fdl.reinicia();
+  return r;
 }
 
 /**

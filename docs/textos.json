@@ -186,7 +186,15 @@
     "x_ocupado": "Another app or browser tab is using the Rotate USB connection (for example, adb.exe in the background). Close other tabs/ADB tools (or run \"adb kill-server\") and try again.",
     "lado_a": "The Rotate is switching sides",
     "lado_a_d": "It was using side A of the system, and GBDroid lives on side B. The Rotate has already switched and is restarting. If Android opens, click Try again. If the screen stays black or stops on the Anbernic logo, that is expected: click Continue to install through update mode.",
-    "x_vbmeta_recusada": "The Rotate's bootloader refused GBDroid's signature at vbmeta_b and restarted by itself. The cable is probably not the cause. To find the reason, use Recover an interrupted install once more: the page reads the bootloader log. Then copy the report and send it on GitHub."
+    "ler": "Read diagnostics (writes nothing)",
+    "ler_d": "Reads the bootloader state and log to help find a problem. Nothing is written: your games and settings stay as they are.",
+    "b_ler": "Read",
+    "lendo": "Reading the Rotate",
+    "lendo_d": "This takes about 1 minute. Nothing is being written.",
+    "ler_ok": "Reading finished",
+    "ler_ok_d": "Nothing was written. The Rotate restarts by itself. Copy the report and send it to us.",
+    "ler_parou": "The reading stopped",
+    "x_vbmeta_recusada": "The Rotate's bootloader restarted by itself while checking GBDroid's signature at vbmeta_b. The cable is probably not the cause. Please don't keep trying: use Read diagnostics, which writes nothing, then copy the report and send it on GitHub."
   },
   "pt": {
     "janela": "Instalar o GBDroid",
@@ -375,7 +383,15 @@
     "x_ocupado": "Outro programa ou aba do navegador está usando a conexão USB do Rotate (por exemplo, adb.exe em segundo plano). Feche outras abas/ferramentas ADB (ou rode \"adb kill-server\") e tente de novo.",
     "lado_a": "O Rotate está trocando de lado",
     "lado_a_d": "Ele estava usando o lado A do sistema, e o GBDroid fica no lado B. O Rotate já trocou e está reiniciando. Se o Android abrir, toque em Tentar de novo. Se a tela ficar preta ou parar no logo da Anbernic, é esperado: toque em Continuar para gravar pelo modo de atualização.",
-    "x_vbmeta_recusada": "O bootloader do Rotate recusou a assinatura do GBDroid em vbmeta_b e reiniciou sozinho. Provavelmente não é o cabo. Para descobrir o motivo, use Recuperar instalação interrompida mais uma vez: a página lê o registro do bootloader. Depois copie o relatório e envie no GitHub."
+    "ler": "Ler diagnóstico (não grava nada)",
+    "ler_d": "Lê o estado e o registro do bootloader para ajudar a encontrar um problema. Nada é gravado: seus jogos e configurações ficam como estão.",
+    "b_ler": "Ler",
+    "lendo": "Lendo o Rotate",
+    "lendo_d": "Leva cerca de 1 minuto. Nada está sendo gravado.",
+    "ler_ok": "Leitura concluída",
+    "ler_ok_d": "Nada foi gravado. O Rotate reinicia sozinho. Copie o relatório e envie para a gente.",
+    "ler_parou": "A leitura parou",
+    "x_vbmeta_recusada": "O bootloader do Rotate reiniciou sozinho ao conferir a assinatura do GBDroid em vbmeta_b. Provavelmente não é o cabo. Não continue tentando: use Ler diagnóstico, que não grava nada, depois copie o relatório e envie no GitHub."
   },
   "es": {
     "janela": "Instalar GBDroid",
@@ -564,7 +580,15 @@
     "x_ocupado": "Otro programa o pestaña del navegador está usando la conexión USB del Rotate (por ejemplo, adb.exe en segundo plano). Cierra otras pestañas/herramientas ADB (o ejecuta \"adb kill-server\") e inténtalo de nuevo.",
     "lado_a": "El Rotate está cambiando de lado",
     "lado_a_d": "Estaba usando el lado A del sistema y GBDroid va en el lado B. El Rotate ya cambió y se está reiniciando. Si Android se abre, pulsa Reintentar. Si la pantalla queda negra o se para en el logo de Anbernic, es normal: pulsa Continuar para instalar por el modo de actualización.",
-    "x_vbmeta_recusada": "El bootloader del Rotate rechazó la firma de GBDroid en vbmeta_b y se reinició solo. Probablemente no es el cable. Para saber el motivo, usa Recuperar instalación interrumpida una vez más: la página lee el registro del bootloader. Luego copia el informe y envíalo en GitHub."
+    "ler": "Leer diagnóstico (no escribe nada)",
+    "ler_d": "Lee el estado y el registro del bootloader para ayudar a encontrar un problema. No se escribe nada: tus juegos y ajustes quedan como están.",
+    "b_ler": "Leer",
+    "lendo": "Leyendo el Rotate",
+    "lendo_d": "Tarda alrededor de 1 minuto. No se está escribiendo nada.",
+    "ler_ok": "Lectura terminada",
+    "ler_ok_d": "No se escribió nada. El Rotate se reinicia solo. Copia el informe y envíanoslo.",
+    "ler_parou": "La lectura se detuvo",
+    "x_vbmeta_recusada": "El bootloader del Rotate se reinició solo al comprobar la firma de GBDroid en vbmeta_b. Probablemente no sea el cable. No sigas intentándolo: usa Leer diagnóstico, que no escribe nada, luego copia el informe y envíalo en GitHub."
   },
   "fr": {
     "janela": "Installer GBDroid",
@@ -753,7 +777,15 @@
     "x_ocupado": "Un autre programme ou onglet utilise la connexion USB du Rotate (par exemple adb.exe en arrière-plan). Fermez les autres onglets/outils ADB (ou lancez « adb kill-server ») et réessayez.",
     "lado_a": "Le Rotate change de côté",
     "lado_a_d": "Il utilisait le côté A du système, et GBDroid s'installe sur le côté B. Le Rotate a déjà changé et redémarre. Si Android s'ouvre, cliquez sur Réessayer. Si l'écran reste noir ou bloqué sur le logo Anbernic, c'est normal : cliquez sur Continuer pour installer par le mode de mise à jour.",
-    "x_vbmeta_recusada": "Le bootloader du Rotate a refusé la signature de GBDroid sur vbmeta_b et a redémarré tout seul. Le câble n'est probablement pas en cause. Pour connaître la raison, utilisez encore une fois Récupérer une installation interrompue : la page lit le journal du bootloader. Copiez ensuite le rapport et envoyez-le sur GitHub."
+    "ler": "Lire le diagnostic (n’écrit rien)",
+    "ler_d": "Lit l’état et le journal du bootloader pour aider à trouver un problème. Rien n’est écrit : vos jeux et réglages restent tels quels.",
+    "b_ler": "Lire",
+    "lendo": "Lecture du Rotate",
+    "lendo_d": "Cela prend environ 1 minute. Rien n’est écrit.",
+    "ler_ok": "Lecture terminée",
+    "ler_ok_d": "Rien n’a été écrit. Le Rotate redémarre tout seul. Copiez le rapport et envoyez-le-nous.",
+    "ler_parou": "La lecture s’est arrêtée",
+    "x_vbmeta_recusada": "Le bootloader du Rotate a redémarré tout seul en vérifiant la signature de GBDroid sur vbmeta_b. Le câble n’est probablement pas en cause. N’insistez pas : utilisez Lire le diagnostic, qui n’écrit rien, puis copiez le rapport et envoyez-le sur GitHub."
   },
   "de": {
     "janela": "GBDroid installieren",
@@ -942,7 +974,15 @@
     "x_ocupado": "Ein anderes Programm oder Browser-Tab nutzt die USB-Verbindung des Rotate (z. B. adb.exe im Hintergrund). Schließe andere Tabs/ADB-Tools (oder führe „adb kill-server“ aus) und versuche es erneut.",
     "lado_a": "Der Rotate wechselt die Seite",
     "lado_a_d": "Er nutzte Seite A des Systems, GBDroid liegt auf Seite B. Der Rotate hat bereits gewechselt und startet neu. Wenn Android startet, klicke auf Erneut versuchen. Bleibt der Bildschirm schwarz oder beim Anbernic-Logo stehen, ist das normal: Klicke auf Weiter, um über den Update-Modus zu installieren.",
-    "x_vbmeta_recusada": "Der Bootloader des Rotate hat die Signatur von GBDroid bei vbmeta_b abgelehnt und selbst neu gestartet. Das Kabel ist wahrscheinlich nicht schuld. Um den Grund zu finden, nutze noch einmal Abgebrochene Installation reparieren: Die Seite liest das Bootloader-Protokoll. Kopiere dann den Bericht und sende ihn auf GitHub."
+    "ler": "Diagnose lesen (schreibt nichts)",
+    "ler_d": "Liest Zustand und Protokoll des Bootloaders, um ein Problem zu finden. Es wird nichts geschrieben: Spiele und Einstellungen bleiben, wie sie sind.",
+    "b_ler": "Lesen",
+    "lendo": "Rotate wird gelesen",
+    "lendo_d": "Das dauert etwa 1 Minute. Es wird nichts geschrieben.",
+    "ler_ok": "Lesen abgeschlossen",
+    "ler_ok_d": "Es wurde nichts geschrieben. Der Rotate startet von selbst neu. Kopiere den Bericht und schicke ihn uns.",
+    "ler_parou": "Das Lesen wurde abgebrochen",
+    "x_vbmeta_recusada": "Der Bootloader des Rotate hat beim Prüfen der GBDroid-Signatur bei vbmeta_b von selbst neu gestartet. Am Kabel liegt es wahrscheinlich nicht. Bitte nicht weiter versuchen: Nutze Diagnose lesen (schreibt nichts), kopiere dann den Bericht und sende ihn auf GitHub."
   },
   "it": {
     "janela": "Installa GBDroid",
@@ -1131,6 +1171,14 @@
     "x_ocupado": "Un altro programma o scheda del browser sta usando la connessione USB del Rotate (ad es. adb.exe in background). Chiudi altre schede/strumenti ADB (o esegui «adb kill-server») e riprova.",
     "lado_a": "Il Rotate sta cambiando lato",
     "lado_a_d": "Usava il lato A del sistema, mentre GBDroid sta sul lato B. Il Rotate è già passato e si sta riavviando. Se Android si apre, premi Riprova. Se lo schermo resta nero o si ferma sul logo Anbernic, è normale: premi Continua per installare in modalità aggiornamento.",
-    "x_vbmeta_recusada": "Il bootloader del Rotate ha rifiutato la firma di GBDroid su vbmeta_b e si è riavviato da solo. Probabilmente non è il cavo. Per scoprire il motivo, usa ancora una volta Ripristinare un’installazione interrotta: la pagina legge il registro del bootloader. Poi copia il rapporto e invialo su GitHub."
+    "ler": "Leggi diagnostica (non scrive nulla)",
+    "ler_d": "Legge lo stato e il registro del bootloader per aiutare a trovare un problema. Non viene scritto nulla: giochi e impostazioni restano come sono.",
+    "b_ler": "Leggi",
+    "lendo": "Lettura del Rotate",
+    "lendo_d": "Richiede circa 1 minuto. Non viene scritto nulla.",
+    "ler_ok": "Lettura completata",
+    "ler_ok_d": "Non è stato scritto nulla. Il Rotate si riavvia da solo. Copia il rapporto e inviacelo.",
+    "ler_parou": "La lettura si è interrotta",
+    "x_vbmeta_recusada": "Il bootloader del Rotate si è riavviato da solo mentre verificava la firma di GBDroid su vbmeta_b. Probabilmente non è il cavo. Non continuare a riprovare: usa Leggi diagnostica, che non scrive nulla, poi copia il rapporto e invialo su GitHub."
   }
 }
