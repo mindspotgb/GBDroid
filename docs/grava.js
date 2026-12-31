@@ -45,7 +45,7 @@ export async function leImagem(blob, nome, bytes, onProgress) {
     const buf = new Uint8Array(await e.dados.arrayBuffer());
     if (buf.length !== bytes) throw new Error('x_arquivo|' + nome); if (onProgress) onProgress(bytes, bytes); return buf;
   }
-  if (e.metodo !== 8) throw new Error('metodo ' + e.metodo);
+  if (e.metodo !== 8) throw new Error('unsupported zip method ' + e.metodo);
   // descomprime em streaming, montando o buffer e reportando o progresso (o super demora alguns segundos)
   const buf = new Uint8Array(bytes); let n = 0; let ult = 0;
   const r = e.dados.stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
@@ -111,7 +111,7 @@ function leSparse(d) {
     if (t === 0xcac1) chunks.push({ tipo: 'raw', blocos, dados: d.subarray(o + 12, o + tot) });
     else if (t === 0xcac2) chunks.push({ tipo: 'fill', blocos, fill: d.subarray(o + 12, o + 16) });
     else if (t === 0xcac3) chunks.push({ tipo: 'dontcare', blocos });
-    else throw new Error('chunk sparse ' + t.toString(16));
+    else throw new Error('unknown sparse chunk ' + t.toString(16));
     o += tot;
   }
   return { blk, chunks };

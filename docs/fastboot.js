@@ -11,7 +11,7 @@ export class Fastboot {
       const e = t => a.endpoints.find(x => x.type === 'bulk' && x.direction === t);
       await d.claimInterface(i.interfaceNumber); this.i = i.interfaceNumber; this.in = e('in').endpointNumber; this.out = e('out').endpointNumber; return;
     }
-    throw new Error('interface fastboot');
+    throw new Error('fastboot interface not found');
   }
   async fecha() { try { await this.d.releaseInterface(this.i); } finally { await this.d.close(); } }
   // Transferencias com recuperacao: um engasgo de USB (cabo/porta/hub) faz o transferIn/Out falhar ou
@@ -22,12 +22,12 @@ export class Fastboot {
         if (x.status === 'stall') { await this.d.clearHalt('out', this.out); continue; } err = new Error('x_usb'); }
       catch (e) {
         err = e;
-        if (/disconnected|device was disconnected/i.test(String(e && e.message))) { this.log('! envio falhou: ' + e.message); throw new Error('x_desconectou'); }
+        if (/disconnected|device was disconnected/i.test(String(e && e.message))) { this.log('! send failed: ' + e.message); throw new Error('x_desconectou'); }
         try { await this.d.clearHalt('out', this.out); } catch {}
       }
       await new Promise(r => setTimeout(r, 150 * (t + 1)));
     }
-    this.log('! envio falhou: ' + (err && err.message)); throw new Error('x_usb');
+    this.log('! send failed: ' + (err && err.message)); throw new Error('x_usb');
   }
   async tIn(n = 256, tentativas = 4) {
     let err; for (let t = 0; t < tentativas; t++) {
@@ -35,12 +35,12 @@ export class Fastboot {
         if (x.status === 'stall') { await this.d.clearHalt('in', this.in); continue; } err = new Error('x_usb'); }
       catch (e) {
         err = e;
-        if (/disconnected|device was disconnected/i.test(String(e && e.message))) { this.log('! leitura falhou: ' + e.message); throw new Error('x_desconectou'); }
+        if (/disconnected|device was disconnected/i.test(String(e && e.message))) { this.log('! read failed: ' + e.message); throw new Error('x_desconectou'); }
         try { await this.d.clearHalt('in', this.in); } catch {}
       }
       await new Promise(r => setTimeout(r, 150 * (t + 1)));
     }
-    this.log('! leitura falhou: ' + (err && err.message)); throw new Error('x_usb');
+    this.log('! read failed: ' + (err && err.message)); throw new Error('x_usb');
   }
   async manda(c) {   // INFO traz avisos; OKAY e DATA encerram; FAIL e erro
     this.log('> ' + c);
@@ -59,7 +59,7 @@ export class Fastboot {
     const r = await this.manda('download:' + dados.length.toString(16).padStart(8, '0'));
     if (r.k !== 'DATA') throw new Error('download: ' + r.v);
     const esperado = parseInt(r.v.trim(), 16);   // o aparelho diz quantos bytes aceita; tem de ser o tamanho exato
-    if (esperado !== dados.length) { this.log('! DATA ' + esperado + ' != ' + dados.length); throw new Error('download tamanho ' + esperado); }
+    if (esperado !== dados.length) { this.log('! DATA ' + esperado + ' != ' + dados.length); throw new Error('download size mismatch: ' + esperado); }
     for (let o = 0; o < dados.length; o += 1 << 20) {
       const p = dados.subarray(o, Math.min(o + (1 << 20), dados.length));
       await this.tOut(p);

@@ -53,7 +53,7 @@ export class Adb {
       this.in = a.endpoints.find(e => e.direction === 'in').endpointNumber;
       this.out = a.endpoints.find(e => e.direction === 'out').endpointNumber; return;
     }
-    throw new Error('interface adb');
+    throw new Error('ADB interface not found');
   }
   async fecha() { try { await this.d.releaseInterface(this.i); } finally { await this.d.close(); } }
 
@@ -92,7 +92,7 @@ export class Adb {
         else { if (aoAutorizar) aoAutorizar(); await this.envia(CMD.AUTH, 3, 0, pubAndroid(chave)); }
       }
     }
-    throw new Error('auth');
+    throw new Error('ADB authorization failed');
   }
 
   /** Roda um comando de shell e devolve a saida (shell v1, simples). */

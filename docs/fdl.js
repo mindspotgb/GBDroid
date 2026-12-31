@@ -40,7 +40,7 @@ export class Fdl {
       const q = this.pegaQuadro();
       if (q) { this.ultCod = q.cod; return q.dados; }
       const resta = fim - Date.now();
-      if (resta <= 0) throw new Error('o Rotate não respondeu');
+      if (resta <= 0) throw new Error('the Rotate did not respond');
       await new Promise(r => {
         const ac = () => { clearTimeout(t); r(); };
         const t = setTimeout(() => { if (this._esp === ac) this._esp = null; r(); }, resta);
@@ -50,7 +50,7 @@ export class Fdl {
   }
   async cmd(cod, dados, ok, ms = 15000) {
     await this.escreve(this.quadroEnvio(cod, dados || [])); const d = await this.recebe(ms);
-    if (!ok.includes(this.ultCod)) throw new Error('resposta ' + this.ultCod.toString(16)); return d;
+    if (!ok.includes(this.ultCod)) throw new Error('unexpected reply ' + this.ultCod.toString(16)); return d;
   }
 
   // ---- utilitarios de campo ----
@@ -64,7 +64,7 @@ export class Fdl {
       await this.escreve(this.rom ? [0x7e] : [0x7e, 0x7e, 0x7e, 0x7e]);
       try { await this.recebe(350); if (this.ultCod === 0x81) { await this.cmd(0, [], [0x80], 2000); return; } if (this.ultCod === 0x80) continue; } catch (e) {}
     }
-    throw new Error('o Rotate não respondeu');
+    throw new Error('the Rotate did not respond');
   }
   modo(brom) { this.rom = brom; this.ac.length = 0; }
   async carrega(addr, data) {   // poe um loader na RAM e executa
@@ -98,7 +98,7 @@ export class Fdl {
   async le(nome, n) {
     await this.cmd(0x10, [...Fdl.nome(nome), ...Fdl.le32(n)], [0x80], 10000);
     const buf = new Uint8Array(n); let got = 0;
-    while (got < n) { const size = Math.min(4096, n - got); const d = await this.cmd(0x11, [...Fdl.le32(size), ...Fdl.le32(got)], [0x93], 10000); if (d.length !== size) throw new Error('leitura'); buf.set(d, got); got += size; }
+    while (got < n) { const size = Math.min(4096, n - got); const d = await this.cmd(0x11, [...Fdl.le32(size), ...Fdl.le32(got)], [0x93], 10000); if (d.length !== size) throw new Error('short read'); buf.set(d, got); got += size; }
     await this.cmd(0x12, [], [0x80], 10000); return buf;
   }
   async reinicia() { try { await this.cmd(0x05, [], [0x80], 3000); } catch (e) {} }
@@ -109,6 +109,6 @@ export class Fdl {
       if (this.falha) throw this.falha; await this.escreve([0x7e]);
       for (let e = 0; e < 14; e++) { await new Promise(r => setTimeout(r, 25)); const q = this.pegaQuadro(); if (q && q.cod === 0x81) return { versao: String.fromCharCode(...q.dados.filter(x => x > 31 && x < 127)) }; }
     }
-    throw new Error('o Rotate não respondeu');
+    throw new Error('the Rotate did not respond');
   }
 }

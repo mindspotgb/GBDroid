@@ -24,7 +24,7 @@ const SPL_TAM = 4194304, UBOOT_TAM = 3145728;
  */
 export async function instalaPorFastboot(fb, zip, plano, maxDownload, diz) {
   const slot = await fb.var('current-slot');
-  if (slot !== 'b') { await fb.setActive('b'); if (await fb.var('current-slot') !== 'b') { await fb.setActive('a'); throw new Error('slot'); } }
+  if (slot !== 'b') { await fb.setActive('b'); if (await fb.var('current-slot') !== 'b') { await fb.setActive('a'); throw new Error('could not switch to slot B'); } }
   await gravaImagens(fb, zip, plano.gravar, maxDownload, diz, plano);
   if (plano.nova) {
     await fb.erase('userdata');
@@ -103,7 +103,7 @@ export async function desbloqueia(fdl, fdl1, fdl2, onCopia, diz) {
   for (let i = 0; i < n.length; i++) {
     await fdl.grava(n[i], d[i]);
     let v = await fdl.le(n[i], d[i].length);
-    if (!igual(v, d[i])) { await fdl.grava(n[i], d[i]); v = await fdl.le(n[i], d[i].length); if (!igual(v, d[i])) throw new Error('recusou ' + n[i]); }
+    if (!igual(v, d[i])) { await fdl.grava(n[i], d[i]); v = await fdl.le(n[i], d[i].length); if (!igual(v, d[i])) throw new Error('write verification failed: ' + n[i]); }
     diz('barra', (i + 1) / n.length);
   }
   await fdl.reinicia();

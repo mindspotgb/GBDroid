@@ -281,7 +281,7 @@ async function conecta() {
       if (a.interfaceClass === 0xff && a.interfaceSubclass === 0x42) modo = a.interfaceProtocol === 1 ? 'adb' : a.interfaceProtocol === 3 ? 'fastboot' : modo;
     if (modo === 'adb') return await viaAdb(dev);
     if (modo === 'fastboot') return await viaFastboot(dev);
-    throw new Error(t('x_sumiu'));
+    throw erroT('x_sumiu');
   } catch (e) { falha(e); }
 }
 
@@ -294,11 +294,11 @@ async function viaAdb(dev) {
   await adb.conecta(() => cartao(`${passos(0,0)}<h2>${esc(t('procura'))}</h2>
     <p><b>${esc(t('autoriza'))}</b></p><div class="aviso">${esc(t('autoriza_d'))}</div>`));
   const board = await adb.prop('ro.product.board');
-  if (board !== 'ums512_1h10') throw new Error(t('x_outro'));
+  if (board !== 'ums512_1h10') throw erroT('x_outro');
   // Rotate de fabrica tem o bootloader bloqueado: a gravacao falharia. Manda desbloquear antes, com aviso claro.
   if ((await adb.prop('ro.boot.vbmeta.device_state')) !== 'unlocked') { try { await adb.fecha(); } catch {} return telaTrancado(); }
   const cap = parseInt((await adb.shell('cat /sys/class/power_supply/battery/capacity')).trim() || '100', 10);
-  if (cap < 20) throw new Error(t('x_bateria', cap));
+  if (cap < 20) throw erroT('x_bateria', cap);
   estado.instalada = (await adb.prop('ro.gbdroid.version')) || '';   // vazio = Android de fabrica/outro
   estado.bat = cap;
   escolhe();
@@ -556,13 +556,21 @@ function pronto() {
 // Monta um relatorio de diagnostico do erro (sem dados pessoais): erro cru, etapa, versao, aparelho,
 // navegador e o registro dos comandos. O usuario escolhe copiar ou abrir uma issue no GitHub -- nada
 // e enviado automaticamente.
+// O relatorio sai sempre em ingles, qualquer que seja o idioma da pagina: e lido pela comunidade no GitHub.
+const FLUXO = { instalar: 'install', desbloquear: 'unlock', stock: 'back to stock', recuperar: 'recover' };
+const CODIGOS = { x_arquivo: 'file mismatch', x_zip: 'invalid zip', x_consulta: 'GitHub release lookup failed',
+  x_desconectou: 'USB disconnected', x_usb: 'USB transfer failed' };
+const erroIngles = raw => raw.replace(/\b(x_[a-z]+)\b\|?(.*)/, (tudo, c, resto) => CODIGOS[c] ? CODIGOS[c] + (resto ? ': ' + resto : '') : tudo);
+// Erro com o texto da tela no idioma escolhido e a versao em ingles (.en) para o relatorio.
+function erroT(k, ...v) { const e = new Error(t(k, ...v)); e.en = v.reduce((s, x) => s.replace('{}', x), window._todos.en[k] || k); return e; }
+
 function relatorioErro(raw, info) {
-  const L = ['GBDroid - instalador web', 'erro: ' + raw];
+  const L = ['GBDroid - web installer', 'error: ' + raw];
   const fdlFlow = fase === 'desbloquear' || fase === 'stock' || (fase === 'recuperar' && !fb);
-  try { L.push('fluxo: ' + (fase || 'instalar') + ' | via: ' + (fdlFlow ? 'fdl (serial)' : porAdb ? 'adb' : 'fastboot')); } catch {}
-  if (fase === 'instalar') try { L.push('acao: ' + (estado.nova ? 'nova instalacao' : 'atualizar') + ' | versao alvo: ' + ((nova && nova.versao) || '-') + ' | instalada: ' + (estado.instalada === null ? '(fastboot)' : (estado.instalada || '(fabrica/outro)'))); } catch {}
-  try { L.push('slot: ' + (estado.slot || '-') + ' | bateria: ' + (estado.bat || '-')); } catch {}
-  L.push('navegador: ' + navigator.userAgent, 'data: ' + new Date().toISOString());
+  try { L.push('flow: ' + (FLUXO[fase] || fase || 'install') + ' | via: ' + (fdlFlow ? 'fdl (serial)' : porAdb ? 'adb' : 'fastboot')); } catch {}
+  if (fase === 'instalar') try { L.push('action: ' + (estado.nova ? 'clean install' : 'update') + ' | target version: ' + ((nova && nova.versao) || '-') + ' | installed: ' + (estado.instalada === null ? '(fastboot)' : (estado.instalada || '(stock/other)'))); } catch {}
+  try { L.push('slot: ' + (estado.slot || '-') + ' | battery: ' + (estado.bat || '-')); } catch {}
+  L.push('browser: ' + navigator.userAgent, 'date: ' + new Date().toISOString());
   if (info) L.push('--- bootloader ---', ...info);
   const reg = (fb && fb.reg) || [];
   if (reg.length) { L.push('--- log ---'); L.push(...reg); }
@@ -572,6 +580,7 @@ function relatorioErro(raw, info) {
 function falha(e, antes = false) {   // antes: falhou ao conectar em fastboot, sem nada gravado
   // marcadores vindos de grava.js viram mensagem clara (ex.: arquivo de outra versao -> baixe o atual)
   const raw = String(e && e.message || e);
+  const en = e && e.en || erroIngles(raw);
   let m = raw;
   const vbmetaTrancado = /^vbmeta_b:.*(x_desconectou|disconnected|x_usb)/i.test(raw);
   if (m.startsWith('x_arquivo|')) m = t('x_arquivo', m.slice(10));
@@ -584,7 +593,7 @@ function falha(e, antes = false) {   // antes: falhou ao conectar em fastboot, s
   else if (/\bx_usb\b|transfer error|transferin|transferout/i.test(m)) m = t('x_usb');
   else if (/^(uboot|spl)(\||$)/i.test(m)) m = t('x_bootloader');
   else if (/respondeu|respond/i.test(m)) m = t('x_semresposta');
-  const rel = relatorioErro(raw, e && e.info);
+  const rel = relatorioErro(en, e && e.info);
   const dump = e && e.dump;   // bootloader original lido do aparelho (so nas falhas de uboot/spl)
   const interrompeu = gravando && !!zip && !!estado.gravar;   // caiu no meio da gravacao -> oferece recuperacao direta
   gravando = false;
@@ -610,7 +619,7 @@ function falha(e, antes = false) {   // antes: falhou ao conectar em fastboot, s
   if (dump) document.getElementById('sb').onclick = async () => { for (const [nome, bytes, sha] of dump) await salvaCopia(nome + '-' + String(sha).slice(0, 8) + '.img', bytes); };
   document.getElementById('cp').onclick = async () => { try { await navigator.clipboard.writeText(rel); document.getElementById('cp').textContent = '✓ ' + t('b_copiar'); } catch {} };
   const corpo = rel.length > 5000 ? rel.slice(0, 5000) + '\n…' : rel;
-  const url = 'https://github.com/mindspotgb/GBDroid/issues/new?title=' + encodeURIComponent('[instalador] ' + raw.slice(0, 80)) + '&body=' + encodeURIComponent(corpo);
+  const url = 'https://github.com/mindspotgb/GBDroid/issues/new?title=' + encodeURIComponent('[installer] ' + en.slice(0, 80)) + '&body=' + encodeURIComponent(corpo);
   document.getElementById('rp').onclick = () => window.open(url, '_blank', 'noopener');
   // envia o registro ao servidor local, se houver (so no PC do usuario; na pagina publica nao faz nada)
   try { fetch('/resultado', { method: 'POST', body: JSON.stringify({ erro: raw, log: (fb && fb.reg) || [] }) }).catch(() => {}); } catch {}

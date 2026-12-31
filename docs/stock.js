@@ -30,9 +30,9 @@ async function trecho(off, len, origem) {
 
 /** Le a tabela do .pac a partir do cabecalho (so os primeiros ~1,2 MB). Devolve {id:{offset,bytes}}. */
 export function leTabela(cab) {
-  if (cab.length < HICAB + 8) throw new Error('pac');
+  if (cab.length < HICAB + 8) throw new Error('invalid .pac file');
   const n = u32(cab, HICAB), lista = u32(cab, HICAB + 4);
-  if (n <= 0 || n > 4096 || lista < TABELA || lista + n * PASSO > cab.length) throw new Error('pac');
+  if (n <= 0 || n > 4096 || lista < TABELA || lista + n * PASSO > cab.length) throw new Error('invalid .pac file');
   const itens = {}; let pos = lista + n * PASSO;
   for (let i = 0; i < n; i++) {
     const b = lista + i * PASSO;
@@ -67,8 +67,8 @@ export async function voltaStock(fdl, diz, origem) {
   const cab = await trecho(0, 1200000, origem);
   if (!origem && cab[0] === 0x3c) throw new Error('firmware html');
   const itens = leTabela(cab);
-  for (const [id] of STOCK) if (!itens[id] || !itens[id].bytes) throw new Error('pac ' + id);
-  if (!itens['FDL'] || !itens['FDL2'] || !itens['MISC']) throw new Error('pac fdl');
+  for (const [id] of STOCK) if (!itens[id] || !itens[id].bytes) throw new Error('missing in .pac: ' + id);
+  if (!itens['FDL'] || !itens['FDL2'] || !itens['MISC']) throw new Error('missing in .pac: FDL/FDL2/MISC');
   const fdl1 = await trecho(itens['FDL'].offset, itens['FDL'].bytes, origem);
   const fdl2 = await trecho(itens['FDL2'].offset, itens['FDL2'].bytes, origem);
   await fdl.ola(); await fdl.carrega(0x5500, fdl1);
@@ -84,11 +84,11 @@ export async function voltaStock(fdl, diz, origem) {
   for (const [id, part] of STOCK) {
     const it = itens[id]; const n = Math.min(it.bytes, 1 << 20);
     const certo = await trecho(it.offset, n, origem); const lido = await fdl.le(part, n);
-    for (let i = 0; i < n; i++) if (lido[i] !== certo[i]) throw new Error('recusou ' + part);
+    for (let i = 0; i < n; i++) if (lido[i] !== certo[i]) throw new Error('write verification failed: ' + part);
   }
   // misc de limpeza
   const misc = pedeLimpeza(await trecho(itens['MISC'].offset, itens['MISC'].bytes, origem));
   await fdl.grava('misc', misc);
-  const v = await fdl.le('misc', misc.length); for (let i = 0; i < misc.length; i++) if (v[i] !== misc[i]) throw new Error('recusou misc');
+  const v = await fdl.le('misc', misc.length); for (let i = 0; i < misc.length; i++) if (v[i] !== misc[i]) throw new Error('write verification failed: misc');
   diz('pronto', 1);
 }
