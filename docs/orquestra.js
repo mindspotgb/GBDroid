@@ -57,7 +57,8 @@ export async function entraFastbootPorFdl(fdl, fdl1, fdl2) {
   await fdl.ola(); await fdl.carrega(0x5500, fdl1);
   fdl.modo(false); await fdl.ola(); await fdl.carrega(0x9EFFFE00, fdl2);
   await leLado(fdl, 'a'); await leLado(fdl, 'b');
-  try { recusas.splice(0, 9, ...leRecusas(await fdl.le('uboot_log', 4 << 20))); } catch {}
+  try { recusas.splice(0, 9, ...leRecusas(await fdl.le('uboot_log', 4 << 20))); }
+  catch { try { await fdl.cmd(0x12, [], [0x80], 1000); } catch {} await new Promise(r => setTimeout(r, 500)); fdl.modo(false); }   // encerra a leitura e joga fora resposta atrasada
   await fdl.cmd(0x2a, Fdl.le32(0x18), [0x80], 10000);
   await fdl.reinicia();
 }
