@@ -196,7 +196,8 @@
     "ler_parou": "The reading stopped",
     "x_vbmeta_recusada": "Your Rotate restarted at the start of the install (not a cable issue). Click \"Install (compatibility mode)\" below — it takes about 20 minutes.",
     "b_sem_trustos": "Install (compatibility mode)",
-    "hibrido_d": "Alternative install for devices that restart at the start. Takes about 20 minutes."
+    "hibrido_d": "Alternative install for devices that restart at the start. Takes about 20 minutes.",
+    "b_iniciar_b": "Already installed and stuck in fastboot? Start GBDroid"
   },
   "pt": {
     "janela": "Instalar o GBDroid",
@@ -395,7 +396,8 @@
     "ler_parou": "A leitura parou",
     "x_vbmeta_recusada": "Seu Rotate reiniciou no início da instalação (não é o cabo). Clique em \"Instalar (modo de compatibilidade)\" abaixo — leva cerca de 20 minutos.",
     "b_sem_trustos": "Instalar (modo de compatibilidade)",
-    "hibrido_d": "Instalação alternativa para aparelhos que reiniciam no começo. Leva cerca de 20 minutos."
+    "hibrido_d": "Instalação alternativa para aparelhos que reiniciam no começo. Leva cerca de 20 minutos.",
+    "b_iniciar_b": "Já instalou e ficou em fastboot? Iniciar o GBDroid"
   },
   "es": {
     "janela": "Instalar GBDroid",
@@ -594,7 +596,8 @@
     "ler_parou": "La lectura se detuvo",
     "x_vbmeta_recusada": "Tu Rotate se reinició al empezar la instalación (no es el cable). Haz clic en \"Instalar (modo de compatibilidad)\" abajo — tarda unos 20 minutos.",
     "b_sem_trustos": "Instalar (modo de compatibilidad)",
-    "hibrido_d": "Instalación alternativa para dispositivos que se reinician al principio. Tarda unos 20 minutos."
+    "hibrido_d": "Instalación alternativa para dispositivos que se reinician al principio. Tarda unos 20 minutos.",
+    "b_iniciar_b": "¿Ya instalaste y quedó en fastboot? Iniciar GBDroid"
   },
   "fr": {
     "janela": "Installer GBDroid",
@@ -793,7 +796,8 @@
     "ler_parou": "La lecture s’est arrêtée",
     "x_vbmeta_recusada": "Votre Rotate a redémarré au début de l’installation (ce n’est pas le câble). Cliquez sur « Installer (mode de compatibilité) » ci-dessous — environ 20 minutes.",
     "b_sem_trustos": "Installer (mode de compatibilité)",
-    "hibrido_d": "Installation alternative pour les appareils qui redémarrent au début. Environ 20 minutes."
+    "hibrido_d": "Installation alternative pour les appareils qui redémarrent au début. Environ 20 minutes.",
+    "b_iniciar_b": "Déjà installé et bloqué en fastboot ? Démarrer GBDroid"
   },
   "de": {
     "janela": "GBDroid installieren",
@@ -992,7 +996,8 @@
     "ler_parou": "Das Lesen wurde abgebrochen",
     "x_vbmeta_recusada": "Dein Rotate hat zu Beginn der Installation neu gestartet (kein Kabelproblem). Klicke unten auf „Installieren (Kompatibilitätsmodus)“ — dauert ca. 20 Minuten.",
     "b_sem_trustos": "Installieren (Kompatibilitätsmodus)",
-    "hibrido_d": "Alternative Installation für Geräte, die am Anfang neu starten. Dauert ca. 20 Minuten."
+    "hibrido_d": "Alternative Installation für Geräte, die am Anfang neu starten. Dauert ca. 20 Minuten.",
+    "b_iniciar_b": "Bereits installiert und im Fastboot hängen geblieben? GBDroid starten"
   },
   "it": {
     "janela": "Installa GBDroid",
@@ -1191,6 +1196,7 @@
     "ler_parou": "La lettura si è interrotta",
     "x_vbmeta_recusada": "Il tuo Rotate si è riavviato all’inizio dell’installazione (non è il cavo). Clicca su «Installa (modalità compatibilità)» qui sotto — circa 20 minuti.",
     "b_sem_trustos": "Installa (modalità compatibilità)",
-    "hibrido_d": "Installazione alternativa per dispositivi che si riavviano all’inizio. Circa 20 minuti."
+    "hibrido_d": "Installazione alternativa per dispositivi che si riavviano all’inizio. Circa 20 minuti.",
+    "b_iniciar_b": "Già installato e bloccato in fastboot? Avvia GBDroid"
   }
 }

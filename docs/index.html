@@ -376,9 +376,12 @@ async function escolhe() {
     <div class="linha">
       ${podeAtu ? `<button id="atu">${esc(t('b_atualizar'))}</button>` : ''}
       <button id="nova" class="${podeAtu ? 'sec' : ''}">${esc(t('b_nova'))}</button>
-    </div>`);
+    </div>
+    ${inst === null ? `<p class="obs" style="margin-top:14px"><a href="#" id="ligab">${esc(t('b_iniciar_b'))}</a></p>` : ''}`);
   if (podeAtu) document.getElementById('atu').onclick = () => pedeZip(false);
   document.getElementById('nova').onclick = () => pedeZip(true);
+  const lb = document.getElementById('ligab');
+  if (lb) lb.onclick = async e => { e.preventDefault(); try { await fb.setActive('b'); try { await fb.reboot(); } catch {} try { await fb.fecha(); } catch {} fb = null; pronto(); } catch (err) { falha(err); } };
 }
 function cmpVer(a, b) { const pa = String(a).split('.').map(Number), pb = String(b).split('.').map(Number); for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d) return d < 0 ? -1 : 1; } return 0; }
 

@@ -82,7 +82,8 @@ export async function instalaPorFastboot(fb, zip, plano, maxDownload, diz) {
     await fb.erase('userdata');
     try { await fb.erase('metadata'); } catch {}
   }
-  await fb.reboot();
+  await fb.setActive('b');   // garante tries_remaining=7 no lado B (caso estivesse esgotado) e reinicia no modo normal
+  try { await fb.reboot(); } catch {}
 }
 
 /**
