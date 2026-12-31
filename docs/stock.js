@@ -12,9 +12,9 @@ export const STOCK_PAC = {
 };
 // id no .pac -> particao no aparelho (A/B no lado b; super e as telas sao unicos). Igual ao instalador.
 const STOCK = [
-  ['Super', 'super'], ['VBMETA_B', 'vbmeta_b'], ['VBMETA_SYSTEM_B', 'vbmeta_system_b'], ['VBMETA_VENDOR_B', 'vbmeta_vendor_b'],
+  ['SUPER', 'super'], ['VBMETA_B', 'vbmeta_b'], ['VBMETA_SYSTEM_B', 'vbmeta_system_b'], ['VBMETA_VENDOR_B', 'vbmeta_vendor_b'],
   ['VBMETA_PRODUCT_B', 'vbmeta_product_b'], ['VBMETA_SYSTEM_EXT_B', 'vbmeta_system_ext_b'], ['BOOT_B', 'boot_b'], ['DTBO_B', 'dtbo_b'], ['VENDORBOOT_B', 'vendor_boot_b'],
-  ['BootLogo', 'logo'], ['Fastboot_Logo', 'fbootlogo'],
+  ['BOOTLOGO', 'logo'], ['FASTBOOT_LOGO', 'fbootlogo'],
 ];
 const TABELA = 0x84C, PASSO = 2580, HICAB = 0x434;
 const u32 = (d, o) => (d[o] | d[o + 1] << 8 | d[o + 2] << 16 | d[o + 3] << 24) >>> 0;
@@ -65,8 +65,10 @@ export async function voltaStock(fdl, diz, origem) {
   diz('baixando', 0);
   if (origem && origem.size !== STOCK_PAC.bytes) throw new Error('x_arquivo|' + (origem.name || 'firmware .pac'));
   const cab = await trecho(0, 1200000, origem);
+  if (!origem && cab[0] === 0x3c) throw new Error('firmware html');
   const itens = leTabela(cab);
-  for (const [id] of STOCK) if (!itens[id] || !itens[id].bytes) throw new Error('pac');
+  for (const [id] of STOCK) if (!itens[id] || !itens[id].bytes) throw new Error('pac ' + id);
+  if (!itens['FDL'] || !itens['FDL2'] || !itens['MISC']) throw new Error('pac fdl');
   const fdl1 = await trecho(itens['FDL'].offset, itens['FDL'].bytes, origem);
   const fdl2 = await trecho(itens['FDL2'].offset, itens['FDL2'].bytes, origem);
   await fdl.ola(); await fdl.carrega(0x5500, fdl1);
