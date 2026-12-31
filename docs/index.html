@@ -68,7 +68,7 @@
 <footer id="rodape"></footer>
 
 <script type="module">
-import { Fastboot, Fdl, instalaPorFastboot, entraFastbootPorFdl, gravaSemTrustOSPorFdl, instalaPorFdl, ligaLadoB, desbloqueia, baixaFdl, diagnostico, lados, recusas } from './orquestra.js?v=11';
+import { Fastboot, Fdl, instalaPorFastboot, entraFastbootPorFdl, gravaSemTrustOSPorFdl, instalaPorFdl, ligaLadoB, desbloqueia, baixaFdl, diagnostico, lados, recusas } from './orquestra.js?v=12';
 import { SoLeitura } from './leitura.js';
 import { Adb } from './adb.js';
 import { voltaStock, STOCK_PAC } from './stock.js';
@@ -533,7 +533,7 @@ async function prepararGravacao() {
   } catch (e) { falha(e); }
 }
 
-function pedeFastbootPadrao(naoAchou = false) {
+function pedeFastbootPadrao(naoAchou = false, ladoPronto = false) {
   cartao(`${passos(1,1)}<h2>${esc(t('reinicia'))}</h2><p>${esc(t('continua_d'))}</p>
     <p class="obs">${esc(t('escolha_usb'))}</p>
     ${naoAchou ? `<div class="aviso">${esc(t('nada_gravado'))}</div><div class="aviso">${esc(t('driver_falta'))}</div>` : ''}
@@ -543,14 +543,32 @@ function pedeFastbootPadrao(naoAchou = false) {
     ${naoAchou ? '' : `<p class="obs" style="margin-top:14px">${esc(t('driver_falta'))} <a href="#" id="ld">${esc(t('driver_link'))}</a></p>`}`);
   document.getElementById('volta').onclick = telaInicio;
   const ld = document.getElementById('ld') || document.getElementById('drv');
-  if (ld) ld.onclick = e => { e.preventDefault(); telaDriver(() => pedeFastbootPadrao(naoAchou)); };
+  if (ld) ld.onclick = e => { e.preventDefault(); telaDriver(() => pedeFastbootPadrao(naoAchou, ladoPronto)); };
   document.getElementById('go').onclick = async () => {
-    try { fb = await Fastboot.escolhe(); await fb.abre(); estado.max = parseInt(await fb.var('max-download-size') || '0x8000000', 16); porAdb = false; grava(); }
-    catch (e) { if (e.name === 'NotFoundError') pedeFastbootPadrao(true); else falha(e, true); }
+    try { fb = await Fastboot.escolhe(); await fb.abre(); estado.max = parseInt(await fb.var('max-download-size') || '0x8000000', 16); porAdb = false; grava(ladoPronto); }
+    catch (e) { if (e.name === 'NotFoundError') pedeFastbootPadrao(true, ladoPronto); else falha(e, true); }
   };
 }
 
-async function grava() {
+// O Rotate reiniciou em fastboot a pedido da propria pagina: o navegador ja tem a permissao e reconecta sem perguntar.
+async function reconectaFastboot() {
+  gravando = false; try { await fb.fecha(); } catch {} fb = null;
+  cartao(`${passos(2, 2)}<h2>${esc(t('reinicia'))}</h2><p>${esc(t('reinicia_d'))}</p>
+    <div class="barra"><i style="width:30%"></i></div><div class="aviso">${esc(t('nao_mexa'))}</div>`);
+  const { vendorId, productId } = Fastboot.FILTRO;
+  await new Promise(r => setTimeout(r, 2500));
+  for (let i = 0; i < 25; i++) {
+    const d = (await navigator.usb.getDevices()).find(x => x.vendorId === vendorId && x.productId === productId);
+    if (d) try {
+      const n = new Fastboot(d); await n.abre();
+      estado.max = parseInt(await n.var('max-download-size') || '0x8000000', 16); fb = n; return grava(true);
+    } catch { try { await d.close(); } catch {} }
+    await new Promise(r => setTimeout(r, 1000));
+  }
+  pedeFastbootPadrao(false, true);
+}
+
+async function grava(ladoPronto = false) {
   // etapa visivel: abrindo -> conferindo -> gravando -> ligando. frac e o progresso 0..1 da etapa.
   const tit = { abrindo: t('abrindo'), conferindo: t('conferindo'), gravando: t('grava'), ligando: t('liga') };
   const sub = { abrindo: t('abrir_d'), conferindo: t('confere_d'), gravando: t('g_sistema'), ligando: t('liga_d') };
@@ -573,23 +591,11 @@ async function grava() {
   const diz = (etapa, nome, frac) => { vivo = Date.now(); pinta(etapa, nome, frac); };
   try {
     gravando = true;
-    await instalaPorFastboot(fb, zip, estado, estado.max, diz);
+    await instalaPorFastboot(fb, zip, estado, estado.max, diz, ladoPronto);
     gravando = false;
     pinta('ligando', '', 1); await esperaLiga();
     pronto();
-  } catch (e) { if (e.message === 'x_lado_a') telaLadoA(); else falha(e); }
-}
-
-// O Rotate estava no lado A: ja trocou para o B e esta reiniciando. Se o Android do lado B abrir, e so conectar de novo;
-// se a tela ficar preta, o modo de atualizacao entra no lado B e grava. Mantem a escolha de apagar ou nao os dados.
-function telaLadoA() {
-  gravando = false; try { fb.fecha().catch(() => {}); } catch {} fb = null;
-  cartao(`${passos(1,2)}<h2>${esc(t('lado_a'))}</h2><p>${esc(t('lado_a_d'))}</p>
-    <div class="aviso">${esc(t('nada_gravado'))}</div>
-    <div class="linha"><button id="rec">${esc(t('b_continuar'))}</button>
-      <button id="ini" class="sec">${esc(t('b_denovo'))}</button></div>`);
-  document.getElementById('rec').onclick = () => { fase = 'recuperar'; recup = true; recuperaFdl(); };
-  document.getElementById('ini').onclick = telaInicio;
+  } catch (e) { if (e.message === 'x_reconecta') reconectaFastboot(); else falha(e); }
 }
 
 function pronto() {

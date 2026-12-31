@@ -72,10 +72,16 @@ const SPL_TAM = 4194304, UBOOT_TAM = 3145728;
  * vbmeta_b vai primeiro: o TrustOS confere a assinatura antes de gravar e, se recusar, o U-Boot reinicia (0x82c40).
  * Assim a recusa aparece em segundos, com o sistema atual ainda inteiro. As demais vbmeta sao conferidas contra ela.
  */
-export async function instalaPorFastboot(fb, zip, plano, maxDownload, diz) {
+// Sem um lado escolhido na partida (tentativas esgotadas), o U-Boot entra em fastboot sem lado e o TrustOS cai ao conferir a
+// vbmeta_b. Por isso, antes de gravar: lado B ativo com tentativas novas e nova entrada em fastboot. Quem chama reconecta e
+// entra de novo com ladoPronto. Provado no Rotate em 31/12. Serve tambem para quem esta no lado A.
+export async function instalaPorFastboot(fb, zip, plano, maxDownload, diz, ladoPronto = false) {
   const slot = await fb.var('current-slot');
-  if (slot === 'a') { await fb.setActive('b'); throw new Error('x_lado_a'); }
-  if (slot !== 'b') throw new Error('unknown active slot: ' + slot);
+  if (slot !== 'b' && (slot !== 'a' || ladoPronto)) throw new Error('unknown active slot: ' + slot);
+  if (!ladoPronto) {
+    await fb.download(registroLadoB()); await fb.flash('misc');
+    await fb.rebootBootloader(); throw new Error('x_reconecta');
+  }
   const raiz = p => p.particao === 'vbmeta_b';
   await gravaImagens(fb, zip, [...plano.gravar.filter(raiz), ...plano.gravar.filter(p => !raiz(p))], maxDownload, diz, plano);
   if (plano.nova) {
