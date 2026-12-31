@@ -69,6 +69,13 @@ Windows PC **or from an Android phone** (Chrome or Edge) — no app to download.
 When it asks for the file, pick the latest `GBDroid-*.zip` from
 [Releases](../../releases/latest).
 
+### Troubleshooting
+
+- **Restarts right at the start (`vbmeta_b`)**: Click **Install (compatibility mode)** on the error screen (~20 min).
+- **Stuck on the GBDroid logo in fastboot mode after installing**: Connect to the installer → pick **fastboot gadget** → click **Already installed and stuck in fastboot? Start GBDroid**.
+- **Won't turn off to enter update mode**: Unplug USB, hold **Power + Back + Volume −** until the screen goes black, wait 5 s, then hold **Back** while plugging in.
+- **Not detected on Windows**: Update mode (black screen) needs the **Unisoc serial driver (`sprdvcom`)**; fastboot mode needs the **Google USB Driver** (both linked inside the installer).
+
 ## Update
 
 **On the Rotate:** open **GBDroid Settings › System update**. It downloads the new
