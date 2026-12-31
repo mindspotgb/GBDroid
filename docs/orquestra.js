@@ -33,8 +33,18 @@ const SEGURAS = {   // particao: [tamanho do codigo, SHA-256 do codigo na V1.44]
   teecfg_b: [0x1e000, '481f738d47d39ab33c2408bb3e2c71e5426b2acb579937ef859e9005f076ea7a'],
   sml_b: [0x10890, 'f1fe09247798f0800c384e153ee6d5cb01bf6c38d5af7b7475afdf32a39f95d7'],
 };
+// Logo antes da trava: que peca era conferida e a chave que o U-Boot entregou ao TrustOS (a do certificado dele mesmo).
+const CHAVE = '7728e30f50bfa5cea165f473175a08803f6a8346642b5aa10913e9d9e6defef6';   // num Rotate que grava normalmente
+export function antesDaTrava(d) {
+  const x = new TextDecoder('latin1').decode(d), f = x.lastIndexOf('uboot_vboot_verify_img() return error:param->a0=-11'), a = x.slice(Math.max(0, f - 3000), f), r = [];
+  const p = [...a.matchAll(/partition_name: \w+, img_ram_addr: \w+, vbmeta_ram_addr:\w+/g)].pop(); r.push('checked: ' + (p ? p[0] : 'not found'));
+  const k = [...a.matchAll(/cert_key\s*\[\d+\] ?dumpHex:32 bytes\s*\[\d+\] ?([0-9a-f]{32})\s*\[\d+\] ?([0-9a-f]{32})/g)].pop();
+  r.push('key given to TrustOS: ' + (!k ? 'not found' : k[1] + k[2] === CHAVE ? 'expected' : 'different ' + k[1].slice(0, 12)));
+  return r;
+}
 async function leSeguras(fdl) {
-  const r = [];
+  const r = [], u = await shaHex(await fdl.le('uboot_b', UBOOT_TAM));
+  r.push('uboot_b: ' + (UBOOT_PRONTOS.has(u) ? 'known ' : 'unknown ') + u.slice(0, 12));
   for (const [p, [n, sha]] of Object.entries(SEGURAS)) {
     const h = await shaHex((await fdl.le(p, 0x200 + n)).slice(0x200));
     r.push(p + ': ' + (h === sha ? 'official V1.44' : 'different ' + h.slice(0, 12)));
@@ -77,7 +87,7 @@ export async function entraFastbootPorFdl(fdl, fdl1, fdl2) {
   try {
     const log = await fdl.le('uboot_log', 4 << 20), r = leRecusas(log);
     recusas.splice(0, recusas.length, ...r);
-    if (r.some(x => x.endsWith('a0=-11'))) { recusas.push(...lePistas(log)); recusas.push(...await leSeguras(fdl)); }
+    if (r.some(x => x.endsWith('a0=-11'))) { recusas.push(...antesDaTrava(log), ...lePistas(log)); recusas.push(...await leSeguras(fdl)); }
   }
   catch { try { await fdl.cmd(0x12, [], [0x80], 1000); } catch {} await new Promise(r => setTimeout(r, 500)); fdl.modo(false); }   // encerra a leitura e joga fora resposta atrasada
   await fdl.cmd(0x2a, Fdl.le32(0x18), [0x80], 10000);
