@@ -3,7 +3,7 @@
 // Nenhuma gravacao acontece sem o usuario clicar no botao da acao destrutiva correspondente.
 
 import { Fastboot } from './fastboot.js';
-import { Fdl } from './fdl.js';
+import { Fdl } from './fdl.js?v=2';
 import { instala as gravaImagens, leImagem, ehSparse, cruDeSparse } from './grava.js';
 import { spl as corrigeSpl, uboot as corrigeUboot, semSobras, retrato, destravado, UBOOT_PONTOS, shaHex } from './desbloqueio.js?v=3';
 
@@ -100,6 +100,44 @@ export async function entraFastbootPorFdl(fdl, fdl1, fdl2) {
     if (r.some(x => x.endsWith('a0=-11'))) { recusas.push(...antesDaTrava(log), ...lePistas(log)); recusas.push(...await leSeguras(fdl)); recusas.push(...trecho(log)); }
   }
   catch { try { await fdl.cmd(0x12, [], [0x80], 1000); } catch {} await new Promise(r => setTimeout(r, 500)); fdl.modo(false); }   // encerra a leitura e joga fora resposta atrasada
+  await fdl.cmd(0x2a, Fdl.le32(0x18), [0x80], 10000);
+  await fdl.reinicia();
+}
+
+// Particoes do plano que o U-Boot NAO manda ao TrustOS no fastboot (tabela 0x8b4f0).
+// Todas as demais (vbmeta*_b, boot_b, dtbo_b, vendor_boot_b) podem ser gravadas pelo FDL para
+// contornar o travamento a0=-11 do TrustOS no fastboot; em seguida o aparelho reinicia em fastboot
+// para gravar apenas super, logo e fbootlogo em ~70 s.
+const SO_FASTBOOT = new Set(['super', 'logo', 'fbootlogo']);
+
+export async function gravaSemTrustOSPorFdl(fdl, fdl1, fdl2, blob, plano, diz) {
+  const alvos = plano.gravar.filter(p => !SO_FASTBOOT.has(p.particao));
+  const imagens = plano.imagens || {};
+  const gravou = plano.gravou || new Set();
+  plano.imagens = imagens; plano.gravou = gravou;
+  const total = alvos.reduce((s, p) => s + p.bytes, 0);
+  let prep = 0;
+  for (const p of alvos) {
+    if (!imagens[p.arquivo]) {
+      const buf = await leImagem(blob, p.arquivo, p.bytes, n => diz('abrindo', p.arquivo, (prep + n) / total));
+      diz('conferindo', p.arquivo, (prep + p.bytes) / total);
+      if (await shaHex(buf) !== p.sha256) throw new Error('x_arquivo|' + p.arquivo);
+      imagens[p.arquivo] = buf;
+    }
+    prep += p.bytes; diz('abrindo', p.arquivo, prep / total);
+  }
+  await fdl.ola(); await fdl.carrega(0x5500, fdl1);
+  fdl.modo(false); await fdl.ola(); await fdl.carrega(0x9EFFFE00, fdl2);
+  let feito = 0;
+  for (const p of alvos) {
+    const base = feito;
+    if (!gravou.has(p.particao)) {
+      diz('gravando', p.particao, base / total);
+      await fdl.grava(p.particao, imagens[p.arquivo], env => diz('gravando', p.particao, (base + env) / total));
+      gravou.add(p.particao);
+    }
+    feito += p.bytes; diz('gravando', p.particao, feito / total);
+  }
   await fdl.cmd(0x2a, Fdl.le32(0x18), [0x80], 10000);
   await fdl.reinicia();
 }

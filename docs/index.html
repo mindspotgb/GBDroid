@@ -68,7 +68,7 @@
 <footer id="rodape"></footer>
 
 <script type="module">
-import { Fastboot, Fdl, instalaPorFastboot, entraFastbootPorFdl, instalaPorFdl, desbloqueia, baixaFdl, diagnostico, lados, recusas } from './orquestra.js?v=9';
+import { Fastboot, Fdl, instalaPorFastboot, entraFastbootPorFdl, gravaSemTrustOSPorFdl, instalaPorFdl, desbloqueia, baixaFdl, diagnostico, lados, recusas } from './orquestra.js?v=10';
 import { SoLeitura } from './leitura.js';
 import { Adb } from './adb.js';
 import { voltaStock, STOCK_PAC } from './stock.js';
@@ -411,18 +411,40 @@ async function telaRecupera() {
   pedeZip(true);   // escolhe o arquivo do GBDroid; por recup, segue para a etapa FDL
 }
 
-function recuperaFdl(lento = false) {
-  cartao(`${passos(1,2)}<h2>${esc(t('recuperar'))}</h2>
-    <p>${esc(t('recuperar_d'))}</p>
+function recuperaFdl(modo = false) {
+  const hibrido = modo === 'hibrido', lento = modo === true;
+  cartao(`${passos(1,2)}<h2>${esc(t(hibrido ? 'b_sem_trustos' : 'recuperar'))}</h2>
+    <p>${esc(t(hibrido ? 'hibrido_d' : 'recuperar_d'))}</p>
     <div class="aviso">${esc(t('fdl_d'))}</div>
     <ol>${['f1','f2','f3','f4','f5'].map(k => `<li>${esc(t(k))}</li>`).join('')}</ol>
     <div class="aviso">${esc(t('f_tela_on'))}</div>
-    <div class="linha"><button id="go" class="perigo">${esc(t('b_recuperar'))}</button>
+    <div class="linha"><button id="go" class="perigo">${esc(t(hibrido ? 'b_continuar' : 'b_recuperar'))}</button>
       <button id="volta" class="sec">${esc(t('b_cancelar'))}</button></div>
     <p class="obs" style="margin-top:14px">${esc(t('fdl_driver'))} <a href="#" id="ldf">${esc(t('driver_link'))}</a></p>`);
   document.getElementById('volta').onclick = telaInicio;
-  document.getElementById('ldf').onclick = e => { e.preventDefault(); telaDriverFdl(() => recuperaFdl(lento)); };
-  document.getElementById('go').onclick = lento ? rodaRecuperaLento : rodaRecupera;
+  document.getElementById('ldf').onclick = e => { e.preventDefault(); telaDriverFdl(() => recuperaFdl(modo)); };
+  document.getElementById('go').onclick = hibrido ? rodaRecuperaHibrido : lento ? rodaRecuperaLento : rodaRecupera;
+}
+
+async function rodaRecuperaHibrido() {
+  fase = 'recuperar';
+  const pinta = (etapa, nome, frac) => cartao(`${passos(1,2)}<h2>${esc(etapa === 'gravando' ? t('grava') : etapa === 'reinicia' ? t('reinicia') : t('abrindo'))}</h2>
+    <p>${nome ? '<span style="color:var(--tx3)">(' + esc(nome) + ')</span>' : esc(t('r_achou_d'))}</p>
+    <div class="barra"><i style="width:${Math.round((frac || 0) * 100)}%"></i></div>
+    <div class="quanto">${Math.round((frac || 0) * 100)}%</div>
+    <div class="aviso">${esc(t('nao_mexa'))}</div>`);
+  try {
+    pinta('abrindo', '', 0);
+    const { fdl1, fdl2 } = await baixaFdl();
+    try { fdl = await Fdl.escolhe(); } catch (e) { fdl = null; telaSemSerial(rodaRecuperaHibrido); return; }
+    await fdl.abre();
+    await gravaSemTrustOSPorFdl(fdl, fdl1, fdl2, zip, estado, (etapa, nome, frac) => pinta(etapa, nome, frac));
+    try { await fdl.fecha(); } catch {}
+    fdl = null;
+    pinta('reinicia', '', 1);
+    await new Promise(r => setTimeout(r, 5000));
+    pedeFastbootRecupera();
+  } catch (e) { try { if (fdl) await fdl.fecha(); } catch {} fdl = null; falha(e); }
 }
 
 async function rodaRecupera() {
@@ -691,13 +713,15 @@ function falha(e, antes = false) {   // antes: falhou ao conectar em fastboot, s
     <p class="obs" style="margin-top:12px">${esc(t('relatorio_d'))}</p>
     ${dump ? `<p class="obs" style="margin-top:8px">${esc(t('salvar_boot_d'))}</p>` : ''}
     <div class="linha">
-      ${recusou ? `<button id="ler">${esc(t('ler'))}</button>` : ''}
+      ${recusou && interrompeu ? `<button id="hib">${esc(t('b_sem_trustos'))}</button>` : ''}
+      ${recusou ? `<button id="ler" class="${interrompeu ? 'sec' : ''}">${esc(t('ler'))}</button>` : ''}
       ${interrompeu ? `${recusou ? '' : `<button id="re">${esc(t('b_reconectar'))}</button>`}<button id="rec" class="sec">${esc(t('recuperar'))}</button>` : ''}
       <button id="rt" class="${interrompeu || recusou ? 'sec' : ''}">${esc(t('b_denovo'))}</button>
       ${dump ? `<button id="sb" class="sec">${esc(t('b_salvar_boot'))}</button>` : ''}
       <button id="cp" class="sec">${esc(t('b_copiar'))}</button>
       <button id="rp" class="sec">${esc(t('b_relatar'))}</button></div>`, 'erro');
   if (interrompeu) {
+    if (recusou) document.getElementById('hib').onclick = () => { fase = 'recuperar'; recup = true; fb = null; recuperaFdl('hibrido'); };
     if (!recusou) document.getElementById('re').onclick = async () => {
       try { fb = await Fastboot.escolhe(); await fb.abre(); estado.max = parseInt(await fb.var('max-download-size') || '0x8000000', 16); porAdb = false; grava(); }
       catch (err) { if (err.name === 'NotFoundError') pedeFastbootRecupera(true); else falha(err); }

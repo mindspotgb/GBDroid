@@ -72,9 +72,12 @@ export class Fdl {
     for (let j = 0; j < data.length; j += 512) await this.cmd(2, [...data.subarray(j, Math.min(j + 512, data.length))], [0x80]);
     await this.cmd(3, [], [0x80]); await this.cmd(4, [], this.rom ? [0x80] : [0x80, 0x96]);
   }
-  async grava(nome, data) {
+  async grava(nome, data, anda) {
     await this.cmd(0x01, [...Fdl.nome(nome), ...Fdl.le32(data.length)], [0x80]);
-    for (let o = 0; o < data.length; o += 4096) await this.cmd(0x02, [...data.subarray(o, Math.min(o + 4096, data.length))], [0x80]);
+    for (let o = 0; o < data.length; o += 4096) {
+      await this.cmd(0x02, [...data.subarray(o, Math.min(o + 4096, data.length))], [0x80]);
+      if (anda && ((o & 0xffff) === 0 || o + 4096 >= data.length)) anda(Math.min(o + 4096, data.length));
+    }
     await this.cmd(0x03, [], [0x80]);
   }
   // Grava uma particao grande em fluxo, sem carregar tudo na memoria. 'blocos' e um async-iterador de

@@ -194,7 +194,9 @@
     "ler_ok": "Reading finished",
     "ler_ok_d": "Nothing was written. The Rotate restarts by itself. Copy the report and send it to us.",
     "ler_parou": "The reading stopped",
-    "x_vbmeta_recusada": "The Rotate's bootloader restarted by itself while checking GBDroid's signature at vbmeta_b. The cable is probably not the cause. Please don't keep trying: use Read diagnostics, which writes nothing, then copy the report and send it on GitHub."
+    "x_vbmeta_recusada": "The Rotate's bootloader restarted by itself while checking GBDroid's signature at vbmeta_b. The cable is probably not the cause. Please don't keep trying: use Read diagnostics, which writes nothing, then copy the report and send it on GitHub.",
+    "b_sem_trustos": "Install bypassing fastboot check",
+    "hibrido_d": "Writes the boot and verification partitions in update mode (bypassing the TrustOS crash), then switches to fastboot to write the main system in about 1 minute. Takes roughly 15–25 minutes total."
   },
   "pt": {
     "janela": "Instalar o GBDroid",
@@ -391,7 +393,9 @@
     "ler_ok": "Leitura concluída",
     "ler_ok_d": "Nada foi gravado. O Rotate reinicia sozinho. Copie o relatório e envie para a gente.",
     "ler_parou": "A leitura parou",
-    "x_vbmeta_recusada": "O bootloader do Rotate reiniciou sozinho ao conferir a assinatura do GBDroid em vbmeta_b. Provavelmente não é o cabo. Não continue tentando: use Ler diagnóstico, que não grava nada, depois copie o relatório e envie no GitHub."
+    "x_vbmeta_recusada": "O bootloader do Rotate reiniciou sozinho ao conferir a assinatura do GBDroid em vbmeta_b. Provavelmente não é o cabo. Não continue tentando: use Ler diagnóstico, que não grava nada, depois copie o relatório e envie no GitHub.",
+    "b_sem_trustos": "Instalar sem verificação do fastboot",
+    "hibrido_d": "Grava as partições de inicialização e verificação pelo modo de atualização (contornando a trava do TrustOS) e depois entra em fastboot para gravar o sistema principal em cerca de 1 minuto. Leva cerca de 15–25 minutos no total."
   },
   "es": {
     "janela": "Instalar GBDroid",
@@ -588,7 +592,9 @@
     "ler_ok": "Lectura terminada",
     "ler_ok_d": "No se escribió nada. El Rotate se reinicia solo. Copia el informe y envíanoslo.",
     "ler_parou": "La lectura se detuvo",
-    "x_vbmeta_recusada": "El bootloader del Rotate se reinició solo al comprobar la firma de GBDroid en vbmeta_b. Probablemente no sea el cable. No sigas intentándolo: usa Leer diagnóstico, que no escribe nada, luego copia el informe y envíalo en GitHub."
+    "x_vbmeta_recusada": "El bootloader del Rotate se reinició solo al comprobar la firma de GBDroid en vbmeta_b. Probablemente no sea el cable. No sigas intentándolo: usa Leer diagnóstico, que no escribe nada, luego copia el informe y envíalo en GitHub.",
+    "b_sem_trustos": "Instalar sin verificación de fastboot",
+    "hibrido_d": "Graba las particiones de arranque y verificación en modo de actualización (evitando el fallo de TrustOS) y luego pasa a fastboot para grabar el sistema principal en ~1 minuto. Tarda unos 15–25 minutos en total."
   },
   "fr": {
     "janela": "Installer GBDroid",
@@ -785,7 +791,9 @@
     "ler_ok": "Lecture terminée",
     "ler_ok_d": "Rien n’a été écrit. Le Rotate redémarre tout seul. Copiez le rapport et envoyez-le-nous.",
     "ler_parou": "La lecture s’est arrêtée",
-    "x_vbmeta_recusada": "Le bootloader du Rotate a redémarré tout seul en vérifiant la signature de GBDroid sur vbmeta_b. Le câble n’est probablement pas en cause. N’insistez pas : utilisez Lire le diagnostic, qui n’écrit rien, puis copiez le rapport et envoyez-le sur GitHub."
+    "x_vbmeta_recusada": "Le bootloader du Rotate a redémarré tout seul en vérifiant la signature de GBDroid sur vbmeta_b. Le câble n’est probablement pas en cause. N’insistez pas : utilisez Lire le diagnostic, qui n’écrit rien, puis copiez le rapport et envoyez-le sur GitHub.",
+    "b_sem_trustos": "Installer sans vérification fastboot",
+    "hibrido_d": "Écrit les partitions de démarrage et de vérification en mode mise à jour (évitant le blocage TrustOS), puis passe en fastboot pour écrire le système principal en ~1 minute. Environ 15 à 25 minutes au total."
   },
   "de": {
     "janela": "GBDroid installieren",
@@ -982,7 +990,9 @@
     "ler_ok": "Lesen abgeschlossen",
     "ler_ok_d": "Es wurde nichts geschrieben. Der Rotate startet von selbst neu. Kopiere den Bericht und schicke ihn uns.",
     "ler_parou": "Das Lesen wurde abgebrochen",
-    "x_vbmeta_recusada": "Der Bootloader des Rotate hat beim Prüfen der GBDroid-Signatur bei vbmeta_b von selbst neu gestartet. Am Kabel liegt es wahrscheinlich nicht. Bitte nicht weiter versuchen: Nutze Diagnose lesen (schreibt nichts), kopiere dann den Bericht und sende ihn auf GitHub."
+    "x_vbmeta_recusada": "Der Bootloader des Rotate hat beim Prüfen der GBDroid-Signatur bei vbmeta_b von selbst neu gestartet. Am Kabel liegt es wahrscheinlich nicht. Bitte nicht weiter versuchen: Nutze Diagnose lesen (schreibt nichts), kopiere dann den Bericht und sende ihn auf GitHub.",
+    "b_sem_trustos": "Ohne Fastboot-Prüfung installieren",
+    "hibrido_d": "Schreibt Boot- und Prüfpartitionen im Update-Modus (umgeht den TrustOS-Absturz) und wechselt dann zu Fastboot, um das Hauptsystem in ca. 1 Minute zu schreiben. Dauert insgesamt etwa 15–25 Minuten."
   },
   "it": {
     "janela": "Installa GBDroid",
@@ -1179,6 +1189,8 @@
     "ler_ok": "Lettura completata",
     "ler_ok_d": "Non è stato scritto nulla. Il Rotate si riavvia da solo. Copia il rapporto e inviacelo.",
     "ler_parou": "La lettura si è interrotta",
-    "x_vbmeta_recusada": "Il bootloader del Rotate si è riavviato da solo mentre verificava la firma di GBDroid su vbmeta_b. Probabilmente non è il cavo. Non continuare a riprovare: usa Leggi diagnostica, che non scrive nulla, poi copia il rapporto e invialo su GitHub."
+    "x_vbmeta_recusada": "Il bootloader del Rotate si è riavviato da solo mentre verificava la firma di GBDroid su vbmeta_b. Probabilmente non è il cavo. Non continuare a riprovare: usa Leggi diagnostica, che non scrive nulla, poi copia il rapporto e invialo su GitHub.",
+    "b_sem_trustos": "Installa senza verifica fastboot",
+    "hibrido_d": "Scrive le partizioni di avvio e verifica in modalità aggiornamento (aggirando il blocco di TrustOS), poi passa a fastboot per scrivere il sistema principale in circa 1 minuto. Richiede circa 15–25 minuti in totale."
   }
 }
