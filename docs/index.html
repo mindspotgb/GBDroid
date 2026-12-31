@@ -594,7 +594,13 @@ function telaLadoA() {
 
 function pronto() {
   cartao(`<div class="fim"><div class="tic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l6 6L20 6"/></svg></div>
-    <h2>${esc(t('fim'))}</h2><p>${esc(estado.nova ? t('solte_nova') : t('solte'))}</p></div>`, '');
+    <h2>${esc(t('fim'))}</h2><p>${esc(estado.nova ? t('solte_nova') : t('solte'))}</p>
+    <p class="obs" style="margin-top:16px">${esc(t('fim_fastboot'))} <a href="#" id="fimfb">${esc(t('b_ligar_b'))}</a></p></div>`, '');
+  document.getElementById('fimfb').onclick = async e => {
+    e.preventDefault();
+    try { fb = await Fastboot.escolhe(); await fb.abre(); await fb.setActive('b'); try { await fb.reboot(); } catch {} try { await fb.fecha(); } catch {} fb = null; pronto(); }
+    catch (err) { if (err.name !== 'NotFoundError') falha(err); }
+  };
 }
 
 // ---- so leitura: junta as informacoes do aparelho para o relatorio, sem gravar nada ----
