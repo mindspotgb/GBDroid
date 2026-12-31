@@ -42,6 +42,15 @@ export function antesDaTrava(d) {
   r.push('key given to TrustOS: ' + (!k ? 'not found' : k[1] + k[2] === CHAVE ? 'expected' : 'different ' + k[1].slice(0, 12)));
   return r;
 }
+// As ultimas linhas do registro antes da trava, sem as que podem identificar o aparelho (serie, linha de comando, uid, chaves).
+export function trecho(d) {
+  const x = new TextDecoder('latin1').decode(d), T = 'uboot_vboot_verify_img() return error:param->a0=-11', f = x.lastIndexOf(T);
+  const ini = x.lastIndexOf('Hit any key', f), n = x.split(T).length - 1; let fb = 0;
+  for (let i = x.indexOf(T); i >= 0; i = x.indexOf(T, i + 1)) if (x.slice(Math.max(0, i - 3000, x.lastIndexOf('Booting slot', i)), i).includes('sprd_fb_secure_vboot_prepare')) fb++;
+  const l = x.slice(Math.max(0, f - 9000, ini), f).split(/[\r\n\0]+/).map(v => v.replace(/[^ -~]/g, '').trim())
+    .filter(v => v.length > 3 && v.length < 200 && !/serial|androidboot|cmdline|bootargs|uid|imei|\bsn\b|\bmac\b|cid|ROTATE\d|[0-9a-f]{24,}|[A-Z0-9]{12,}/i.test(v));
+  return ['crashes in log: ' + n + ' | while flashing: ' + fb, '--- before the last crash ---', ...l.slice(-45)];
+}
 async function leSeguras(fdl) {
   const r = [], u = await shaHex(await fdl.le('uboot_b', UBOOT_TAM));
   r.push('uboot_b: ' + (UBOOT_PRONTOS.has(u) ? 'known ' : 'unknown ') + u.slice(0, 12));
@@ -87,7 +96,7 @@ export async function entraFastbootPorFdl(fdl, fdl1, fdl2) {
   try {
     const log = await fdl.le('uboot_log', 4 << 20), r = leRecusas(log);
     recusas.splice(0, recusas.length, ...r);
-    if (r.some(x => x.endsWith('a0=-11'))) { recusas.push(...antesDaTrava(log), ...lePistas(log)); recusas.push(...await leSeguras(fdl)); }
+    if (r.some(x => x.endsWith('a0=-11'))) { recusas.push(...antesDaTrava(log), ...lePistas(log)); recusas.push(...await leSeguras(fdl)); recusas.push(...trecho(log)); }
   }
   catch { try { await fdl.cmd(0x12, [], [0x80], 1000); } catch {} await new Promise(r => setTimeout(r, 500)); fdl.modo(false); }   // encerra a leitura e joga fora resposta atrasada
   await fdl.cmd(0x2a, Fdl.le32(0x18), [0x80], 10000);
