@@ -556,13 +556,14 @@ function pronto() {
 // Monta um relatorio de diagnostico do erro (sem dados pessoais): erro cru, etapa, versao, aparelho,
 // navegador e o registro dos comandos. O usuario escolhe copiar ou abrir uma issue no GitHub -- nada
 // e enviado automaticamente.
-function relatorioErro(raw) {
+function relatorioErro(raw, info) {
   const L = ['GBDroid - instalador web', 'erro: ' + raw];
   const fdlFlow = fase === 'desbloquear' || fase === 'stock' || (fase === 'recuperar' && !fb);
   try { L.push('fluxo: ' + (fase || 'instalar') + ' | via: ' + (fdlFlow ? 'fdl (serial)' : porAdb ? 'adb' : 'fastboot')); } catch {}
   if (fase === 'instalar') try { L.push('acao: ' + (estado.nova ? 'nova instalacao' : 'atualizar') + ' | versao alvo: ' + ((nova && nova.versao) || '-') + ' | instalada: ' + (estado.instalada === null ? '(fastboot)' : (estado.instalada || '(fabrica/outro)'))); } catch {}
   try { L.push('slot: ' + (estado.slot || '-') + ' | bateria: ' + (estado.bat || '-')); } catch {}
   L.push('navegador: ' + navigator.userAgent, 'data: ' + new Date().toISOString());
+  if (info) L.push('--- bootloader ---', ...info);
   const reg = (fb && fb.reg) || [];
   if (reg.length) { L.push('--- log ---'); L.push(...reg); }
   return L.join('\n');
@@ -583,7 +584,7 @@ function falha(e, antes = false) {   // antes: falhou ao conectar em fastboot, s
   else if (/\bx_usb\b|transfer error|transferin|transferout/i.test(m)) m = t('x_usb');
   else if (/^(uboot|spl)(\||$)/i.test(m)) m = t('x_bootloader');
   else if (/respondeu|respond/i.test(m)) m = t('x_semresposta');
-  const rel = relatorioErro(raw);
+  const rel = relatorioErro(raw, e && e.info);
   const dump = e && e.dump;   // bootloader original lido do aparelho (so nas falhas de uboot/spl)
   const interrompeu = gravando && !!zip && !!estado.gravar;   // caiu no meio da gravacao -> oferece recuperacao direta
   gravando = false;

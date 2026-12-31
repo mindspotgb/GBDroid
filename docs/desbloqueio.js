@@ -48,6 +48,27 @@ export async function uboot(stock, parcial = false) {
   await dhtb(d); return d;
 }
 
+/** Retrato do bootloader lido, so para o relatorio de erro: identifica a revisao sem expor dado pessoal. Nao decide nada. */
+export async function retrato(s, u) {
+  const um = async (nome, d, conta) => {
+    try {
+      if (acha(d, [0x44, 0x48, 0x54, 0x42], 0, 4) !== 0) return nome + ': ' + await shaHex(d) + ' | sem DHTB';
+      const tam = u64(d, 0x30), fim = 0x200 + tam; if (fim > d.length) return nome + ': ' + await shaHex(d) + ' | tamanho invalido';
+      const h = await sha256(d.subarray(0x200, fim)), ok = h.every((x, i) => x === d[8 + i]);
+      return `${nome}: ${await shaHex(d)} | codigo ${tam} | hash ${ok ? 'ok' : 'NAO confere'} | ${conta(d, fim)}`;
+    } catch (e) { return nome + ': ' + (e && e.message || e); }
+  };
+  const verificacoes = (d, fim) => { let n = 0; for (let i = acha(d, VERIFY_FAIL, 0x200, fim); i >= 0; i = acha(d, VERIFY_FAIL, i + 1, fim)) n++; return `verificacoes ${n}/4`; };
+  const pontos = (d, fim) => {
+    let orig = 0, novo = 0;
+    for (const [off, o, n, m] of UBOOT) { if (0x200 + off + 4 > fim) continue; const v = u32(d, 0x200 + off); if (v === (n >>> 0)) novo++; else if (((v & m) >>> 0) === ((o & m) >>> 0)) orig++; }
+    const i = acha(d, [...'U-Boot 20'].map(c => c.charCodeAt(0)), 0x200, fim); let txt = '';
+    if (i >= 0) for (let k = i; k < i + 80 && d[k] > 31 && d[k] < 127; k++) txt += String.fromCharCode(d[k]);
+    return `pontos originais ${orig}/7, alterados ${novo}/7 | ${txt || 'sem versao'}`;
+  };
+  return [await um('splloader', s, verificacoes), await um('uboot_b', u, pontos)];
+}
+
 /** SPL com as 4 verificacoes RSA anuladas, a partir do stock (splloader). */
 export async function spl(stock) {
   const d = Uint8Array.from(stock);

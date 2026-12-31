@@ -5,7 +5,7 @@
 import { Fastboot } from './fastboot.js';
 import { Fdl } from './fdl.js';
 import { instala as gravaImagens, leImagem, ehSparse, cruDeSparse } from './grava.js';
-import { spl as corrigeSpl, uboot as corrigeUboot, shaHex } from './desbloqueio.js';
+import { spl as corrigeSpl, uboot as corrigeUboot, retrato, shaHex } from './desbloqueio.js';
 
 // SHA-256 ja provados do bootloader destravado (iguais aos do instalador do PC). O U-Boot aceita mais de
 // um resultado porque ha revisoes de fabrica que so diferem na data de compilacao (os 7 patches e o codigo
@@ -88,7 +88,8 @@ export async function desbloqueia(fdl, fdl1, fdl2, onCopia, diz) {
   // o erro leva o SHA e o tamanho do que foi lido, para o relatorio identificar a revisao sem expor dados pessoais.
   // No erro, anexa o bootloader original lido (dump) para o usuario poder salvar e nos enviar (opt-in),
   // o que permite dar suporte a essa revisao de fabrica. Sao os bytes do proprio aparelho, nada nosso.
-  const erro = (tag, sha, len) => { const e = new Error(tag + '|' + sha.slice(0, 12) + '|' + len); e.dump = [['splloader', s0, shaS], ['uboot_b', u0, shaU]]; return e; };
+  const info = await retrato(s0, u0);
+  const erro = (tag, sha, len) => { const e = new Error(tag + '|' + sha.slice(0, 12) + '|' + len); e.dump = [['splloader', s0, shaS], ['uboot_b', u0, shaU]]; e.info = info; return e; };
   let spl, ub;
   try { spl = sOk ? s0 : await corrigeSpl(s0); if (await shaHex(spl) !== SPL_PRONTO) throw 0; }
   catch (e) { throw erro('spl', shaS, s0.length); }
