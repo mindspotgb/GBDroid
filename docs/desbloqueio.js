@@ -35,6 +35,14 @@ async function dhtb(d) {   // recalcula o hash DHTB (e o do SIMGHDR por offset f
   if (sim + 0x18C <= d.length && m.every((x, i) => d[sim + i] === x)) d.set(h, sim + 0x16C);
 }
 
+/** A mesma peca sem o que sobrou de uma gravacao anterior depois do fim dela (codigo + 0x2b4 de assinatura): a particao e maior
+ *  que a peca, e um firmware antigo maior deixa restos ali. Nao decide nada: quem chama so aceita se o SHA final for um dos provados. */
+export function semSobras(d) {
+  const r = Uint8Array.from(d); if (r.length < 0x38) return r;
+  const fim = 0x200 + u64(r, 0x30) + 0x2b4; if (fim < r.length) r.fill(0, fim);
+  return r;
+}
+
 /** U-Boot destravado a partir do stock. parcial: aceita trechos que uma gravacao cortada ja trocou. */
 export async function uboot(stock, parcial = false) {
   const d = Uint8Array.from(stock);

@@ -5,7 +5,7 @@
 import { Fastboot } from './fastboot.js';
 import { Fdl } from './fdl.js';
 import { instala as gravaImagens, leImagem, ehSparse, cruDeSparse } from './grava.js';
-import { spl as corrigeSpl, uboot as corrigeUboot, retrato, destravado, UBOOT_PONTOS, shaHex } from './desbloqueio.js?v=2';
+import { spl as corrigeSpl, uboot as corrigeUboot, semSobras, retrato, destravado, UBOOT_PONTOS, shaHex } from './desbloqueio.js?v=3';
 
 // SHA-256 ja provados do bootloader destravado (iguais aos do instalador do PC). O U-Boot aceita mais de
 // um resultado porque ha revisoes de fabrica que so diferem na data de compilacao (os 7 patches e o codigo
@@ -110,9 +110,17 @@ export async function desbloqueia(fdl, fdl1, fdl2, onCopia, diz) {
   const info = await retrato(s0, u0);
   const erro = (tag, sha, len) => { const e = new Error(tag + '|' + sha.slice(0, 12) + '|' + len); e.dump = [['splloader', s0, shaS], ['uboot_b', u0, shaU]]; e.info = info; return e; };
   let spl, ub;
-  try { spl = sOk ? s0 : await corrigeSpl(s0); if (await shaHex(spl) !== SPL_PRONTO) throw 0; }
+  // O que foi lido, corrigido ou nao; se nao der um resultado ja provado, tenta de novo sem as sobras depois do fim da peca (issue 7).
+  const pronta = async (lido, corrige, serve) => {
+    for (const d of [lido, semSobras(lido)]) {
+      if (serve(await shaHex(d))) return d;
+      try { const r = await corrige(d); if (serve(await shaHex(r))) return r; } catch { /* outra revisao */ }
+    }
+    throw 0;
+  };
+  try { spl = sOk ? s0 : await pronta(s0, corrigeSpl, h => h === SPL_PRONTO); }
   catch (e) { throw erro('spl', shaS, s0.length); }
-  try { ub = uOk ? u0 : await corrigeUboot(u0); if (!UBOOT_PRONTOS.has(await shaHex(ub))) throw 0; }
+  try { ub = uOk ? u0 : await pronta(u0, corrigeUboot, h => UBOOT_PRONTOS.has(h)); }
   catch (e) { throw erro('uboot', shaU, u0.length); }
   if (!sOk && onCopia) await onCopia('splloader-' + (await shaHex(s0)).slice(0, 8) + '.img', s0);
   if (!uOk && onCopia) await onCopia('uboot_b-' + (await shaHex(u0)).slice(0, 8) + '.img', u0);
