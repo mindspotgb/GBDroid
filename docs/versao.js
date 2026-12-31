@@ -8,7 +8,8 @@ import { shaHex } from './desbloqueio.js';
 
 const API = 'https://api.github.com/repos/mindspotgb/GBDroid/releases/latest';
 const BAIXA = 'https://github.com/mindspotgb/GBDroid/releases/download/';
-const PARTICOES = ['logo', 'fbootlogo', 'super', 'vbmeta_b', 'vbmeta_system_b', 'vbmeta_system_ext_b', 'vbmeta_vendor_b', 'vbmeta_product_b', 'boot_b'];
+const OBRIGATORIAS = ['logo', 'fbootlogo', 'super', 'vbmeta_b', 'vbmeta_system_b', 'vbmeta_system_ext_b', 'vbmeta_vendor_b', 'vbmeta_product_b', 'boot_b'];
+const PARTICOES = [...OBRIGATORIAS, 'vendor_boot_b', 'dtbo_b'];
 
 /** {versao, nome, url, bytes, lista: {bytes, sha256} ou, na 1.0, {gravar}} */
 export async function ultima() {
@@ -41,7 +42,9 @@ export async function plano(zip, v) {
 }
 
 function valida(p, versao) {
-  const g = p.gravar, certo = p.versao === versao && p.slot === 'b' && Array.isArray(g) && g.length === PARTICOES.length && new Set(g.map(x => x.particao)).size === g.length
+  const g = p.gravar, nomes = Array.isArray(g) ? new Set(g.map(x => x.particao)) : new Set();
+  const certo = p.versao === versao && p.slot === 'b' && Array.isArray(g) && nomes.size === g.length
+    && OBRIGATORIAS.every(x => nomes.has(x))
     && g.every(x => PARTICOES.includes(x.particao) && x.arquivo === x.particao.replace(/_b$/, '') + '.img' && x.bytes > 0 && /^[0-9a-f]{64}$/.test(x.sha256));
   if (!certo) throw new Error('x_arquivo|pacote.json');
   return g;
