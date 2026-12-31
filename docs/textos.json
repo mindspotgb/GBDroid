@@ -194,9 +194,9 @@
     "ler_ok": "Reading finished",
     "ler_ok_d": "Nothing was written. The Rotate restarts by itself. Copy the report and send it to us.",
     "ler_parou": "The reading stopped",
-    "x_vbmeta_recusada": "The Rotate restarted during the initial verification check (this is not a cable issue). Click \"Install (compatibility mode)\" below to install using an alternative method (~20 min). If you prefer to collect a report without writing anything, use \"Read diagnostics\".",
+    "x_vbmeta_recusada": "Your Rotate restarted at the start of the install (not a cable issue). Click \"Install (compatibility mode)\" below — it takes about 20 minutes.",
     "b_sem_trustos": "Install (compatibility mode)",
-    "hibrido_d": "Use this mode when the standard install restarts at the beginning. It writes the startup files via update mode and then finishes the main system in about 1 minute. Total time: 15–25 minutes."
+    "hibrido_d": "Alternative install for devices that restart at the start. Takes about 20 minutes."
   },
   "pt": {
     "janela": "Instalar o GBDroid",
@@ -393,9 +393,9 @@
     "ler_ok": "Leitura concluída",
     "ler_ok_d": "Nada foi gravado. O Rotate reinicia sozinho. Copie o relatório e envie para a gente.",
     "ler_parou": "A leitura parou",
-    "x_vbmeta_recusada": "O Rotate reiniciou durante a verificação inicial (não é problema de cabo). Clique em \"Instalar (modo de compatibilidade)\" abaixo para instalar por um método alternativo (~20 min). Se preferir apenas gerar o relatório sem gravar nada, use \"Ler diagnóstico\".",
+    "x_vbmeta_recusada": "Seu Rotate reiniciou no início da instalação (não é o cabo). Clique em \"Instalar (modo de compatibilidade)\" abaixo — leva cerca de 20 minutos.",
     "b_sem_trustos": "Instalar (modo de compatibilidade)",
-    "hibrido_d": "Use este modo quando a instalação normal reiniciar logo no começo. Ele grava os arquivos de inicialização pelo modo de atualização e conclui o sistema principal em cerca de 1 minuto. Tempo total: 15–25 minutos."
+    "hibrido_d": "Instalação alternativa para aparelhos que reiniciam no começo. Leva cerca de 20 minutos."
   },
   "es": {
     "janela": "Instalar GBDroid",
@@ -592,9 +592,9 @@
     "ler_ok": "Lectura terminada",
     "ler_ok_d": "No se escribió nada. El Rotate se reinicia solo. Copia el informe y envíanoslo.",
     "ler_parou": "La lectura se detuvo",
-    "x_vbmeta_recusada": "El Rotate se reinició durante la verificación inicial (no es problema del cable). Haz clic en \"Instalar (modo de compatibilidad)\" abajo para instalar con un método alternativo (~20 min). Si prefieres solo generar el informe sin grabar nada, usa \"Leer diagnóstico\".",
+    "x_vbmeta_recusada": "Tu Rotate se reinició al empezar la instalación (no es el cable). Haz clic en \"Instalar (modo de compatibilidad)\" abajo — tarda unos 20 minutos.",
     "b_sem_trustos": "Instalar (modo de compatibilidad)",
-    "hibrido_d": "Usa este modo cuando la instalación normal se reinicie al principio. Graba los archivos de inicio en modo de actualización y completa el sistema principal en ~1 minuto. Tiempo total: 15–25 minutos."
+    "hibrido_d": "Instalación alternativa para dispositivos que se reinician al principio. Tarda unos 20 minutos."
   },
   "fr": {
     "janela": "Installer GBDroid",
@@ -791,9 +791,9 @@
     "ler_ok": "Lecture terminée",
     "ler_ok_d": "Rien n’a été écrit. Le Rotate redémarre tout seul. Copiez le rapport et envoyez-le-nous.",
     "ler_parou": "La lecture s’est arrêtée",
-    "x_vbmeta_recusada": "Le Rotate a redémarré pendant la vérification initiale (ce n’est pas un problème de câble). Cliquez sur « Installer (mode de compatibilité) » ci-dessous pour utiliser une méthode alternative (~20 min). Pour générer un rapport sans rien écrire, utilisez « Lire le diagnostic ».",
+    "x_vbmeta_recusada": "Votre Rotate a redémarré au début de l’installation (ce n’est pas le câble). Cliquez sur « Installer (mode de compatibilité) » ci-dessous — environ 20 minutes.",
     "b_sem_trustos": "Installer (mode de compatibilité)",
-    "hibrido_d": "Utilisez ce mode si l’installation normale redémarre au début. Il écrit les fichiers de démarrage en mode mise à jour puis termine le système principal en ~1 minute. Durée totale : 15 à 25 minutes."
+    "hibrido_d": "Installation alternative pour les appareils qui redémarrent au début. Environ 20 minutes."
   },
   "de": {
     "janela": "GBDroid installieren",
@@ -990,9 +990,9 @@
     "ler_ok": "Lesen abgeschlossen",
     "ler_ok_d": "Es wurde nichts geschrieben. Der Rotate startet von selbst neu. Kopiere den Bericht und schicke ihn uns.",
     "ler_parou": "Das Lesen wurde abgebrochen",
-    "x_vbmeta_recusada": "Der Rotate hat während der ersten Prüfung neu gestartet (kein Kabelproblem). Klicke unten auf „Installieren (Kompatibilitätsmodus)“ für eine alternative Methode (~20 Min.). Wenn du zuerst nur einen Bericht ohne Schreiben erstellen möchtest, nutze „Diagnose lesen“.",
+    "x_vbmeta_recusada": "Dein Rotate hat zu Beginn der Installation neu gestartet (kein Kabelproblem). Klicke unten auf „Installieren (Kompatibilitätsmodus)“ — dauert ca. 20 Minuten.",
     "b_sem_trustos": "Installieren (Kompatibilitätsmodus)",
-    "hibrido_d": "Nutze diesen Modus, wenn die normale Installation am Anfang neu startet. Die Startdateien werden im Update-Modus geschrieben und das Hauptsystem danach in ~1 Minute abgeschlossen. Gesamtdauer: 15–25 Minuten."
+    "hibrido_d": "Alternative Installation für Geräte, die am Anfang neu starten. Dauert ca. 20 Minuten."
   },
   "it": {
     "janela": "Installa GBDroid",
@@ -1189,8 +1189,8 @@
     "ler_ok": "Lettura completata",
     "ler_ok_d": "Non è stato scritto nulla. Il Rotate si riavvia da solo. Copia il rapporto e inviacelo.",
     "ler_parou": "La lettura si è interrotta",
-    "x_vbmeta_recusada": "Il Rotate si è riavviato durante la verifica iniziale (non è un problema di cavo). Clicca su «Installa (modalità compatibilità)» qui sotto per usare un metodo alternativo (~20 min). Se preferisci raccogliere solo un report senza scrivere nulla, usa «Leggi diagnostica».",
+    "x_vbmeta_recusada": "Il tuo Rotate si è riavviato all’inizio dell’installazione (non è il cavo). Clicca su «Installa (modalità compatibilità)» qui sotto — circa 20 minuti.",
     "b_sem_trustos": "Installa (modalità compatibilità)",
-    "hibrido_d": "Usa questa modalità quando l’installazione normale si riavvia all’inizio. Scrive i file di avvio in modalità aggiornamento e completa il sistema principale in ~1 minuto. Tempo totale: 15–25 minuti."
+    "hibrido_d": "Installazione alternativa per dispositivi che si riavviano all’inizio. Circa 20 minuti."
   }
 }
