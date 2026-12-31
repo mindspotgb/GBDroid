@@ -26,6 +26,10 @@ export async function instalaPorFastboot(fb, zip, plano, maxDownload, diz) {
   const slot = await fb.var('current-slot');
   if (slot !== 'b') { await fb.setActive('b'); if (await fb.var('current-slot') !== 'b') { await fb.setActive('a'); throw new Error('slot'); } }
   await gravaImagens(fb, zip, plano.gravar, maxDownload, diz, plano);
+  if (plano.nova) {
+    await fb.erase('userdata');
+    try { await fb.erase('metadata'); } catch {}
+  }
   await fb.reboot();
 }
 

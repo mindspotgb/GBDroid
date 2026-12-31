@@ -71,6 +71,7 @@ export class Fastboot {
   }
   /** Grava na particao o que foi enviado por download. */
   async flash(part) { return this.manda('flash:' + part); }
+  async erase(part) { return this.manda('erase:' + part); }
   async setActive(slot) { return this.manda('set_active:' + slot); }
   async reboot() { try { await this.manda('reboot'); } catch (e) {} }
   async rebootBootloader() { try { await this.manda('reboot-bootloader'); } catch (e) {} }
