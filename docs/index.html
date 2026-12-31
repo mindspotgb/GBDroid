@@ -514,7 +514,7 @@ function pedeFastbootPadrao(naoAchou = false) {
   if (ld) ld.onclick = e => { e.preventDefault(); telaDriver(() => pedeFastbootPadrao(naoAchou)); };
   document.getElementById('go').onclick = async () => {
     try { fb = await Fastboot.escolhe(); await fb.abre(); estado.max = parseInt(await fb.var('max-download-size') || '0x8000000', 16); porAdb = false; grava(); }
-    catch (e) { if (e.name === 'NotFoundError') pedeFastbootPadrao(true); else falha(e); }
+    catch (e) { if (e.name === 'NotFoundError') pedeFastbootPadrao(true); else falha(e, true); }
   };
 }
 
@@ -568,7 +568,7 @@ function relatorioErro(raw) {
   return L.join('\n');
 }
 
-function falha(e) {
+function falha(e, antes = false) {   // antes: falhou ao conectar em fastboot, sem nada gravado
   // marcadores vindos de grava.js viram mensagem clara (ex.: arquivo de outra versao -> baixe o atual)
   const raw = String(e && e.message || e);
   let m = raw;
@@ -588,6 +588,7 @@ function falha(e) {
   const interrompeu = gravando && !!zip && !!estado.gravar;   // caiu no meio da gravacao -> oferece recuperacao direta
   gravando = false;
   cartao(`<h2>${esc(t('parou'))}</h2><p>${esc(m)}</p>
+    ${antes ? `<div class="aviso">${esc(t('nada_gravado'))}</div>` : ''}
     <p class="obs" style="margin-top:12px">${esc(t('relatorio_d'))}</p>
     ${dump ? `<p class="obs" style="margin-top:8px">${esc(t('salvar_boot_d'))}</p>` : ''}
     <div class="linha">${vbmetaTrancado ? `<button id="db">${esc(t('desbloquear'))}</button>` : ''}
