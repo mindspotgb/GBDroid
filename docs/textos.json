@@ -182,7 +182,8 @@
     "b_rec_lento": "Write directly in update mode (slow)",
     "x_desconectou": "The Rotate disconnected during writing (cable or USB port). Plug it firmly into a direct USB port on the PC (no hub) and click Reconnect to continue from where it stopped.",
     "b_reconectar": "Reconnect and continue",
-    "x_vbmeta_trancado": "The active bootloader slot is still locked, so flashing stopped at vbmeta_b. Run \"Unlock bootloader\" first (hold Back while plugging in the cable), then run Recover interrupted install to finish."
+    "x_vbmeta_trancado": "The active bootloader slot is still locked, so flashing stopped at vbmeta_b. Run \"Unlock bootloader\" first (hold Back while plugging in the cable), then run Recover interrupted install to finish.",
+    "x_ocupado": "Another app or browser tab is using the Rotate USB connection (for example, adb.exe in the background). Close other tabs/ADB tools (or run \"adb kill-server\") and try again."
   },
   "pt": {
     "janela": "Instalar o GBDroid",
@@ -367,7 +368,8 @@
     "b_rec_lento": "Gravar direto pelo modo de atualização (lento)",
     "x_desconectou": "O Rotate se desconectou durante a gravação (cabo ou porta USB). Reconecte firme numa porta USB direta do PC (sem hub) e clique em Reconectar para continuar de onde parou.",
     "b_reconectar": "Reconectar e continuar",
-    "x_vbmeta_trancado": "O bootloader do slot ativo ainda está bloqueado, por isso a gravação parou em vbmeta_b. Rode \"Desbloquear bootloader\" primeiro (segurando Back ao conectar o cabo) e depois use Recuperar instalação interrompida para concluir."
+    "x_vbmeta_trancado": "O bootloader do slot ativo ainda está bloqueado, por isso a gravação parou em vbmeta_b. Rode \"Desbloquear bootloader\" primeiro (segurando Back ao conectar o cabo) e depois use Recuperar instalação interrompida para concluir.",
+    "x_ocupado": "Outro programa ou aba do navegador está usando a conexão USB do Rotate (por exemplo, adb.exe em segundo plano). Feche outras abas/ferramentas ADB (ou rode \"adb kill-server\") e tente de novo."
   },
   "es": {
     "janela": "Instalar GBDroid",
@@ -552,7 +554,8 @@
     "b_rec_lento": "Grabar directo en modo de actualización (lento)",
     "x_desconectou": "El Rotate se desconectó durante la grabación (cable o puerto USB). Conéctalo firme en un puerto USB directo del PC (sin hub) y pulsa Reconectar para seguir donde quedó.",
     "b_reconectar": "Reconectar y continuar",
-    "x_vbmeta_trancado": "El bootloader del slot activo sigue bloqueado, por eso la grabación se detuvo en vbmeta_b. Ejecuta \"Desbloquear bootloader\" primero (manteniendo Back al conectar el cable) y luego usa Recuperar instalación interrumpida para terminar."
+    "x_vbmeta_trancado": "El bootloader del slot activo sigue bloqueado, por eso la grabación se detuvo en vbmeta_b. Ejecuta \"Desbloquear bootloader\" primero (manteniendo Back al conectar el cable) y luego usa Recuperar instalación interrumpida para terminar.",
+    "x_ocupado": "Otro programa o pestaña del navegador está usando la conexión USB del Rotate (por ejemplo, adb.exe en segundo plano). Cierra otras pestañas/herramientas ADB (o ejecuta \"adb kill-server\") e inténtalo de nuevo."
   },
   "fr": {
     "janela": "Installer GBDroid",
@@ -737,7 +740,8 @@
     "b_rec_lento": "Écrire directement en mode mise à jour (lent)",
     "x_desconectou": "Le Rotate s’est déconnecté pendant l’écriture (câble ou port USB). Rebranchez-le fermement sur un port USB direct du PC (sans hub) et cliquez sur Reconnecter pour reprendre.",
     "b_reconectar": "Reconnecter et continuer",
-    "x_vbmeta_trancado": "Le bootloader du slot actif est encore verrouillé, l’écriture s’est donc arrêtée sur vbmeta_b. Lancez d’abord « Déverrouiller le bootloader » (en maintenant Retour en branchant le câble), puis utilisez Récupérer l’installation interrompue."
+    "x_vbmeta_trancado": "Le bootloader du slot actif est encore verrouillé, l’écriture s’est donc arrêtée sur vbmeta_b. Lancez d’abord « Déverrouiller le bootloader » (en maintenant Retour en branchant le câble), puis utilisez Récupérer l’installation interrompue.",
+    "x_ocupado": "Un autre programme ou onglet utilise la connexion USB du Rotate (par exemple adb.exe en arrière-plan). Fermez les autres onglets/outils ADB (ou lancez « adb kill-server ») et réessayez."
   },
   "de": {
     "janela": "GBDroid installieren",
@@ -922,7 +926,8 @@
     "b_rec_lento": "Direkt im Update-Modus schreiben (langsam)",
     "x_desconectou": "Das Rotate wurde beim Schreiben getrennt (Kabel oder USB-Port). Verbinde es fest mit einem direkten USB-Port am PC (ohne Hub) und klicke auf Neu verbinden, um fortzufahren.",
     "b_reconectar": "Neu verbinden & weiter",
-    "x_vbmeta_trancado": "Der Bootloader des aktiven Slots ist noch gesperrt, daher brach das Schreiben bei vbmeta_b ab. Führe zuerst „Bootloader entsperren“ aus (Zurück beim Anstecken gedrückt halten) und dann Unterbrochene Installation wiederherstellen."
+    "x_vbmeta_trancado": "Der Bootloader des aktiven Slots ist noch gesperrt, daher brach das Schreiben bei vbmeta_b ab. Führe zuerst „Bootloader entsperren“ aus (Zurück beim Anstecken gedrückt halten) und dann Unterbrochene Installation wiederherstellen.",
+    "x_ocupado": "Ein anderes Programm oder Browser-Tab nutzt die USB-Verbindung des Rotate (z. B. adb.exe im Hintergrund). Schließe andere Tabs/ADB-Tools (oder führe „adb kill-server“ aus) und versuche es erneut."
   },
   "it": {
     "janela": "Installa GBDroid",
@@ -1107,6 +1112,7 @@
     "b_rec_lento": "Scrivi direttamente in modalità aggiornamento (lento)",
     "x_desconectou": "Il Rotate si è disconnesso durante la scrittura (cavo o porta USB). Ricollegalo saldamente a una porta USB diretta del PC (senza hub) e clicca Riconnetti per riprendere.",
     "b_reconectar": "Riconnetti e continua",
-    "x_vbmeta_trancado": "Il bootloader dello slot attivo è ancora bloccato, quindi la scrittura si è fermata su vbmeta_b. Esegui prima «Sblocca bootloader» (tenendo premuto Indietro collegando il cavo), poi usa Ripristina installazione interrotta."
+    "x_vbmeta_trancado": "Il bootloader dello slot attivo è ancora bloccato, quindi la scrittura si è fermata su vbmeta_b. Esegui prima «Sblocca bootloader» (tenendo premuto Indietro collegando il cavo), poi usa Ripristina installazione interrotta.",
+    "x_ocupado": "Un altro programma o scheda del browser sta usando la connessione USB del Rotate (ad es. adb.exe in background). Chiudi altre schede/strumenti ADB (o esegui «adb kill-server») e riprova."
   }
 }

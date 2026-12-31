@@ -279,8 +279,8 @@ async function conecta() {
     let modo = null;
     for (const i of dev.configuration.interfaces) for (const a of i.alternates)
       if (a.interfaceClass === 0xff && a.interfaceSubclass === 0x42) modo = a.interfaceProtocol === 1 ? 'adb' : a.interfaceProtocol === 3 ? 'fastboot' : modo;
-    if (modo === 'adb') return viaAdb(dev);
-    if (modo === 'fastboot') return viaFastboot(dev);
+    if (modo === 'adb') return await viaAdb(dev);
+    if (modo === 'fastboot') return await viaFastboot(dev);
     throw new Error(t('x_sumiu'));
   } catch (e) { falha(e); }
 }
@@ -578,6 +578,7 @@ function falha(e) {
   else if (m.startsWith('x_consulta|')) m = t('x_consulta');
   else if (vbmetaTrancado) m = t('x_vbmeta_trancado');
   else if (/failed to fetch|networkerror|load failed|\bfirmware\b/i.test(m)) m = t('x_baixafirmware');
+  else if (/claim|busy|in use/i.test(m)) m = t('x_ocupado');
   else if (/\bx_desconectou\b|disconnected/i.test(m)) m = t('x_desconectou');
   else if (/\bx_usb\b|transfer error|transferin|transferout/i.test(m)) m = t('x_usb');
   else if (/^(uboot|spl)(\||$)/i.test(m)) m = t('x_bootloader');
@@ -595,7 +596,7 @@ function falha(e) {
       ${dump ? `<button id="sb" class="sec">${esc(t('b_salvar_boot'))}</button>` : ''}
       <button id="cp" class="sec">${esc(t('b_copiar'))}</button>
       <button id="rp" class="sec">${esc(t('b_relatar'))}</button></div>`, 'erro');
-  if (vbmetaTrancado) document.getElementById('db').onclick = telaDesbloqueio;
+  if (vbmetaTrancado) document.getElementById('db').onclick = telaDesbloquear;
   if (interrompeu) {
     document.getElementById('re').onclick = async () => {
       try { fb = await Fastboot.escolhe(); await fb.abre(); estado.max = parseInt(await fb.var('max-download-size') || '0x8000000', 16); porAdb = false; grava(); }

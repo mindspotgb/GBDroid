@@ -69,7 +69,10 @@ export class Adb {
     if (dados && dados.length) await this.d.transferOut(this.out, dados);
   }
   async recebe() {
-    const h = await this.d.transferIn(this.in, 24); const dv = new DataView(h.data.buffer);
+    let h;
+    for (let t = 0; t < 5; t++) { h = await this.d.transferIn(this.in, 24); if (h.data && h.data.byteLength >= 24) break; }
+    if (!h || !h.data || h.data.byteLength < 24) throw new Error('x_usb');
+    const dv = new DataView(h.data.buffer, h.data.byteOffset, h.data.byteLength);
     const cmd = dv.getUint32(0, true), a0 = dv.getUint32(4, true), a1 = dv.getUint32(8, true), n = dv.getUint32(12, true);
     let dados = new Uint8Array(0);
     if (n) { const partes = []; let lido = 0; while (lido < n) { const x = await this.d.transferIn(this.in, n - lido); const b = new Uint8Array(x.data.buffer); partes.push(b); lido += b.length; } dados = partes.length === 1 ? partes[0] : partes.reduce((a, b) => { const c = new Uint8Array(a.length + b.length); c.set(a); c.set(b, a.length); return c; }); }
