@@ -68,7 +68,7 @@
 <footer id="rodape"></footer>
 
 <script type="module">
-import { Fastboot, Fdl, instalaPorFastboot, entraFastbootPorFdl, gravaSemTrustOSPorFdl, instalaPorFdl, desbloqueia, baixaFdl, diagnostico, lados, recusas } from './orquestra.js?v=10';
+import { Fastboot, Fdl, instalaPorFastboot, entraFastbootPorFdl, gravaSemTrustOSPorFdl, instalaPorFdl, ligaLadoB, desbloqueia, baixaFdl, diagnostico, lados, recusas } from './orquestra.js?v=11';
 import { SoLeitura } from './leitura.js';
 import { Adb } from './adb.js';
 import { voltaStock, STOCK_PAC } from './stock.js';
@@ -381,7 +381,7 @@ async function escolhe() {
   if (podeAtu) document.getElementById('atu').onclick = () => pedeZip(false);
   document.getElementById('nova').onclick = () => pedeZip(true);
   const lb = document.getElementById('ligab');
-  if (lb) lb.onclick = async e => { e.preventDefault(); try { await fb.setActive('b'); try { await fb.reboot(); } catch {} try { await fb.fecha(); } catch {} fb = null; pronto(); } catch (err) { falha(err); } };
+  if (lb) lb.onclick = async e => { e.preventDefault(); try { await ligaLadoB(fb); try { await fb.fecha(); } catch {} fb = null; pronto(); } catch (err) { falha(err); } };
 }
 function cmpVer(a, b) { const pa = String(a).split('.').map(Number), pb = String(b).split('.').map(Number); for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d) return d < 0 ? -1 : 1; } return 0; }
 
@@ -598,7 +598,7 @@ function pronto() {
     <p class="obs" style="margin-top:16px">${esc(t('fim_fastboot'))} <a href="#" id="fimfb">${esc(t('b_ligar_b'))}</a></p></div>`, '');
   document.getElementById('fimfb').onclick = async e => {
     e.preventDefault();
-    try { fb = await Fastboot.escolhe(); await fb.abre(); await fb.setActive('b'); try { await fb.reboot(); } catch {} try { await fb.fecha(); } catch {} fb = null; pronto(); }
+    try { fb = await Fastboot.escolhe(); await fb.abre(); await ligaLadoB(fb); try { await fb.fecha(); } catch {} fb = null; pronto(); }
     catch (err) { if (err.name !== 'NotFoundError') falha(err); }
   };
 }

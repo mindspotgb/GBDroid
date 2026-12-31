@@ -82,8 +82,25 @@ export async function instalaPorFastboot(fb, zip, plano, maxDownload, diz) {
     await fb.erase('userdata');
     try { await fb.erase('metadata'); } catch {}
   }
-  await fb.setActive('b');   // garante tries_remaining=7 no lado B (caso estivesse esgotado) e reinicia no modo normal
-  try { await fb.reboot(); } catch {}
+  try { await ligaLadoB(fb); } catch { await fb.reboot(); }   // tudo ja foi gravado: uma falha so aqui nao vira erro
+}
+
+/**
+ * Comeco da misc com o registro de lados: B ativo, com tentativas novas. Sao os mesmos valores que o set_active do U-Boot
+ * escreve ao trocar de A para B (0x2495c). O set_active nao serve aqui: se o B ja e o ativo, ele nao grava nada (0x24958) e as
+ * tentativas esgotadas continuam esgotadas. A misc nao passa pelo TrustOS (tabela 0x8b4f0).
+ */
+export function registroLadoB() {
+  const d = new Uint8Array(4096), r = d.subarray(0x800, 0x820);
+  r.set([0x5f, 0x62, 0, 0, 0x42, 0x43, 0x41, 0x42, 1, 2, 0, 0, 0x8e, 0, 0x6f, 0]);   // "_b", magia, versao 1, 2 lados; A: 14, sem tentativas; B: 15, 6 tentativas
+  let c = ~0; for (let i = 0; i < 28; i++) { c ^= r[i]; for (let k = 0; k < 8; k++) c = c >>> 1 ^ (c & 1 ? 0xedb88320 : 0); }
+  new DataView(r.buffer, r.byteOffset).setUint32(28, ~c >>> 0, true);
+  return d;
+}
+// Devolve as tentativas de ligar ao lado B e reinicia no modo normal.
+export async function ligaLadoB(fb) {
+  await fb.download(registroLadoB()); await fb.flash('misc');
+  await fb.reboot();
 }
 
 /**
