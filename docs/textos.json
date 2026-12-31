@@ -194,9 +194,9 @@
     "ler_ok": "Reading finished",
     "ler_ok_d": "Nothing was written. The Rotate restarts by itself. Copy the report and send it to us.",
     "ler_parou": "The reading stopped",
-    "x_vbmeta_recusada": "The Rotate's bootloader restarted by itself while checking GBDroid's signature at vbmeta_b. The cable is probably not the cause. Please don't keep trying: use Read diagnostics, which writes nothing, then copy the report and send it on GitHub.",
-    "b_sem_trustos": "Install bypassing fastboot check",
-    "hibrido_d": "Writes the boot and verification partitions in update mode (bypassing the TrustOS crash), then switches to fastboot to write the main system in about 1 minute. Takes roughly 15–25 minutes total."
+    "x_vbmeta_recusada": "The Rotate restarted during the initial verification check (this is not a cable issue). Click \"Install (compatibility mode)\" below to install using an alternative method (~20 min). If you prefer to collect a report without writing anything, use \"Read diagnostics\".",
+    "b_sem_trustos": "Install (compatibility mode)",
+    "hibrido_d": "Use this mode when the standard install restarts at the beginning. It writes the startup files via update mode and then finishes the main system in about 1 minute. Total time: 15–25 minutes."
   },
   "pt": {
     "janela": "Instalar o GBDroid",
@@ -393,9 +393,9 @@
     "ler_ok": "Leitura concluída",
     "ler_ok_d": "Nada foi gravado. O Rotate reinicia sozinho. Copie o relatório e envie para a gente.",
     "ler_parou": "A leitura parou",
-    "x_vbmeta_recusada": "O bootloader do Rotate reiniciou sozinho ao conferir a assinatura do GBDroid em vbmeta_b. Provavelmente não é o cabo. Não continue tentando: use Ler diagnóstico, que não grava nada, depois copie o relatório e envie no GitHub.",
-    "b_sem_trustos": "Instalar sem verificação do fastboot",
-    "hibrido_d": "Grava as partições de inicialização e verificação pelo modo de atualização (contornando a trava do TrustOS) e depois entra em fastboot para gravar o sistema principal em cerca de 1 minuto. Leva cerca de 15–25 minutos no total."
+    "x_vbmeta_recusada": "O Rotate reiniciou durante a verificação inicial (não é problema de cabo). Clique em \"Instalar (modo de compatibilidade)\" abaixo para instalar por um método alternativo (~20 min). Se preferir apenas gerar o relatório sem gravar nada, use \"Ler diagnóstico\".",
+    "b_sem_trustos": "Instalar (modo de compatibilidade)",
+    "hibrido_d": "Use este modo quando a instalação normal reiniciar logo no começo. Ele grava os arquivos de inicialização pelo modo de atualização e conclui o sistema principal em cerca de 1 minuto. Tempo total: 15–25 minutos."
   },
   "es": {
     "janela": "Instalar GBDroid",
@@ -592,9 +592,9 @@
     "ler_ok": "Lectura terminada",
     "ler_ok_d": "No se escribió nada. El Rotate se reinicia solo. Copia el informe y envíanoslo.",
     "ler_parou": "La lectura se detuvo",
-    "x_vbmeta_recusada": "El bootloader del Rotate se reinició solo al comprobar la firma de GBDroid en vbmeta_b. Probablemente no sea el cable. No sigas intentándolo: usa Leer diagnóstico, que no escribe nada, luego copia el informe y envíalo en GitHub.",
-    "b_sem_trustos": "Instalar sin verificación de fastboot",
-    "hibrido_d": "Graba las particiones de arranque y verificación en modo de actualización (evitando el fallo de TrustOS) y luego pasa a fastboot para grabar el sistema principal en ~1 minuto. Tarda unos 15–25 minutos en total."
+    "x_vbmeta_recusada": "El Rotate se reinició durante la verificación inicial (no es problema del cable). Haz clic en \"Instalar (modo de compatibilidad)\" abajo para instalar con un método alternativo (~20 min). Si prefieres solo generar el informe sin grabar nada, usa \"Leer diagnóstico\".",
+    "b_sem_trustos": "Instalar (modo de compatibilidad)",
+    "hibrido_d": "Usa este modo cuando la instalación normal se reinicie al principio. Graba los archivos de inicio en modo de actualización y completa el sistema principal en ~1 minuto. Tiempo total: 15–25 minutos."
   },
   "fr": {
     "janela": "Installer GBDroid",
@@ -791,9 +791,9 @@
     "ler_ok": "Lecture terminée",
     "ler_ok_d": "Rien n’a été écrit. Le Rotate redémarre tout seul. Copiez le rapport et envoyez-le-nous.",
     "ler_parou": "La lecture s’est arrêtée",
-    "x_vbmeta_recusada": "Le bootloader du Rotate a redémarré tout seul en vérifiant la signature de GBDroid sur vbmeta_b. Le câble n’est probablement pas en cause. N’insistez pas : utilisez Lire le diagnostic, qui n’écrit rien, puis copiez le rapport et envoyez-le sur GitHub.",
-    "b_sem_trustos": "Installer sans vérification fastboot",
-    "hibrido_d": "Écrit les partitions de démarrage et de vérification en mode mise à jour (évitant le blocage TrustOS), puis passe en fastboot pour écrire le système principal en ~1 minute. Environ 15 à 25 minutes au total."
+    "x_vbmeta_recusada": "Le Rotate a redémarré pendant la vérification initiale (ce n’est pas un problème de câble). Cliquez sur « Installer (mode de compatibilité) » ci-dessous pour utiliser une méthode alternative (~20 min). Pour générer un rapport sans rien écrire, utilisez « Lire le diagnostic ».",
+    "b_sem_trustos": "Installer (mode de compatibilité)",
+    "hibrido_d": "Utilisez ce mode si l’installation normale redémarre au début. Il écrit les fichiers de démarrage en mode mise à jour puis termine le système principal en ~1 minute. Durée totale : 15 à 25 minutes."
   },
   "de": {
     "janela": "GBDroid installieren",
@@ -990,9 +990,9 @@
     "ler_ok": "Lesen abgeschlossen",
     "ler_ok_d": "Es wurde nichts geschrieben. Der Rotate startet von selbst neu. Kopiere den Bericht und schicke ihn uns.",
     "ler_parou": "Das Lesen wurde abgebrochen",
-    "x_vbmeta_recusada": "Der Bootloader des Rotate hat beim Prüfen der GBDroid-Signatur bei vbmeta_b von selbst neu gestartet. Am Kabel liegt es wahrscheinlich nicht. Bitte nicht weiter versuchen: Nutze Diagnose lesen (schreibt nichts), kopiere dann den Bericht und sende ihn auf GitHub.",
-    "b_sem_trustos": "Ohne Fastboot-Prüfung installieren",
-    "hibrido_d": "Schreibt Boot- und Prüfpartitionen im Update-Modus (umgeht den TrustOS-Absturz) und wechselt dann zu Fastboot, um das Hauptsystem in ca. 1 Minute zu schreiben. Dauert insgesamt etwa 15–25 Minuten."
+    "x_vbmeta_recusada": "Der Rotate hat während der ersten Prüfung neu gestartet (kein Kabelproblem). Klicke unten auf „Installieren (Kompatibilitätsmodus)“ für eine alternative Methode (~20 Min.). Wenn du zuerst nur einen Bericht ohne Schreiben erstellen möchtest, nutze „Diagnose lesen“.",
+    "b_sem_trustos": "Installieren (Kompatibilitätsmodus)",
+    "hibrido_d": "Nutze diesen Modus, wenn die normale Installation am Anfang neu startet. Die Startdateien werden im Update-Modus geschrieben und das Hauptsystem danach in ~1 Minute abgeschlossen. Gesamtdauer: 15–25 Minuten."
   },
   "it": {
     "janela": "Installa GBDroid",
@@ -1189,8 +1189,8 @@
     "ler_ok": "Lettura completata",
     "ler_ok_d": "Non è stato scritto nulla. Il Rotate si riavvia da solo. Copia il rapporto e inviacelo.",
     "ler_parou": "La lettura si è interrotta",
-    "x_vbmeta_recusada": "Il bootloader del Rotate si è riavviato da solo mentre verificava la firma di GBDroid su vbmeta_b. Probabilmente non è il cavo. Non continuare a riprovare: usa Leggi diagnostica, che non scrive nulla, poi copia il rapporto e invialo su GitHub.",
-    "b_sem_trustos": "Installa senza verifica fastboot",
-    "hibrido_d": "Scrive le partizioni di avvio e verifica in modalità aggiornamento (aggirando il blocco di TrustOS), poi passa a fastboot per scrivere il sistema principale in circa 1 minuto. Richiede circa 15–25 minuti in totale."
+    "x_vbmeta_recusada": "Il Rotate si è riavviato durante la verifica iniziale (non è un problema di cavo). Clicca su «Installa (modalità compatibilità)» qui sotto per usare un metodo alternativo (~20 min). Se preferisci raccogliere solo un report senza scrivere nulla, usa «Leggi diagnostica».",
+    "b_sem_trustos": "Installa (modalità compatibilità)",
+    "hibrido_d": "Usa questa modalità quando l’installazione normale si riavvia all’inizio. Scrive i file di avvio in modalità aggiornamento e completa il sistema principale in ~1 minuto. Tempo totale: 15–25 minuti."
   }
 }
