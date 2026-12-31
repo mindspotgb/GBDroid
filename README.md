@@ -11,6 +11,7 @@
   <a href="https://mindspotgb.github.io/GBDroid/"><b>Install in your browser</b></a> ·
   <a href="#install">How to install</a> ·
   <a href="#whats-inside">What's inside</a> ·
+  <a href="#retroarch-shortcuts">RetroArch shortcuts</a> ·
   <a href="https://github.com/mindspotgb/GBHome">GBHome</a>
 </p>
 
@@ -29,6 +30,26 @@
 ## What's inside
 
 ![Made for playing: GBHome, game menu, RetroArch, GameBeacon, easy setup, Google Play Store, smart sleep and system sounds](docs/compare-features.png)
+
+## RetroArch shortcuts
+
+Hold **Back** (center button) as the hotkey:
+
+| Shortcut | Action |
+|---|---|
+| **Back + X** *(or Start + Select)* | Open / close RetroArch menu |
+| **Back + R1** | Save state |
+| **Back + L1** | Load state |
+| **Back + R2** | Toggle fast-forward (4×) |
+| **Back + L2** | Toggle slow motion |
+| **Back + A** | Screenshot |
+| **Back + B** | Pause / resume |
+| **Back + Y** | Toggle FPS counter |
+| **Back + D-Pad Up** | Previous shader |
+| **Back + D-Pad Down** | Next shader |
+| **Back + D-Pad Right** | Toggle shaders on / off |
+
+Auto-save and auto-load state are enabled by default.
 
 ## Install
 
