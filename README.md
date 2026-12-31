@@ -66,7 +66,7 @@ Windows PC **or from an Android phone** (Chrome or Edge) — no app to download.
 3. Click **Connect the Rotate**, allow the prompt on the device, choose **Update**
    or **New installation**, pick the GBDroid file, and wait. It does the rest.
 
-When it asks for the file, pick the `GBDroid-1.0.zip` from
+When it asks for the file, pick the `GBDroid-1.1.zip` from
 [Releases](../../releases/latest).
 
 ## Update
