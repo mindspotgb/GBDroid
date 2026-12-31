@@ -572,9 +572,11 @@ function falha(e) {
   // marcadores vindos de grava.js viram mensagem clara (ex.: arquivo de outra versao -> baixe o atual)
   const raw = String(e && e.message || e);
   let m = raw;
+  const vbmetaTrancado = /^vbmeta_b:.*(x_desconectou|disconnected|x_usb)/i.test(raw);
   if (m.startsWith('x_arquivo|')) m = t('x_arquivo', m.slice(10));
   else if (m.startsWith('x_zip|')) m = t('x_arquivo', t('b_arquivo'));
   else if (m.startsWith('x_consulta|')) m = t('x_consulta');
+  else if (vbmetaTrancado) m = t('x_vbmeta_trancado');
   else if (/failed to fetch|networkerror|load failed|\bfirmware\b/i.test(m)) m = t('x_baixafirmware');
   else if (/\bx_desconectou\b|disconnected/i.test(m)) m = t('x_desconectou');
   else if (/\bx_usb\b|transfer error|transferin|transferout/i.test(m)) m = t('x_usb');
@@ -587,11 +589,13 @@ function falha(e) {
   cartao(`<h2>${esc(t('parou'))}</h2><p>${esc(m)}</p>
     <p class="obs" style="margin-top:12px">${esc(t('relatorio_d'))}</p>
     ${dump ? `<p class="obs" style="margin-top:8px">${esc(t('salvar_boot_d'))}</p>` : ''}
-    <div class="linha">${interrompeu ? `<button id="re">${esc(t('b_reconectar'))}</button><button id="rec" class="sec">${esc(t('recuperar'))}</button>` : ''}
-      <button id="rt" class="${interrompeu ? 'sec' : ''}">${esc(t('b_denovo'))}</button>
+    <div class="linha">${vbmetaTrancado ? `<button id="db">${esc(t('desbloquear'))}</button>` : ''}
+      ${interrompeu ? `<button id="re" class="${vbmetaTrancado ? 'sec' : ''}">${esc(t('b_reconectar'))}</button><button id="rec" class="sec">${esc(t('recuperar'))}</button>` : ''}
+      <button id="rt" class="${interrompeu || vbmetaTrancado ? 'sec' : ''}">${esc(t('b_denovo'))}</button>
       ${dump ? `<button id="sb" class="sec">${esc(t('b_salvar_boot'))}</button>` : ''}
       <button id="cp" class="sec">${esc(t('b_copiar'))}</button>
       <button id="rp" class="sec">${esc(t('b_relatar'))}</button></div>`, 'erro');
+  if (vbmetaTrancado) document.getElementById('db').onclick = telaDesbloqueio;
   if (interrompeu) {
     document.getElementById('re').onclick = async () => {
       try { fb = await Fastboot.escolhe(); await fb.abre(); estado.max = parseInt(await fb.var('max-download-size') || '0x8000000', 16); porAdb = false; grava(); }

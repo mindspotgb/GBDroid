@@ -96,8 +96,9 @@ export async function desbloqueia(fdl, fdl1, fdl2, onCopia, diz) {
   catch (e) { throw erro('uboot', shaU, u0.length); }
   if (!sOk && onCopia) await onCopia('splloader-' + (await shaHex(s0)).slice(0, 8) + '.img', s0);
   if (!uOk && onCopia) await onCopia('uboot_b-' + (await shaHex(u0)).slice(0, 8) + '.img', u0);
-  // grava e confere cada peca; o U-Boot so muda com os dois SPL certos
-  const n = ['splloader', 'splloader_bak', 'uboot_b'], d = [spl, spl, ub];
+  // grava e confere cada peca; grava uboot_a e uboot_b para que ambos os slots fiquem destravados
+  // (evita que um aparelho no slot A ou em fallback rode o uboot_a bloqueado e trave em flash:vbmeta_b)
+  const n = ['splloader', 'splloader_bak', 'uboot_a', 'uboot_b'], d = [spl, spl, ub, ub];
   for (let i = 0; i < n.length; i++) {
     await fdl.grava(n[i], d[i]);
     let v = await fdl.le(n[i], d[i].length);
