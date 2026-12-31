@@ -43,7 +43,7 @@ Hold **Back** (center button) as the hotkey:
 | **Back + R2** | Toggle fast-forward (4×) |
 | **Back + L2** | Toggle slow motion |
 | **Back + A** | Screenshot |
-| **Back + B** | Pause / resume |
+| **Back + B** | Quit RetroArch |
 | **Back + Y** | Toggle FPS counter |
 | **Back + D-Pad Up** | Previous shader |
 | **Back + D-Pad Down** | Next shader |
@@ -66,7 +66,7 @@ Windows PC **or from an Android phone** (Chrome or Edge) — no app to download.
 3. Click **Connect the Rotate**, allow the prompt on the device, choose **Update**
    or **New installation**, pick the GBDroid file, and wait. It does the rest.
 
-When it asks for the file, pick the `GBDroid-1.1.zip` from
+When it asks for the file, pick the latest `GBDroid-*.zip` from
 [Releases](../../releases/latest).
 
 ## Update
