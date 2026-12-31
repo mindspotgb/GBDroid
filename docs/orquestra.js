@@ -24,6 +24,23 @@ async function leLado(fdl, l) { try { lados[l] = [destravado(await fdl.le('uboot
 export const recusas = [];
 const RECUSA = /uboot_vboot_verify_img\(\) return error[ -~]*|check dual backup hash failed[ -~]*|check image failed[ -~]*|check vbmeta sprd sign[ -~]*/g;
 export const leRecusas = d => (new TextDecoder('latin1').decode(d).match(RECUSA) || []).slice(-6);
+// a0=-11: o TrustOS travou, sem dizer por que (issue 10). So nesse caso o relatorio leva tambem o que o U-Boot anotou sobre
+// memoria, area segura (RPMB) e lado, uma vez cada, e se as pecas da area segura do lado B sao as da V1.44. So leitura.
+const PISTA = /androidboot\.ddrsize(?:\.range)?=[\w,.-]+|dram_size_inMB:\d+|ANDROID: (?:Booting slot|check rollback|slot \d+ rolling)[ -~]*|TOS_PANIC_MODE|Reboot into tos_panic|\w*:? ?(?:rpmb (?:size|unwritten|read blk|key)|get rpmb|write rpmb key|init imgversion|init modemimgver)[ -~]*|invalid sprd imgversion[ -~]*|set_root_of_trust failed|uboot_set_root_of_trust\(\) return error[ -~]*|Initializing Trusty[ -~]*failed[ -~]*/g;
+export const lePistas = d => [...new Set((new TextDecoder('latin1').decode(d).match(PISTA) || []).map(x => x.trim().slice(0, 100)))].slice(-20);
+const SEGURAS = {   // particao: [tamanho do codigo, SHA-256 do codigo na V1.44] (a assinatura, depois do codigo, muda de um lado para o outro)
+  trustos_b: [0x3539b0, '8e65a52439b533f3e79483f6f19781ec618bd7c6d88e1e5c7b7fe29c3fce3268'],
+  teecfg_b: [0x1e000, '481f738d47d39ab33c2408bb3e2c71e5426b2acb579937ef859e9005f076ea7a'],
+  sml_b: [0x10890, 'f1fe09247798f0800c384e153ee6d5cb01bf6c38d5af7b7475afdf32a39f95d7'],
+};
+async function leSeguras(fdl) {
+  const r = [];
+  for (const [p, [n, sha]] of Object.entries(SEGURAS)) {
+    const h = await shaHex((await fdl.le(p, 0x200 + n)).slice(0x200));
+    r.push(p + ': ' + (h === sha ? 'official V1.44' : 'different ' + h.slice(0, 12)));
+  }
+  return r;
+}
 
 const SPL_TAM = 4194304, UBOOT_TAM = 3145728;
 
@@ -57,7 +74,11 @@ export async function entraFastbootPorFdl(fdl, fdl1, fdl2) {
   await fdl.ola(); await fdl.carrega(0x5500, fdl1);
   fdl.modo(false); await fdl.ola(); await fdl.carrega(0x9EFFFE00, fdl2);
   await leLado(fdl, 'a'); await leLado(fdl, 'b');
-  try { recusas.splice(0, 9, ...leRecusas(await fdl.le('uboot_log', 4 << 20))); }
+  try {
+    const log = await fdl.le('uboot_log', 4 << 20), r = leRecusas(log);
+    recusas.splice(0, recusas.length, ...r);
+    if (r.some(x => x.endsWith('a0=-11'))) { recusas.push(...lePistas(log)); recusas.push(...await leSeguras(fdl)); }
+  }
   catch { try { await fdl.cmd(0x12, [], [0x80], 1000); } catch {} await new Promise(r => setTimeout(r, 500)); fdl.modo(false); }   // encerra a leitura e joga fora resposta atrasada
   await fdl.cmd(0x2a, Fdl.le32(0x18), [0x80], 10000);
   await fdl.reinicia();
