@@ -68,7 +68,7 @@
 <footer id="rodape"></footer>
 
 <script type="module">
-import { Fastboot, Fdl, instalaPorFastboot, entraFastbootPorFdl, instalaPorFdl, desbloqueia, baixaFdl, lados } from './orquestra.js?v=2';
+import { Fastboot, Fdl, instalaPorFastboot, entraFastbootPorFdl, instalaPorFdl, desbloqueia, baixaFdl, lados, recusas } from './orquestra.js?v=3';
 import { Adb } from './adb.js';
 import { voltaStock, STOCK_PAC } from './stock.js';
 import { ultima, plano as leLista } from './versao.js';
@@ -79,7 +79,7 @@ let T = {}, idioma = 'pt', nova = null, zip = null, fb = null, estado = {};
 
 // --- textos ---
 async function carrega() {
-  const todos = await (await fetch('textos.json')).json();
+  const todos = await (await fetch('textos.json', { cache: 'no-cache' })).json();
   const sel = document.getElementById('idioma');
   const nomes = { en:'English', pt:'Português', es:'Español', fr:'Français', de:'Deutsch', it:'Italiano' };
   for (const l of Object.keys(todos)) { const o = document.createElement('option'); o.value = l; o.textContent = nomes[l] || l; sel.appendChild(o); }
@@ -549,7 +549,19 @@ async function grava() {
     gravando = false;
     pinta('ligando', '', 1); await esperaLiga();
     pronto();
-  } catch (e) { falha(e); }
+  } catch (e) { if (e.message === 'x_lado_a') telaLadoA(); else falha(e); }
+}
+
+// O Rotate estava no lado A: ja trocou para o B e esta reiniciando. Se o Android do lado B abrir, e so conectar de novo;
+// se a tela ficar preta, o modo de atualizacao entra no lado B e grava. Mantem a escolha de apagar ou nao os dados.
+function telaLadoA() {
+  gravando = false; try { fb.fecha().catch(() => {}); } catch {} fb = null;
+  cartao(`${passos(1,2)}<h2>${esc(t('lado_a'))}</h2><p>${esc(t('lado_a_d'))}</p>
+    <div class="aviso">${esc(t('nada_gravado'))}</div>
+    <div class="linha"><button id="rec">${esc(t('b_continuar'))}</button>
+      <button id="ini" class="sec">${esc(t('b_denovo'))}</button></div>`);
+  document.getElementById('rec').onclick = () => { fase = 'recuperar'; recup = true; recuperaFdl(); };
+  document.getElementById('ini').onclick = telaInicio;
 }
 
 function pronto() {
@@ -584,6 +596,7 @@ function relatorioErro(raw, info) {
   try { L.push('slot: ' + (estado.slot || '-') + ' | battery: ' + (estado.bat || '-'), 'unlocked: ' + ladosTexto()); } catch {}
   L.push('browser: ' + navigator.userAgent, 'date: ' + new Date().toISOString());
   if (info) L.push('--- bootloader ---', ...info);
+  if (recusas.length) L.push('--- bootloader log (previous attempts) ---', ...recusas);
   const reg = (fb && fb.reg) || [];
   if (reg.length) { L.push('--- log ---'); L.push(...reg); }
   return L.join('\n');
@@ -594,11 +607,12 @@ function falha(e, antes = false) {   // antes: falhou ao conectar em fastboot, s
   const raw = String(e && e.message || e);
   const en = e && e.en || erroIngles(raw);
   let m = raw;
-  const vbmetaTrancado = /^vbmeta_b:.*(x_desconectou|disconnected|x_usb)/i.test(raw);
+  // o bootloader reinicia sozinho quando recusa a assinatura; bloqueado, ele responderia FAIL ja na primeira particao
+  const recusou = /^vbmeta_b:.*(x_desconectou|disconnected|x_usb)/i.test(raw);
   if (m.startsWith('x_arquivo|')) m = t('x_arquivo', m.slice(10));
   else if (m.startsWith('x_zip|')) m = t('x_arquivo', t('b_arquivo'));
   else if (m.startsWith('x_consulta|')) m = t('x_consulta');
-  else if (vbmetaTrancado) m = t('x_vbmeta_trancado');
+  else if (recusou) m = t('x_vbmeta_recusada');
   else if (/failed to fetch|networkerror|load failed|\bfirmware\b/i.test(m)) m = t('x_baixafirmware');
   else if (/claim|busy|in use/i.test(m)) m = t('x_ocupado');
   else if (/\bx_desconectou\b|disconnected/i.test(m)) m = t('x_desconectou');
@@ -607,21 +621,21 @@ function falha(e, antes = false) {   // antes: falhou ao conectar em fastboot, s
   else if (/respondeu|respond/i.test(m)) m = t('x_semresposta');
   const rel = relatorioErro(en, e && e.info);
   const dump = e && e.dump;   // bootloader original lido do aparelho (so nas falhas de uboot/spl)
+  const gravouAlgo = !!(estado.gravou && estado.gravou.size);
   const interrompeu = gravando && !!zip && !!estado.gravar;   // caiu no meio da gravacao -> oferece recuperacao direta
   gravando = false;
   cartao(`<h2>${esc(t('parou'))}</h2><p>${esc(m)}</p>
-    ${antes ? `<div class="aviso">${esc(t('nada_gravado'))}</div>` : ''}
+    ${antes || (recusou && !gravouAlgo && fase === 'instalar') ? `<div class="aviso">${esc(t('nada_gravado'))}</div>` : ''}
     <p class="obs" style="margin-top:12px">${esc(t('relatorio_d'))}</p>
     ${dump ? `<p class="obs" style="margin-top:8px">${esc(t('salvar_boot_d'))}</p>` : ''}
-    <div class="linha">${vbmetaTrancado ? `<button id="db">${esc(t('desbloquear'))}</button>` : ''}
-      ${interrompeu ? `<button id="re" class="${vbmetaTrancado ? 'sec' : ''}">${esc(t('b_reconectar'))}</button><button id="rec" class="sec">${esc(t('recuperar'))}</button>` : ''}
-      <button id="rt" class="${interrompeu || vbmetaTrancado ? 'sec' : ''}">${esc(t('b_denovo'))}</button>
+    <div class="linha">
+      ${interrompeu ? `${recusou ? '' : `<button id="re">${esc(t('b_reconectar'))}</button>`}<button id="rec" class="${recusou ? '' : 'sec'}">${esc(t('recuperar'))}</button>` : ''}
+      <button id="rt" class="${interrompeu || recusou ? 'sec' : ''}">${esc(t('b_denovo'))}</button>
       ${dump ? `<button id="sb" class="sec">${esc(t('b_salvar_boot'))}</button>` : ''}
       <button id="cp" class="sec">${esc(t('b_copiar'))}</button>
       <button id="rp" class="sec">${esc(t('b_relatar'))}</button></div>`, 'erro');
-  if (vbmetaTrancado) document.getElementById('db').onclick = telaDesbloquear;
   if (interrompeu) {
-    document.getElementById('re').onclick = async () => {
+    if (!recusou) document.getElementById('re').onclick = async () => {
       try { fb = await Fastboot.escolhe(); await fb.abre(); estado.max = parseInt(await fb.var('max-download-size') || '0x8000000', 16); porAdb = false; grava(); }
       catch (err) { if (err.name === 'NotFoundError') pedeFastbootRecupera(true); else falha(err); }
     };

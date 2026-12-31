@@ -20,17 +20,27 @@ const UBOOT_PRONTOS = new Set([
 export const lados = { a: null, b: null };
 async function leLado(fdl, l) { try { lados[l] = [destravado(await fdl.le('uboot_' + l, UBOOT_PONTOS)), 'read from device']; } catch { lados[l] = null; } }
 
+// O que o bootloader anotou ao recusar uma imagem (so as linhas de verificacao, sem dado pessoal), para o relatorio de erro.
+export const recusas = [];
+const RECUSA = /uboot_vboot_verify_img\(\) return error[ -~]*|check dual backup hash failed[ -~]*|check image failed[ -~]*|check vbmeta sprd sign[ -~]*/g;
+export const leRecusas = d => (new TextDecoder('latin1').decode(d).match(RECUSA) || []).slice(-6);
+
 const SPL_TAM = 4194304, UBOOT_TAM = 3145728;
 
 /**
  * Grava o GBDroid por fastboot a partir do zip ja aberto (Blob). plano.gravar vem de versao.js.
  * Tudo numa sessao USB so: grava todas as particoes na ordem e reinicia uma vez no fim (sem reiniciar
  * o bootloader no meio, que derrubaria a conexao da pagina). As imagens sao do lado B.
+ * No lado A nao da para seguir: o set_active deste U-Boot responde OKAY e REINICIA o aparelho no modo normal (0x248e8).
+ * vbmeta_b vai primeiro: o TrustOS confere a assinatura antes de gravar e, se recusar, o U-Boot reinicia (0x82c40).
+ * Assim a recusa aparece em segundos, com o sistema atual ainda inteiro. As demais vbmeta sao conferidas contra ela.
  */
 export async function instalaPorFastboot(fb, zip, plano, maxDownload, diz) {
   const slot = await fb.var('current-slot');
-  if (slot !== 'b') { await fb.setActive('b'); if (await fb.var('current-slot') !== 'b') { await fb.setActive('a'); throw new Error('could not switch to slot B'); } }
-  await gravaImagens(fb, zip, plano.gravar, maxDownload, diz, plano);
+  if (slot === 'a') { await fb.setActive('b'); throw new Error('x_lado_a'); }
+  if (slot !== 'b') throw new Error('unknown active slot: ' + slot);
+  const raiz = p => p.particao === 'vbmeta_b';
+  await gravaImagens(fb, zip, [...plano.gravar.filter(raiz), ...plano.gravar.filter(p => !raiz(p))], maxDownload, diz, plano);
   if (plano.nova) {
     await fb.erase('userdata');
     try { await fb.erase('metadata'); } catch {}
@@ -47,6 +57,7 @@ export async function entraFastbootPorFdl(fdl, fdl1, fdl2) {
   await fdl.ola(); await fdl.carrega(0x5500, fdl1);
   fdl.modo(false); await fdl.ola(); await fdl.carrega(0x9EFFFE00, fdl2);
   await leLado(fdl, 'a'); await leLado(fdl, 'b');
+  try { recusas.splice(0, 9, ...leRecusas(await fdl.le('uboot_log', 4 << 20))); } catch {}
   await fdl.cmd(0x2a, Fdl.le32(0x18), [0x80], 10000);
   await fdl.reinicia();
 }
