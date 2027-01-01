@@ -1,7 +1,7 @@
 // Descobre no GitHub a ultima versao publicada: nada aqui muda de uma versao para outra.
-// O navegador so consegue ler a API; os arquivos da release vem sem CORS. Por isso a lista do que gravar
-// (pacote.json) vai dentro do zip que a pessoa baixa, e tambem solta na release: a API da a soma SHA-256
-// da copia solta, e a de dentro do zip so vale se for identica a ela.
+// O navegador so consegue ler a API; os arquivos da release vem sem CORS. A lista do que gravar fica ao lado
+// desta pagina (pacote-web.json) e e trocada junto com cada release; cada imagem do zip e conferida por ela.
+// Se a release trouxer a lista solta (GBDroid-<versao>.json), vale a que esta dentro do zip, conferida pela soma da API.
 
 import { leImagem } from './grava.js';
 import { shaHex } from './desbloqueio.js';
@@ -11,7 +11,7 @@ const BAIXA = 'https://github.com/mindspotgb/GBDroid/releases/download/';
 const OBRIGATORIAS = ['logo', 'fbootlogo', 'super', 'vbmeta_b', 'vbmeta_system_b', 'vbmeta_system_ext_b', 'vbmeta_vendor_b', 'vbmeta_product_b', 'boot_b'];
 const PARTICOES = [...OBRIGATORIAS, 'vendor_boot_b', 'dtbo_b'];
 
-/** {versao, nome, url, bytes, lista: {bytes, sha256} ou, na 1.0, {gravar}} */
+/** {versao, nome, url, bytes, lista: {gravar} ou {bytes, sha256}} */
 export async function ultima() {
   let r; try { r = await fetch(API, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-cache' }); } catch { throw new Error('x_consulta|'); }
   if (!r.ok) throw new Error('x_consulta|');
@@ -24,7 +24,7 @@ export async function ultima() {
   if (l) {
     const m = /^sha256:([0-9a-f]{64})$/.exec(l.digest || ''); if (!m || l.size > 65536) throw new Error('x_consulta|');
     v.lista = { bytes: l.size, sha256: m[1] };
-  } else {   // a 1.0 saiu antes de a lista ir dentro do zip
+  } else {
     const f = await fetch('pacote-web.json'), p = f.ok ? await f.json() : {};
     if (p.versao !== versao) throw new Error('x_consulta|');
     v.lista = { gravar: valida(p, versao) };
