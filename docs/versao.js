@@ -34,8 +34,8 @@ export async function ultima() {
 
 /** O que gravar, tirado do zip escolhido. Zip de outra versao, alterado ou incompleto para aqui, antes de mexer no aparelho. */
 export async function plano(zip, v) {
-  if (v.lista.gravar) return v.lista.gravar;
   if (zip.size !== v.bytes) throw new Error('x_arquivo|' + zip.name);
+  if (v.lista.gravar) return v.lista.gravar;
   const b = await leImagem(zip, 'pacote.json', v.lista.bytes);
   if (await shaHex(b) !== v.lista.sha256) throw new Error('x_arquivo|' + zip.name);
   return valida(JSON.parse(new TextDecoder().decode(b)), v.versao);
